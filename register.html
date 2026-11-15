@@ -61,14 +61,6 @@
 .regpage .rdone{max-width:720px;margin:0 auto}
 .wp-a{font-size:.82rem;font-weight:700;border-radius:var(--r-pill);padding:3px 11px;white-space:nowrap;width:fit-content}
 
-.grp{margin:0 0 28px}
-.grp-card{background:#fff;border:2px solid var(--amber);border-radius:var(--r-lg);padding:26px 24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:8px}
-.grp-card .pc-t,.grp-card .pc-cat{padding-left:0}
-.grp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:10px}
-.grp-more{color:var(--pine);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--amber)}
-#g-form-wrap{margin-top:18px;padding-top:18px;border-top:1.5px solid var(--line)}
-#g-form .btn{width:100%;margin-top:6px}
-.g-done{text-align:center;padding:26px 10px;font-size:1.2rem;font-weight:700;color:var(--pine);outline:none}
 </style>
 <link rel="preload" href="fonts/Karantina-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/Carmelit-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -533,34 +525,7 @@ footer{background:var(--pine)}
 <ul class="reg-points" id="r-points"></ul>
 <div class="demo" id="r-demo" hidden>מצב הדגמה לסקירה בלבד: שום דבר לא נשלח ולא נשמר. ההרצאה ומעגל השיח הם דוגמאות לעיצוב בלבד.</div>
 <p class="r-tip" id="r-load">טוענים את הפעילויות...</p>
-<div class="r-over" id="r-none" hidden>כרגע אין סדנאות נוספות פתוחות להרשמה. מועדים חדשים ייקבעו בהמשך. אפשר <a href="first-words.html#contact">להשאיר פרטים</a> ונעדכן, או <a href="https://wa.me/972539312917" target="_blank" rel="noopener">לכתוב לנו בוואטסאפ</a>.</div>
-<section class="grp" id="r-grp" aria-labelledby="g-h">
-<div class="grp-card">
-<span class="pc-cat">קבוצה חדשה · בוגרים ובוגרות (+18) על הרצף האוטיסטי</span>
-<h2 class="pc-t" id="g-h">זוגיות, מיניות, יחסים: מדברים על זה פתוח</h2>
-<p class="pc-b">מקום בטוח לקבל כלים לניווט בעולם היחסים והאינטימיות, בהנחיית שלומית מנדל והדס מרגלית.</p>
-<p class="pc-m">המפגש הראשון: <b dir="ltr">1.1.27</b> · בסקויה, קלר 7, חיפה</p>
-<p class="pc-m">המחיר ופרטי התשלום יימסרו לנרשמים בהמשך.</p>
-<div class="grp-actions"><button class="btn btn-amber" type="button" id="g-open" aria-expanded="false" aria-controls="g-form-wrap">הרשמה לקבוצה</button><a class="grp-more" href="relationships-group.html">לפרטים נוספים על הקבוצה</a></div>
-<div id="g-form-wrap" hidden>
-<form id="g-form" action="https://formspree.io/f/mbdpdnwy" method="POST" novalidate>
-<input type="hidden" name="topic" value="הרשמה לקבוצה: זוגיות, מיניות, יחסים">
-<input type="hidden" name="_subject" value="הרשמה חדשה לקבוצה: זוגיות, מיניות, יחסים">
-<div class="hp" aria-hidden="true"><label>אל תמלאו שדה זה<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-<div class="row">
-<div class="fg"><label for="g-name">שם מלא</label><input id="g-name" name="name" type="text" autocomplete="name" placeholder="השם שלכם" maxlength="80" required></div>
-<div class="fg"><label for="g-phone">טלפון</label><input id="g-phone" name="phone" type="tel" autocomplete="tel" placeholder="מספר טלפון" maxlength="20" required></div>
-</div>
-<div class="fg"><label for="g-email">מייל <span class="opt">(לא חובה)</span></label><input id="g-email" name="email" type="email" autocomplete="email" placeholder="כתובת מייל" maxlength="120" dir="ltr" style="text-align:right"></div>
-<div class="fg"><label for="g-notes">הערות <span class="opt">(לא חובה)</span></label><input id="g-notes" name="message" type="text" placeholder="שאלה או משהו שחשוב לכם שנדע" maxlength="300"></div>
-<div class="fg"><label class="ck"><input type="checkbox" id="g-consent">מאשרים את <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></label></div>
-<button class="btn btn-amber" type="submit" id="g-submit">שליחת הרשמה</button>
-<p class="err" id="g-err" role="alert"></p>
-</form>
-<div class="g-done" id="g-done" role="status" tabindex="-1" hidden>תודה! ההרשמה לקבוצה התקבלה. ניצור איתכם קשר עם פרטי המחיר והתשלום.</div>
-</div>
-</div>
-</section>
+<div class="r-over" id="r-none" hidden>כרגע אין פעילויות פתוחות להרשמה. מועדים חדשים ייקבעו בהמשך. אפשר <a href="first-words.html#contact">להשאיר פרטים</a> ונעדכן, או <a href="https://wa.me/972539312917" target="_blank" rel="noopener">לכתוב לנו בוואטסאפ</a>.</div>
 <div id="r-shop" hidden>
 <div class="agebox" id="r-agebox" hidden>
 <label for="r-age">גיל התינוק או התינוקת</label>
@@ -620,13 +585,14 @@ var API='https://script.google.com/macros/s/AKfycbwPoh2R1fBtzzj0r4vnxw7nfdUvAPf7
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var S={phone:'054-774-7437',hold:48,free:72,pct:10};
-var EVS=[],EV={},sel={},ageM=null,lastPayload=null,lastRes=null;
+var GRP={id:'relationships',name:'זוגיות, מיניות, יחסים: מדברים על זה פתוח',blurb:'קבוצה לבוגרים ולבוגרות (+18) על הרצף האוטיסטי. מקום בטוח לקבל כלים לניווט בעולם היחסים והאינטימיות, בהנחיית שלומית מנדל והדס מרגלית.',price:0,capacity:0,remaining:99,date:'2027-01-01',start:'',end:'',day:'יום שישי',first:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'relationships-group.html',category:'קבוצות',open:true};
+var grpSent=false;var EVS=[],EV={},sel={},ageM=null,lastPayload=null,lastRes=null;
 var rf=$('rform'),list=$('r-list'),bump=$('r-bump'),tot=$('r-total'),err=$('r-err'),btn=$('r-submit'),done=$('r-done'),agebox=$('r-agebox'),agehint=$('r-agehint'),shop=$('r-shop'),checkout=$('r-checkout'),cart=$('r-cart'),sumUl=$('r-sum'),chips=$('r-chips'),cat='';
 var want=(location.search.match(/[?&]event=([^&#]+)/)||[])[1];want=want?decodeURIComponent(want):'';
 function iso(s){return '⁦'+s+'⁩'}
-function when(e){var p=e.date.split('-');return (p[2]*1)+'.'+(p[1]*1)+' · '+e.day+' · '+iso(e.start+'–'+e.end)}
+function when(e){var p=e.date.split('-'),d=(p[2]*1)+'.'+(p[1]*1)+' · '+e.day;if(e.first)return 'המפגש הראשון: '+d+' · סקויה, קלר 7, חיפה';return d+(e.start?' · '+iso(e.start+'–'+e.end):'')}
 function places(n){return n===1?'נותר מקום אחד':n===2?'נותרו שני מקומות':'נותרו '+n+' מקומות'}
-function avail(e){if(SOON)return{t:'ההרשמה תיפתח בקרוב',c:'closed',dis:true,wait:false};if(e.open===false)return{t:'ההרשמה באתר נסגרה',c:'closed',dis:true,wait:false};
+function avail(e){if(e.interest)return{t:'ההרשמה פתוחה',c:'ok',dis:false,wait:false};if(SOON)return{t:'ההרשמה תיפתח בקרוב',c:'closed',dis:true,wait:false};if(e.open===false)return{t:'ההרשמה באתר נסגרה',c:'closed',dis:true,wait:false};
 if(e.remaining<=0)return{t:'מלאה · רשימת המתנה',c:'full',dis:false,wait:true};
 if(e.remaining<=5)return{t:places(e.remaining),c:'few',dis:false,wait:false};
 return{t:'יש מקום',c:'ok',dis:false,wait:false}}
@@ -649,7 +615,7 @@ lb.appendChild(el('span','pc-t',e.name));
 if(e.blurb)lb.appendChild(el('span','pc-b',e.blurb));
 lb.appendChild(el('span','pc-m',when(e)+(hasRange(e)?' · '+range(e):'')));
 if(f===false)lb.appendChild(el('span','wp-a closed','לא מתאימה לגיל שהוזן'));else if(a.t)lb.appendChild(el('span','wp-a '+a.c,a.t));
-var ft=el('span','pc-ft'),pr=el('span','pc-p',e.price+' ש״ח');ft.appendChild(pr);ft.appendChild(el('span','pc-go',sel[e.id]?'נבחרה ✓':(SOON?'בקרוב':a.wait?'רשימת המתנה':'בחירה')));lb.appendChild(ft);
+var ft=el('span','pc-ft'),pr=el('span','pc-p',e.interest?'המחיר יימסר בהמשך':e.price+' ש״ח');ft.appendChild(pr);ft.appendChild(el('span','pc-go',sel[e.id]?'נבחרה ✓':(SOON?'בקרוב':a.wait?'רשימת המתנה':'בחירה')));lb.appendChild(ft);
 list.appendChild(lb)});update()}
 function hasCats(){var m={};EVS.forEach(function(e){if(e.category)m[e.category]=1});return Object.keys(m).length>1}
 function buildChips(){chips.innerHTML='';if(!hasCats()){chips.hidden=true;return}chips.hidden=false;var m=[];EVS.forEach(function(e){if(e.category&&m.indexOf(e.category)<0)m.push(e.category)});
@@ -657,13 +623,13 @@ function buildChips(){chips.innerHTML='';if(!hasCats()){chips.hidden=true;return
 function update(){
 var items=priced(),c=items.length;
 var needAge=chosen().some(hasRange),anyRange=EVS.some(hasRange);
-agebox.hidden=!(anyRange)||SOON;
+agebox.hidden=!(anyRange)||SOON;var pf=$('r-methods').closest('fieldset');if(pf)pf.hidden=!chosen().some(function(e){return !e.interest});
 agehint.textContent=needAge?'הגיל נדרש כדי לוודא שהפעילות מתאימה.':'לפעילויות שמיועדות לגיל מסוים נבקש גיל.';
 [].slice.call(list.querySelectorAll('.pc')).forEach(function(l){var i=l.querySelector('input'),id=i.getAttribute('data-id'),on=!!sel[id];l.classList.toggle('sel',on);var g=l.querySelector('.pc-go');if(g&&!l.classList.contains('off'))g.textContent=on?'נבחרה ✓':(avail(EV[id]).wait?'רשימת המתנה':'בחירה')});
 checkout.hidden=!c;cart.hidden=!c;tot.innerHTML='';sumUl.innerHTML='';
-if(c){var paid=items.filter(function(i){return !i.wait}),sum=0,base=0;paid.forEach(function(i){sum+=i.price;base+=i.e.price});
-items.forEach(function(i){var li=el('li');var b=el('b','',i.e.name);li.appendChild(b);li.appendChild(el('span','',i.wait?'רשימת המתנה':i.price+' ש״ח'));sumUl.appendChild(li)});
-tot.appendChild(el('span','',paid.length?'סה״כ לתשלום':'ברשימת המתנה לא מחייבים'));
+if(c){var paid=items.filter(function(i){return !i.wait&&!i.e.interest}),sum=0,base=0;paid.forEach(function(i){sum+=i.price;base+=i.e.price});
+items.forEach(function(i){var li=el('li');var b=el('b','',i.e.name);li.appendChild(b);li.appendChild(el('span','',i.wait?'רשימת המתנה':i.e.interest?'המחיר יימסר בהמשך':i.price+' ש״ח'));sumUl.appendChild(li)});
+tot.appendChild(el('span','',paid.length?'סה״כ לתשלום':items.some(function(i){return i.e.interest})&&!items.some(function(i){return i.wait})?'המחיר ופרטי התשלום יימסרו בהמשך':'ברשימת המתנה לא מחייבים'));
 var r=el('span');if(paid.length)r.appendChild(el('b','',sum+' ש״ח'));if(base>sum)r.appendChild(el('small','save','חיסכון של '+(base-sum)+' ש״ח'));tot.appendChild(r);
 $('r-cart-t').textContent=(c===1?'נבחרה פעילות אחת':'נבחרו '+c+' פעילויות')+(paid.length?' · '+sum+' ש״ח':'')}
 bump.hidden=true;bump.innerHTML='';
@@ -692,7 +658,7 @@ var items=[];o.workshops.map(function(id){return byId[id]}).sort(function(a,b){r
 var a=avail(e),p=(e.group&&e.discount>0&&before>0)?Math.min(e.price,e.discount):e.price;
 items.push({id:e.id,name:e.name,date:e.day+', '+(e.date.split('-')[2]*1)+'.'+(e.date.split('-')[1]*1)+'.'+e.date.split('-')[0],time:iso(e.start+'–'+e.end),status:a.wait?'WAIT':'PENDING',price:p,hold:a.wait?'':S.hold+' שעות מרגע ההרשמה'})});
 var t=0;items.forEach(function(i){if(i.status!=='WAIT')t+=i.price});return{ok:true,total:t,method:o.method,payPhone:S.phone,items:items}}
-function init(d){EVS=d.events||[];EV={};EVS.forEach(function(e){EV[e.id]=e});
+function init(d){EVS=(d.events||[]).slice();if(!EVS.some(function(e){return e.id===GRP.id}))EVS.push(GRP);EV={};EVS.forEach(function(e){EV[e.id]=e});
 if(d.settings){S.phone=d.settings.payPhone||S.phone;S.hold=d.settings.holdHours||S.hold;S.free=d.settings.freeCancelHours||S.free;S.pct=d.settings.cancelFeePct||S.pct}
 points();$('r-load').hidden=true;
 if(!EVS.length){$('r-none').hidden=false;return}
@@ -711,13 +677,18 @@ var bad=ch.filter(function(e){return fits(e,ageM)===false})[0];if(bad)return say
 if(name.length<2){$('r-name').focus();return say('נא למלא שם מלא')}
 if(phone.replace(/\D/g,'').length<9){$('r-phone').focus();return say('נא למלא מספר טלפון תקין')}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){$('r-email').focus();return say('נא למלא כתובת מייל תקינה')}
-if(!mm)return say('נא לבחור איך תשלמו');
+var api=ch.filter(function(e){return !e.interest}),hasG=ch.some(function(e){return e.interest});
+if(api.length&&!mm)return say('נא לבחור איך תשלמו');
 if(!$('r-consent').checked)return say('כדי להמשיך, נא לאשר את תנאי ההשתתפות והביטול');
-lastPayload={action:'register',name:name,phone:phone,email:mail,ageMonths:ageM,method:mm.value,notes:$('r-notes').value.trim(),consent:true,workshops:ids,website:$('r-hp').value};
+ids=api.map(function(e){return e.id});
+lastPayload={action:'register',name:name,phone:phone,email:mail,ageMonths:ageM,method:mm?mm.value:'',notes:$('r-notes').value.trim(),consent:true,workshops:ids,website:$('r-hp').value};
 btn.disabled=true;
-(DEMO?new Promise(function(r){setTimeout(function(){r(demo(lastPayload,[]))},500)}):post(lastPayload)).then(function(res){
+var fd=new FormData();fd.append('topic','הרשמה לקבוצה: זוגיות, מיניות, יחסים');fd.append('_subject','הרשמה חדשה לקבוצה: זוגיות, מיניות, יחסים');fd.append('name',name);fd.append('phone',phone);fd.append('email',mail);fd.append('message',$('r-notes').value.trim());fd.append('_gotcha',$('r-hp').value);
+var gp=(hasG&&!grpSent&&!DEMO)?fetch('https://formspree.io/f/mbdpdnwy',{method:'POST',body:fd,headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw new Error('');grpSent=true}):Promise.resolve();
+gp.then(function(){return !api.length?{ok:true,items:[],grp:hasG}:(DEMO?new Promise(function(r){setTimeout(function(){r(demo(lastPayload,[]))},500)}):post(lastPayload)).then(function(res){res.grp=hasG;return res})}).then(function(res){
 if(!res||!res.ok)throw new Error(res&&res.error||'');lastRes=res;shop.hidden=true;checkout.hidden=true;cart.hidden=true;renderDone()}).catch(function(e){btn.disabled=false;say(e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.')})});
 function renderDone(){var r=lastRes;done.innerHTML='';done.hidden=false;
+if(!r.items.length){done.appendChild(el('h3','','ההרשמה לקבוצה התקבלה'));done.appendChild(el('p','rnote','תודה! ניצור איתכם קשר עם פרטי המחיר והתשלום.'));return}
 var allWait=r.items.every(function(i){return i.status==='WAIT'});
 done.appendChild(el('h3','',allWait?'נרשמתם לרשימת ההמתנה':'המקום שלכם שמור'));
 var ul=el('ul');r.items.forEach(function(i){var li=el('li');li.appendChild(el('b','',i.name));
@@ -726,6 +697,7 @@ var pend=r.items.some(function(i){return i.status==='PENDING'});
 if(pend){var p=el('div','rpay');p.appendChild(el('b','','לתשלום: '+r.total+' ש״ח'));p.appendChild(document.createElement('br'));
 p.appendChild(document.createTextNode('ביט או פייבוקס למספר '));var ph=el('span','ph',r.payPhone);ph.style.fontWeight='700';p.appendChild(ph);
 p.appendChild(document.createTextNode(' (נא לציין שם מלא), או בהעברה בנקאית. ניצור איתכם קשר לתיאום התשלום, וההרשמה מושלמת עם התשלום.'));done.appendChild(p)}
+if(r.grp)done.appendChild(el('p','rnote','ההרשמה לקבוצה "זוגיות, מיניות, יחסים" התקבלה, וניצור איתכם קשר עם פרטי המחיר והתשלום.'));
 done.appendChild(el('p','rnote',DEMO?'בגרסה החיה יישלח אליכם מייל אישור עם כל הפרטים וקישור לביטול.':'שלחנו אליכם מייל עם כל הפרטים וקישור לביטול. אם הוא לא הגיע, כדאי לבדוק בתיבת הספאם.'));
 var active=r.items.filter(function(i){return i.status!=='WAIT'});
 if(active.length===1){var base=EV[active[0].id];
@@ -736,21 +708,6 @@ done.focus();if(done.scrollIntoView)done.scrollIntoView({behavior:'smooth',block
 function addOn(id,bb){bb.disabled=true;var o={};for(var k in lastPayload)o[k]=lastPayload[k];o.workshops=[id];
 (DEMO?new Promise(function(r){setTimeout(function(){r(demo(o,lastRes.items.map(function(i){return i.id})))},400)}):post(o)).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'');
 lastRes.items=lastRes.items.concat(res.items);lastRes.total+=res.total;renderDone()}).catch(function(e){bb.disabled=false;bb.parentNode.appendChild(el('p','rnote',e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב.'))})}
-})();
-</script>
-<script>
-(function(){
-var op=document.getElementById('g-open'),w=document.getElementById('g-form-wrap'),f=document.getElementById('g-form');if(!op||!f)return;
-function show(){w.hidden=false;op.setAttribute('aria-expanded','true')}
-op.addEventListener('click',function(){if(w.hidden){show();document.getElementById('g-name').focus()}else{w.hidden=true;op.setAttribute('aria-expanded','false')}});
-if(/[?&]event=relationships/.test(location.search)||location.hash==='#r-grp'){show();var g=document.getElementById('r-grp');if(g)setTimeout(function(){g.scrollIntoView()},300)}
-f.addEventListener('submit',function(ev){ev.preventDefault();
-var n=document.getElementById('g-name').value.trim(),p=document.getElementById('g-phone').value.replace(/\D/g,''),er=document.getElementById('g-err'),b=document.getElementById('g-submit');
-er.style.display='none';
-if(!n||p.length<9){er.textContent='נא למלא שם מלא ומספר טלפון תקין.';er.style.display='block';return}
-if(!document.getElementById('g-consent').checked){er.textContent='כדי להמשיך יש לאשר את מדיניות הפרטיות.';er.style.display='block';return}
-b.disabled=true;
-fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;f.hidden=true;var d=document.getElementById('g-done');d.hidden=false;d.focus()}).catch(function(){b.disabled=false;er.textContent='משהו השתבש בשליחה. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ: 053-931-2917.';er.style.display='block'})})
 })();
 </script>
 </body>
