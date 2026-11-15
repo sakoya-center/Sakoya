@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>הרשמה | סקויה</title>
-<meta name="description" content="הרשמה לסדנאות ולפעילויות של מרכז סקויה, חיפה.">
+<title>מרכז ההרשמה | סקויה</title>
+<meta name="description" content="מרכז ההרשמה של סקויה: הרשמה לסדנאות, לקבוצות ולפעילויות נוספות במרכז, חיפה.">
 <meta name="theme-color" content="#1e3a1d">
 <link rel="canonical" href="https://sakoya-center.com/register">
 <link rel="icon" href="img/favicon.png">
@@ -12,55 +12,115 @@
 .top{position:relative;background:var(--cream)}
 .top img{height:96px}
 .back{color:var(--pine);border-color:var(--pine)}.back:hover{background:var(--pine);color:#fff}
-.regpage{padding:56px 0 120px;min-height:70vh}
-.regpage h1{font-size:clamp(2.8rem,5.4vw,4.2rem);margin-top:12px}
-.regpage .fh{font-size:2rem;margin-bottom:14px}
-.regpage .reg-points{grid-auto-flow:row;margin:22px 0 28px}
-@media(min-width:900px){.regpage .reg-points{grid-template-columns:repeat(3,auto);justify-content:start;gap:12px 36px}}
-.agebox{background:#fff;border-radius:var(--r-lg);padding:18px 20px;max-width:420px;margin:0 0 22px;box-shadow:var(--shadow-sm)}
-.agebox label{display:block;font-weight:700;margin-bottom:8px}
-.agerow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regpage{padding:44px 0 150px;min-height:70vh}
+.regpage h1{font-size:clamp(2.6rem,5vw,3.9rem);margin-top:10px}
+.regpage .fh{font-size:2rem;margin:0 0 14px}
+.regpage .sub{margin-top:12px;color:var(--fg2);font-size:1.1rem;max-width:30em}
+
+/* חלקים נפתחים */
+.acc{display:grid;gap:14px}
+.ap{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-sm);border:2px solid transparent;overflow:hidden;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.ap:hover{box-shadow:var(--shadow-md)}
+.ap.has-sel{border-color:var(--amber)}
+.regpage .ap-hd{font-size:1rem;margin:0;line-height:1.2}
+.ap-h{font-family:var(--font-text);display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:20px 22px;cursor:pointer;text-align:right;font:inherit;color:inherit}
+.ap-h:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.ap-txt{flex:1;min-width:0}
+.ap-t{display:block;font-family:var(--font-display);font-size:1.8rem;line-height:1.1;color:var(--pine);font-weight:700}
+.ap-m{font-family:var(--font-text);display:block;font-size:.95rem;color:var(--fg2);margin-top:5px;font-weight:400}
+.ap-badge{background:var(--amber);color:var(--bark);font-weight:700;border-radius:var(--r-pill);padding:3px 13px;font-size:.88rem;white-space:nowrap}
+.ap-badge[hidden]{display:none}
+.ap-chev{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--mist-100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e3a1d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .25s var(--ease)}
+.ap-h[aria-expanded=true] .ap-chev{transform:rotate(180deg)}
+.ap-b{padding:0 22px 18px}
+.ap-b[hidden]{display:none}
+.ap-note{background:var(--mist-100);border-radius:var(--r-md);padding:10px 14px;font-size:.95rem;color:var(--fg2);margin:0 0 8px;line-height:1.55}
+
+/* שורת פעילות */
+.ri-acts{padding:2px 10px 14px}
+.ri-link{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border:2px solid var(--pine);border-radius:var(--r-pill);color:var(--pine);background:#fff;font-weight:700;font-size:1rem;text-decoration:none;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.ri-link:hover{background:var(--pine);color:#fff}
+.ri-link:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.ri{padding:4px 0}
+.ri+.ri{border-top:1px solid var(--line)}
+.ri-main{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:12px 10px;border-radius:var(--r-md);cursor:pointer;transition:background var(--dur) var(--ease)}
+.ri-main.nod{grid-template-columns:1fr auto}
+.ri-main:hover{background:var(--mist-100)}
+.ri.sel .ri-main{background:var(--blush-200)}
+.ri-main.off{opacity:.55;cursor:not-allowed}
+.ri-main input{position:absolute;opacity:0;width:1px;height:1px}
+.ri-main:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
+.ri-d{width:58px;text-align:center;background:var(--mist-100);border-radius:var(--r-md);padding:7px 0 6px;line-height:1.05}
+.ri.sel .ri-d{background:#fff}
+.ri-d b{display:block;font-family:var(--font-display);font-size:1.75rem;color:var(--pine)}
+.ri-d small{font-size:.8rem;font-weight:700;color:var(--fg2)}
+.ri-tx{display:grid;gap:3px;min-width:0}
+.ri-t{font-weight:700;color:var(--bark);font-size:1.12rem;line-height:1.3}
+.ri-m{font-size:.94rem;color:var(--fg2);line-height:1.5}
+.ri-tx .wp-a{justify-self:start;grid-column:auto;margin-top:2px}
+.ri-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.ri-p{font-weight:700;color:var(--pine);white-space:nowrap}
+.ri-go{font-weight:700;border-radius:var(--r-pill);padding:7px 18px;background:var(--amber);color:var(--bark);font-size:.95rem;white-space:nowrap}
+.ri.sel .ri-go{background:var(--pine);color:#fff}
+.ri-main.off .ri-go{background:var(--mist);color:var(--fg2)}
+.ri-more{font-family:var(--font-text);background:none;border:0;color:var(--pine);font:inherit;font-weight:700;font-size:.92rem;padding:0 10px 10px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:4px}
+.ri-more:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:4px}
+.ri-detail{padding:0 10px 14px;font-size:.98rem;line-height:1.6;color:var(--fg2)}
+.ri-detail[hidden]{display:none}
+.ri-detail p{margin:0 0 6px}
+.ri-detail a{color:var(--pine);font-weight:700}
+
+/* שאלות על ההרשמה */
+.rfaq{margin-top:40px}
+.regpage .rfaq h2{font-size:2rem;margin-bottom:8px}
+.qa{border-bottom:1px solid var(--line)}
+.qa-q{font-family:var(--font-text);width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;font:inherit;font-weight:700;color:var(--bark);padding:16px 4px;cursor:pointer;text-align:right;font-size:1.05rem}
+.qa-q:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.qa-q .ap-chev{width:26px;height:26px;flex-basis:26px}
+.qa-q[aria-expanded=true] .ap-chev{transform:rotate(180deg)}
+.qa-a{padding:0 4px 16px;color:var(--fg2);line-height:1.65}
+.qa-a[hidden]{display:none}
+.qa-a a{color:var(--pine);font-weight:700}
+
+/* שלב הפרטים */
+.checkout{max-width:720px;margin:0 auto}
+.backlink{background:none;border:0;font:inherit;font-weight:700;color:var(--pine);cursor:pointer;padding:6px 0;margin-bottom:12px;text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:4px}
+.backlink:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:4px}
+.sumlist{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.sumlist li{display:flex;align-items:center;gap:10px;background:var(--mist-100);border-radius:var(--r-md);padding:10px 14px;font-size:.98rem}
+.sumlist li b{color:var(--pine);flex:1}
+.sumlist li span{white-space:nowrap;font-weight:700;color:var(--pine)}
+.sumlist .rm{background:none;border:0;cursor:pointer;color:var(--fg2);font-size:1.15rem;line-height:1;padding:4px 6px;border-radius:50%}
+.sumlist .rm:hover{background:#fff;color:#9b2c1c}
+.sumlist .rm:focus-visible{outline:3px solid var(--amber)}
+.regpage .fsec{font-family:var(--font-text);font-size:1.15rem;color:var(--pine);font-weight:700;border-bottom:2px solid var(--mist-100);padding-bottom:6px;margin:26px 0 10px}
+.reqnote{font-size:.9rem;color:var(--fg2);margin:0 0 12px}
+.req{color:#9b2c1c;margin-inline-start:3px;font-weight:700}
+.agerow{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px}
 .agerow input,.agerow select{width:100%}
 .agerow select{font:inherit;padding:14px 16px;border:1.5px solid transparent;border-radius:var(--r-md);background:var(--mist-100);color:var(--fg1);min-height:52px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
-.chip{font:inherit;font-weight:700;border:1.5px solid var(--pine);background:transparent;color:var(--pine);border-radius:var(--r-pill);padding:7px 18px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--pine);color:#fff}
-.cat-h{font-size:1.9rem;margin:30px 0 14px}
-.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
-.shop .cat-h{grid-column:1/-1;margin:14px 0 0}
-.pc{position:relative;display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid transparent;border-radius:var(--r-lg);padding:20px 20px 18px;cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease),transform var(--dur) var(--ease)}
-.pc:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
-.pc.sel{border-color:var(--amber)}
-.pc.off{opacity:.55;cursor:not-allowed;transform:none;box-shadow:var(--shadow-sm)}
-.pc:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
-.pc input{position:absolute;opacity:0;width:1px;height:1px}
-.pc-img{margin:-20px -20px 8px;height:150px;overflow:hidden;border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--mist-100)}
-.pc-img img{width:100%;height:100%;object-fit:cover}
-.pc-tick{position:absolute;top:14px;left:14px;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:#fff;transition:all var(--dur) var(--ease)}
-.pc.sel .pc-tick{background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--leaf)}
-.pc-cat{font-size:.82rem;font-weight:700;letter-spacing:.08em;color:var(--amber-600);padding-left:40px}
-.pc-t{font-family:var(--font-display);font-size:1.7rem;line-height:1.05;color:var(--pine);font-weight:700;padding-left:40px}
-.pc-b{font-size:.98rem;color:var(--fg2);line-height:1.5}
-.pc-m{font-size:.95rem;color:var(--fg2);line-height:1.5}
-.pc-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px}
-.pc-p{font-weight:700;color:var(--pine);font-size:1.25rem}
-.pc-p s{color:var(--fg3);font-weight:400;font-size:.95rem;margin-inline-start:6px}
-.pc-go{font-weight:700;border-radius:var(--r-pill);padding:8px 20px;background:var(--amber);color:var(--bark)}
-.pc.sel .pc-go{background:var(--pine);color:#fff}
-.pc.off .pc-go{background:var(--mist);color:var(--fg2)}
-.pc-l{font-size:.92rem;color:var(--pine);font-weight:700}
-.pc .wp-a{align-self:flex-start}
-.checkout{max-width:720px;margin:34px auto 0}
-.sumlist{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
-.sumlist li{display:flex;justify-content:space-between;gap:12px;background:var(--mist-100);border-radius:var(--r-md);padding:10px 14px;font-size:.98rem}
-.sumlist li b{color:var(--pine)}
-.sumlist li span{white-space:nowrap;font-weight:700;color:var(--pine)}
+.noteopen{background:none;border:0;font:inherit;font-weight:700;color:var(--pine);cursor:pointer;padding:4px 0;text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:4px}
+.noteopen:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:4px}
+#r-notebox{margin-top:8px}
+#r-notebox[hidden]{display:none}
+
+/* סרגל תחתון */
 .cartbar{position:fixed;inset-inline:0;bottom:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--pine);color:#fff;padding:12px 24px;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
 .cartbar[hidden]{display:none}
 .cartbar .btn{width:auto;margin:0}
 .regpage .rdone{max-width:720px;margin:0 auto}
 .wp-a{font-size:.82rem;font-weight:700;border-radius:var(--r-pill);padding:3px 11px;white-space:nowrap;width:fit-content}
 
+@media(max-width:720px){
+.regpage{padding-top:30px}
+.ap-h{padding:16px 16px}.ap-t{font-size:1.5rem}.ap-b{padding:0 14px 14px}
+.ri-main{grid-template-columns:auto 1fr;padding:12px 6px}
+.ri-main.nod{grid-template-columns:1fr}
+.ri-side{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+.ri-d{width:52px}
+.cartbar{padding:10px 16px}
+.agerow{max-width:none}
+}
 </style>
 <link rel="preload" href="fonts/Karantina-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/Carmelit-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -508,53 +568,78 @@ footer{background:var(--pine)}
 .cancel .demo{margin-bottom:16px}
 .cancel .btn-ghost{border-color:var(--pine);color:var(--pine)}
 </style>
+<style>
+.top{position:relative;background:var(--blush)}
+.top img{height:72px;width:auto}
+.top .wrap{padding-top:12px;padding-bottom:12px}
+.back{border-color:var(--pine);color:var(--pine)}
+.register{background:var(--salmon-pale)}
+.rpay{background:var(--blush-100)}
+.wp-a.few{background:var(--amber-200);color:var(--bark)}
+.wp-a.ok{background:var(--leaf-200);color:var(--pine)}
+@media(max-width:720px){.top img{height:60px}}
+</style>
 </head>
 <body>
 <header class="top">
 <div class="wrap">
-<a href="https://sakoya-center.com/" aria-label="סקויה, מרחב להתפתחות, לאתר הראשי"><img src="img/logo-leaf.png" alt="סקויה - מרחב להתפתחות" width="58" height="93"></a>
-<nav class="top-actions" aria-label="ניווט עליון"><a class="back" href="https://sakoya-center.com/">לענפים הנוספים<span class="hide-sm">&nbsp;של סקויה</span></a><a class="top-cta" href="register.html">להרשמה</a></nav>
+<a href="https://sakoya-center.com/" aria-label="סקויה, מרחב להתפתחות, לאתר הראשי"><img src="img/logo-mark-green.png" alt="סקויה - מרחב להתפתחות" width="45" height="72"></a>
+<nav class="top-actions" aria-label="ניווט עליון"><a class="back" href="https://sakoya-center.com/">לענפים הנוספים<span class="hide-sm">&nbsp;של סקויה</span></a></nav>
 </div>
 </header>
 <main id="main">
 <section class="register regpage" id="register" aria-labelledby="h-register">
 <div class="wrap">
 <span class="label">הרשמה</span>
-<h1 id="h-register">הרשמה לפעילויות סקויה</h1>
-<p class="sub">בוחרים פעילות אחת או יותר, וממלאים פרטים. ההרשמה לוקחת דקה.</p>
-<ul class="reg-points" id="r-points"></ul>
+<h1 id="h-register">מרכז ההרשמה</h1>
+<p class="sub">בחרו פעילות, מלאו כמה פרטים וסיימנו.</p>
 <div class="demo" id="r-demo" hidden>מצב הדגמה לסקירה בלבד: שום דבר לא נשלח ולא נשמר. ההרצאה ומעגל השיח הם דוגמאות לעיצוב בלבד.</div>
 <p class="r-tip" id="r-load">טוענים את הפעילויות...</p>
 <div class="r-over" id="r-none" hidden>כרגע אין פעילויות פתוחות להרשמה. מועדים חדשים ייקבעו בהמשך. אפשר <a href="first-words.html#contact">להשאיר פרטים</a> ונעדכן, או <a href="https://wa.me/972539312917" target="_blank" rel="noopener">לכתוב לנו בוואטסאפ</a>.</div>
+
 <div id="r-shop" hidden>
-<div class="agebox" id="r-agebox" hidden>
-<label for="r-age">גיל התינוק או התינוקת</label>
-<div class="agerow"><input id="r-age" type="number" inputmode="numeric" min="0" max="240" step="1" placeholder="גיל" autocomplete="off"><select id="r-unit" aria-label="יחידת גיל"><option value="m">חודשים</option><option value="y">שנים</option></select></div>
-<p class="r-tip" id="r-agehint"></p>
-</div>
-<div class="chips" id="r-chips" role="group" aria-label="סינון לפי קטגוריה" hidden></div>
-<div class="shop" id="r-list"></div>
+<div class="acc" id="r-acc"></div>
 <div class="bump" id="r-bump" hidden></div>
+<section class="rfaq" aria-labelledby="h-rfaq">
+<h2 id="h-rfaq">שאלות על ההרשמה</h2>
+<div id="r-faq"></div>
+</section>
 </div>
-<div class="form-card checkout" id="r-checkout" hidden>
+
+<div class="checkout" id="r-checkout" hidden>
+<button type="button" class="backlink" id="r-back">→ חזרה לבחירת הפעילויות</button>
+<div class="form-card">
 <form id="rform" novalidate>
-<h2 class="fh">הפרטים שלכם</h2>
+<h2 class="fh" id="h-checkout" tabindex="-1">ההרשמה שלכם</h2>
 <ul class="sumlist" id="r-sum"></ul>
 <div class="rtotal" id="r-total"></div>
+<h3 class="fsec">הפרטים שלכם</h3>
+<p class="reqnote">שדות המסומנים בכוכבית (<span class="req">*</span>) הם שדות חובה</p>
 <div class="hp" aria-hidden="true"><label>אל תמלאו שדה זה<input type="text" id="r-hp" tabindex="-1" autocomplete="off"></label></div>
 <div class="row">
-<div class="fg"><label for="r-name">שם מלא</label><input id="r-name" type="text" autocomplete="name" placeholder="השם שלכם" maxlength="80"></div>
-<div class="fg"><label for="r-phone">טלפון</label><input id="r-phone" type="tel" autocomplete="tel" placeholder="מספר טלפון" maxlength="20"></div>
+<div class="fg"><label for="r-name">שם מלא<span class="req">*</span></label><input id="r-name" type="text" autocomplete="name" placeholder="השם שלכם" maxlength="80"></div>
+<div class="fg"><label for="r-phone">טלפון<span class="req">*</span></label><input id="r-phone" type="tel" autocomplete="tel" placeholder="מספר טלפון" maxlength="20"></div>
 </div>
-<div class="fg"><label for="r-email">מייל</label><input id="r-email" type="email" autocomplete="email" placeholder="לשם שליחת האישור" maxlength="120" dir="ltr" style="text-align:right"></div>
+<div class="fg"><label for="r-email">מייל<span class="req">*</span></label><input id="r-email" type="email" autocomplete="email" placeholder="לשם שליחת האישור" maxlength="120" dir="ltr" style="text-align:right"></div>
+
+<div id="r-agebox" hidden>
+<div class="fg">
+<label for="r-age">גיל התינוק או התינוקת <span class="opt">(לא חובה)</span></label>
+<div class="agerow"><input id="r-age" type="number" inputmode="numeric" min="0" max="240" step="1" placeholder="גיל" autocomplete="off"><select id="r-unit" aria-label="יחידת גיל"><option value="m">חודשים</option><option value="y">שנים</option></select></div>
+<p class="r-tip">עוזר לנו לוודא שהסדנה מתאימה. אפשר גם להשאיר ריק.</p>
+</div>
+</div>
+
 <div id="r-kidbox" hidden>
+<h3 class="fsec">פרטי הילד או הנערה</h3>
 <div class="row">
-<div class="fg"><label for="r-kid">שם הילד או הנערה</label><input id="r-kid" type="text" placeholder="שם פרטי" maxlength="60"></div>
-<div class="fg"><label for="r-kidage">גיל או כיתה</label><input id="r-kidage" type="text" placeholder="למשל: כיתה ה׳" maxlength="30"></div>
+<div class="fg"><label for="r-kid">שם הילד או הנערה<span class="req">*</span></label><input id="r-kid" type="text" placeholder="שם פרטי" maxlength="60"></div>
+<div class="fg"><label for="r-kidage">גיל או כיתה<span class="req">*</span></label><input id="r-kidage" type="text" placeholder="למשל: כיתה ה׳" maxlength="30"></div>
 </div>
 <p class="r-tip">ההרשמה לקבוצה החברתית היא ללא תשלום מראש. אחרי ההרשמה אחת המנחות חוזרת אליכם לשיחה טלפונית, ואז מתאמים אינטייק.</p>
 </div>
-<fieldset class="fg"><legend>איך תשלמו?</legend>
+
+<fieldset class="fg"><legend>איך תשלמו?<span class="req">*</span></legend>
 <div class="checks" id="r-methods">
 <label class="ck"><input type="radio" name="method" value="ביט">ביט</label>
 <label class="ck"><input type="radio" name="method" value="פייבוקס">פייבוקס</label>
@@ -562,16 +647,22 @@ footer{background:var(--pine)}
 </div>
 <p class="r-tip" id="r-payhint"></p>
 </fieldset>
-<div class="fg"><label for="r-notes">הערות <span class="opt">(לא חובה)</span></label><input id="r-notes" type="text" placeholder="למשל: תאומים, או שני הורים עם תינוק אחד" maxlength="300"></div>
-<div class="fg"><label class="ck"><input type="checkbox" id="r-consent">מאשרים את <a href="terms.html" target="_blank" rel="noopener">תנאי ההשתתפות והביטול</a> ואת <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></label></div>
+
+<div class="fg">
+<button type="button" class="noteopen" id="r-noteopen" aria-expanded="false" aria-controls="r-notebox">+ הוספת הערה</button>
+<div id="r-notebox" hidden><label for="r-notes">הערות <span class="opt">(לא חובה)</span></label><input id="r-notes" type="text" placeholder="למשל: תאומים, או שני הורים עם תינוק אחד" maxlength="300"></div>
+</div>
+<div class="fg"><label class="ck"><input type="checkbox" id="r-consent">מאשרים את <a href="terms.html" target="_blank" rel="noopener">תנאי ההשתתפות והביטול</a> ואת <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a><span class="req">*</span></label></div>
 <button class="btn btn-amber" type="submit" id="r-submit">שריון המקום</button>
 <p class="err" id="r-err" role="alert"></p>
 </form>
 </div>
+</div>
+
 <div class="form-card rdone" id="r-done" role="status" tabindex="-1" hidden></div>
 </div>
 </section>
-<div class="cartbar" id="r-cart" hidden><span id="r-cart-t"></span><a class="btn btn-amber btn-sm" href="#r-checkout">להמשך לפרטים</a></div>
+<div class="cartbar" id="r-cart" hidden><span id="r-cart-t"></span><button type="button" class="btn btn-amber btn-sm" id="r-next">להמשך לפרטים</button></div>
 </main>
 <footer>
 <div class="wrap">
@@ -592,16 +683,19 @@ var API='https://script.google.com/macros/s/AKfycbwPoh2R1fBtzzj0r4vnxw7nfdUvAPf7
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var S={phone:'054-774-7437',hold:48,free:72,pct:10};
-var GRPS=[{id:'social-ms',topic:'הקבוצה החברתית · חטיבת ביניים',name:'הקבוצה החברתית · חטיבת ביניים',blurb:'מרחב לנערים ולנערות שרוצים להבין טוב יותר קשרים ותקשורת ואת מקומם בעולם החברתי. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ב׳',whenText:'ימי ב׳ · נובמבר 2026, מחזור סתיו 26 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (חטיבת ביניים) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
-{id:'social-hs',topic:'הקבוצה החברתית · תיכון',name:'הקבוצה החברתית · תיכון',blurb:'מרחב לבני נוער שרוצים לחקור קשרים, תקשורת ושייכות בקבוצת שווים בטוחה ומקבלת. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ב׳',whenText:'ימי ב׳ · נובמבר 2026, מחזור סתיו 26 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (תיכון) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
-{id:'social-a3',topic:'הקבוצה החברתית · כיתות א׳–ג׳',name:'הקבוצה החברתית · כיתות א׳–ג׳',blurb:'מרחב לילדים שרוצים ללמוד לשחק, לשוחח ולהכיר חברים בסביבה בטוחה ומקבלת. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ד׳',whenText:'ימי ד׳ · נובמבר 2026, מחזור סתיו 26 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (כיתות א׳–ג׳) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
-{id:'social-d6',topic:'הקבוצה החברתית · כיתות ד׳–ו׳',name:'הקבוצה החברתית · כיתות ד׳–ו׳',blurb:'מרחב לילדים שרוצים להבין טוב יותר קשרים ותקשורת ולגלות מה משותף להם עם אחרים. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ד׳',whenText:'ימי ד׳ · נובמבר 2026, מחזור סתיו 26 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (כיתות ד׳–ו׳) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
-{id:'relationships',topic:'זוגיות, מיניות, יחסים',name:'זוגיות, מיניות, יחסים: מדברים על זה פתוח',blurb:'קבוצה לבוגרים ולבוגרות (+18) על הרצף האוטיסטי. מקום בטוח לקבל כלים לניווט בעולם היחסים והאינטימיות, בהנחיית שלומית מנדל והדס מרגלית.',price:0,capacity:0,remaining:99,date:'2027-01-01',start:'',end:'',day:'יום שישי',first:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'relationships-group.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה "זוגיות, מיניות, יחסים" התקבלה, וניצור איתכם קשר עם פרטי המחיר והתשלום.'}];
-var grpSent=false;var EVS=[],EV={},sel={},ageM=null,lastPayload=null,lastRes=null;
-var rf=$('rform'),list=$('r-list'),bump=$('r-bump'),tot=$('r-total'),err=$('r-err'),btn=$('r-submit'),done=$('r-done'),agebox=$('r-agebox'),agehint=$('r-agehint'),shop=$('r-shop'),checkout=$('r-checkout'),cart=$('r-cart'),sumUl=$('r-sum'),chips=$('r-chips'),cat='';
+var GRPS=[{id:'social-ms',topic:'הקבוצה החברתית · חטיבת ביניים',name:'הקבוצה החברתית · חטיבת ביניים',blurb:'מרחב לנערים ולנערות שרוצים להבין טוב יותר קשרים ותקשורת ואת מקומם בעולם החברתי. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ב׳',whenText:'ימי ב׳ · מחזור סתיו 2026 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',free:true,kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (חטיבת ביניים) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
+{id:'social-hs',topic:'הקבוצה החברתית · תיכון',name:'הקבוצה החברתית · תיכון',blurb:'מרחב לבני נוער שרוצים לחקור קשרים, תקשורת ושייכות בקבוצת שווים בטוחה ומקבלת. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ב׳',whenText:'ימי ב׳ · מחזור סתיו 2026 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',free:true,kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (תיכון) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
+{id:'social-a3',topic:'הקבוצה החברתית · כיתות א׳–ג׳',name:'הקבוצה החברתית · כיתות א׳–ג׳',blurb:'מרחב לילדים שרוצים ללמוד לשחק, לשוחח ולהכיר חברים בסביבה בטוחה ומקבלת. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ד׳',whenText:'ימי ד׳ · מחזור סתיו 2026 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',free:true,kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (כיתות א׳–ג׳) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
+{id:'social-d6',topic:'הקבוצה החברתית · כיתות ד׳–ו׳',name:'הקבוצה החברתית · כיתות ד׳–ו׳',blurb:'מרחב לילדים שרוצים להבין טוב יותר קשרים ותקשורת ולגלות מה משותף להם עם אחרים. בהנחיה משותפת של בר עמר-סהר ויעל אהרון צ׳יפר.',price:0,capacity:0,remaining:99,date:'2026-11-16',start:'',end:'',day:'ימי ד׳',whenText:'ימי ד׳ · מחזור סתיו 2026 · סקויה, קלר 7, חיפה',priceText:'ללא תשלום בהרשמה',free:true,kid:true,interest:true,group:'',discount:0,minAge:null,maxAge:null,url:'social-groups.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה החברתית (כיתות ד׳–ו׳) התקבלה, ללא תשלום מראש. אחת המנחות תחזור אליכם לשיחה טלפונית ראשונית, ואחריה נתאם אינטייק עם הילד או הנערה.'},
+{id:'relationships',topic:'זוגיות, מיניות, יחסים',name:'זוגיות, מיניות, יחסים: מדברים על זה פתוח',blurb:'קבוצה לבוגרים ולבוגרות (+18) על הרצף האוטיסטי. מקום בטוח לקבל כלים לניווט בעולם היחסים והאינטימיות, בהנחיית שלומית מנדל והדס מרגלית.',price:0,capacity:0,remaining:99,date:'2027-01-01',start:'',end:'',day:'יום שישי',first:true,interest:true,priceText:'פרטים נוספים בקישור ובטלפון',group:'',discount:0,minAge:null,maxAge:null,url:'relationships-group.html',category:'קבוצות',open:true,doneNote:'ההרשמה לקבוצה "זוגיות, מיניות, יחסים" התקבלה, וניצור איתכם קשר עם פרטי המחיר והתשלום.'}];
+var MON=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+var grpSent=false,uid=0,viewName='shop';
+var EVS=[],EV={},sel={},ageM=null,lastPayload=null,lastRes=null,openCat={};
+var rf=$('rform'),acc=$('r-acc'),bump=$('r-bump'),tot=$('r-total'),err=$('r-err'),btn=$('r-submit'),done=$('r-done'),shop=$('r-shop'),checkout=$('r-checkout'),cart=$('r-cart'),sumUl=$('r-sum');
 var want=(location.search.match(/[?&]event=([^&#]+)/)||[])[1];want=want?decodeURIComponent(want):'';
 function iso(s){return '⁦'+s+'⁩'}
-function when(e){if(e.whenText)return e.whenText;var p=e.date.split('-'),d=(p[2]*1)+'.'+(p[1]*1)+' · '+e.day;if(e.first)return 'המפגש הראשון: '+d+' · סקויה, קלר 7, חיפה';return d+(e.start?' · '+iso(e.start+'–'+e.end):'')}
+function when(e){if(e.whenText)return e.whenText;var p=e.date.split('-'),d=iso((p[2]*1)+'.'+(p[1]*1)+'.'+p[0])+' · '+e.day;if(e.first)return 'המפגש הראשון: '+d+' · סקויה, קלר 7, חיפה';return d+(e.start?' · '+iso(e.start+'–'+e.end):'')}
+function meta(e){if(e.whenText)return e.whenText;var p=e.date.split('-');if(e.first)return 'המפגש הראשון: '+iso((p[2]*1)+'.'+(p[1]*1)+'.'+p[0])+' · '+e.day+' · סקויה, קלר 7, חיפה';return [e.day,e.start?iso(e.start+'–'+e.end):'',hasRange(e)?range(e):''].filter(Boolean).join(' · ')}
 function places(n){return n===1?'נותר מקום אחד':n===2?'נותרו שני מקומות':'נותרו '+n+' מקומות'}
 function avail(e){if(e.interest)return{t:'ההרשמה פתוחה',c:'ok',dis:false,wait:false};if(SOON)return{t:'ההרשמה תיפתח בקרוב',c:'closed',dis:true,wait:false};if(e.open===false)return{t:'ההרשמה באתר נסגרה',c:'closed',dis:true,wait:false};
 if(e.remaining<=0)return{t:'מלאה · רשימת המתנה',c:'full',dis:false,wait:true};
@@ -613,50 +707,91 @@ function range(e){if(!hasRange(e))return'';var a=e.minAge==null?0:e.minAge;retur
 function chosen(){return EVS.filter(function(e){return sel[e.id]}).sort(function(a,b){return (a.date+a.start)<(b.date+b.start)?-1:1})}
 function priced(){var cnt={},out=[];chosen().forEach(function(e){var before=0;if(e.group){before=cnt[e.group]||0;cnt[e.group]=before+1}
 var p=(e.group&&e.discount>0&&before>0)?Math.min(e.price,e.discount):e.price;out.push({e:e,price:p,wait:avail(e).wait})});return out}
-function renderList(){list.innerHTML='';var last=null;
-EVS.forEach(function(e){var a=avail(e),f=fits(e,ageM);if(a.dis||f===false)sel[e.id]=false;
-if(cat&&e.category!==cat)return;
-if(!cat&&e.category&&e.category!==last&&hasCats()){list.appendChild(el('h2','cat-h',e.category));last=e.category}
-var off=a.dis||f===false;
-var lb=el('label','pc'+(sel[e.id]?' sel':'')+(off?' off':'')),cb=document.createElement('input');cb.type='checkbox';cb.setAttribute('data-id',e.id);cb.checked=!!sel[e.id];cb.disabled=off;
-lb.appendChild(cb);lb.appendChild(el('span','pc-tick'));
-if(e.image){var im=el('span','pc-img'),i2=document.createElement('img');i2.src=e.image;i2.alt='';i2.loading='lazy';im.appendChild(i2);lb.appendChild(im)}
-if(e.category&&!hasCats())lb.appendChild(el('span','pc-cat',e.category));
-lb.appendChild(el('span','pc-t',e.name));
-if(e.blurb)lb.appendChild(el('span','pc-b',e.blurb));
-lb.appendChild(el('span','pc-m',when(e)+(hasRange(e)?' · '+range(e):'')));
-if(f===false)lb.appendChild(el('span','wp-a closed','לא מתאימה לגיל שהוזן'));else if(a.t)lb.appendChild(el('span','wp-a '+a.c,a.t));
-var ft=el('span','pc-ft'),pr=el('span','pc-p',e.interest?(e.priceText||'המחיר יימסר בהמשך'):e.price+' ש״ח');ft.appendChild(pr);ft.appendChild(el('span','pc-go',sel[e.id]?'נבחרה ✓':(SOON?'בקרוב':a.wait?'רשימת המתנה':'בחירה')));lb.appendChild(ft);
-list.appendChild(lb)});update()}
-function hasCats(){var m={};EVS.forEach(function(e){if(e.category)m[e.category]=1});return Object.keys(m).length>1}
-function buildChips(){chips.innerHTML='';if(!hasCats()){chips.hidden=true;return}chips.hidden=false;var m=[];EVS.forEach(function(e){if(e.category&&m.indexOf(e.category)<0)m.push(e.category)});
-[''].concat(m).forEach(function(c){var b=el('button','chip',c||'הכול');b.type='button';b.setAttribute('aria-pressed',String(cat===c));b.addEventListener('click',function(){cat=c;buildChips();renderList()});chips.appendChild(b)})}
+function priceTxt(e){return e.interest?(e.priceText||'פרטים נוספים בקישור ובטלפון'):e.price+' ש״ח'}
+
+/* ---------- בניית החנות: חלקים נפתחים לפי קטגוריה ---------- */
+function summary(list,c){var n=list.length,w=/קבוצ/.test(c)?['קבוצה אחת','קבוצות']:/סדנ/.test(c)?['סדנה אחת','סדנאות']:['פעילות אחת','פעילויות'];
+var parts=[n===1?w[0]:n+' '+w[1]];
+var dated=list.filter(function(e){return !e.interest&&e.date}).sort(function(a,b){return a.date<b.date?-1:1});
+if(dated.length){var p=dated[0].date.split('-');parts.push('הקרובה: '+iso((p[2]*1)+'.'+(p[1]*1)))}
+var paid=list.filter(function(e){return !e.interest});
+if(paid.length){var mn=Math.min.apply(null,paid.map(function(e){return e.price})),mx=Math.max.apply(null,paid.map(function(e){return e.price}));parts.push((mn===mx?'':'מ-')+mn+' ש״ח')}
+return parts.join(' · ')}
+function addMore(li,blurb,url){var id='dt'+(uid++),b=el('button','ri-more','פרטים נוספים');b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',id);
+var d=el('div','ri-detail');d.id=id;d.hidden=true;if(blurb)d.appendChild(el('p','',blurb));
+if(url){var a=el('a','','לעמוד הפעילות');a.href=url;a.target='_blank';a.rel='noopener';d.appendChild(a)}
+li.appendChild(b);li.appendChild(d)}
+function linkBtn(e){var w=el('div','ri-acts'),a=el('a','ri-link'),k=/קבוצ/.test(e.category||'')?'לפרטים על הקבוצה':/סדנ/.test(e.category||'')?'לפרטים על הסדנה':'לפרטים על הפעילות';
+a.href=e.url;a.target='_blank';a.rel='noopener';a.appendChild(document.createTextNode(k));a.appendChild(el('span','','←'));a.lastChild.setAttribute('aria-hidden','true');w.appendChild(a);return w}
+function buildRow(e){var a=avail(e),li=el('div','ri'),lb=el('label','ri-main'+(e.interest?' nod':'')+(a.dis?' off':'')),cb=document.createElement('input');
+cb.type='checkbox';cb.setAttribute('data-id',e.id);cb.disabled=a.dis;lb.appendChild(cb);
+if(!e.interest&&e.date){var p=e.date.split('-'),d=el('span','ri-d');d.appendChild(el('b','',String(p[2]*1)));d.appendChild(el('small','',MON[p[1]*1-1]));lb.appendChild(d)}
+var tx=el('span','ri-tx');tx.appendChild(el('span','ri-t',e.name));tx.appendChild(el('span','ri-m',meta(e)));
+if(!e.interest&&a.c!=='ok')tx.appendChild(el('span','wp-a '+a.c,a.t));
+lb.appendChild(tx);var sd=el('span','ri-side');sd.appendChild(el('span','ri-p',priceTxt(e)));sd.appendChild(el('span','ri-go',a.dis?'סגורה':'בחירה'));lb.appendChild(sd);
+li.appendChild(lb);if(e.blurb&&!e.interest)addMore(li,e.blurb,null);if(e.url)li.appendChild(linkBtn(e));return li}
+function setOpen(p,on){var h=p.querySelector('.ap-h'),b=p.querySelector('.ap-b');h.setAttribute('aria-expanded',String(on));b.hidden=!on}
+function buildPanel(c,list,idx){var p=el('div','ap');p.setAttribute('data-cat',c);
+var hd=el('h2','ap-hd'),h=el('button','ap-h');h.type='button';h.id='aph'+idx;h.setAttribute('aria-controls','apb'+idx);h.setAttribute('aria-expanded','false');
+var tx=el('span','ap-txt');tx.appendChild(el('span','ap-t',c));tx.appendChild(el('span','ap-m',summary(list,c)));h.appendChild(tx);
+var bd=el('span','ap-badge');bd.hidden=true;h.appendChild(bd);h.appendChild(el('span','ap-chev'));hd.appendChild(h);p.appendChild(hd);
+var b=el('div','ap-b');b.id='apb'+idx;b.hidden=true;b.setAttribute('role','region');b.setAttribute('aria-labelledby','aph'+idx);
+if(list.some(function(e){return !e.interest}))b.appendChild(el('p','ap-note','המקום נשמר לכם '+S.hold+' שעות עד התשלום. ביטול ללא עלות עד '+S.free+' שעות לפני הפעילות.'));
+list.forEach(function(e){b.appendChild(buildRow(e))});
+p.appendChild(b);return p}
+function buildShop(){acc.innerHTML='';var cats=[],by={};
+EVS.forEach(function(e){var c=e.category||'פעילויות';if(!by[c]){by[c]=[];cats.push(c)}by[c].push(e)});
+cats.forEach(function(c,i){var p=buildPanel(c,by[c],i);acc.appendChild(p);if(cats.length===1||openCat[c])setOpen(p,true)});update()}
+
+/* ---------- עדכון תצוגה ---------- */
 function update(){
-var items=priced(),c=items.length;
-var needAge=chosen().some(hasRange),anyRange=EVS.some(hasRange);
-agebox.hidden=!(anyRange)||SOON;var pf=$('r-methods').closest('fieldset');if(pf)pf.hidden=!chosen().some(function(e){return !e.interest});$('r-kidbox').hidden=!chosen().some(function(e){return e.kid});
-agehint.textContent=needAge?'הגיל נדרש כדי לוודא שהפעילות מתאימה.':'לפעילויות שמיועדות לגיל מסוים נבקש גיל.';
-[].slice.call(list.querySelectorAll('.pc')).forEach(function(l){var i=l.querySelector('input'),id=i.getAttribute('data-id'),on=!!sel[id];l.classList.toggle('sel',on);var g=l.querySelector('.pc-go');if(g&&!l.classList.contains('off'))g.textContent=on?'נבחרה ✓':(avail(EV[id]).wait?'רשימת המתנה':'בחירה')});
-checkout.hidden=!c;cart.hidden=!c;tot.innerHTML='';sumUl.innerHTML='';
+var items=priced(),c=items.length,ch=chosen();
+[].forEach.call(acc.querySelectorAll('input[data-id]'),function(i){i.checked=!!sel[i.getAttribute('data-id')]});
+[].forEach.call(acc.querySelectorAll('.ri'),function(r){var inp=r.querySelector('input[data-id]'),on=!!r.querySelector('input:checked');r.classList.toggle('sel',on);
+var g=r.querySelector('.ri-go');if(g&&inp&&!inp.disabled){var id=inp.getAttribute('data-id');g.textContent=on?'נבחרה ✓':(avail(EV[id]).wait?'רשימת המתנה':'בחירה')}});
+[].forEach.call(acc.querySelectorAll('.ap'),function(p){var n=p.querySelectorAll('input:checked').length,b=p.querySelector('.ap-badge');b.hidden=!n;b.textContent=n===1?'נבחרה אחת':'נבחרו '+n;p.classList.toggle('has-sel',n>0)});
+cart.hidden=!c||viewName!=='shop';
+$('r-agebox').hidden=!ch.some(hasRange);
+var pf=$('r-methods').closest('fieldset');if(pf)pf.hidden=!ch.some(function(e){return !e.interest});
+$('r-kidbox').hidden=!ch.some(function(e){return e.kid});
+var hasPaid=ch.some(function(e){return !e.interest}),allWait=c>0&&items.every(function(i){return i.wait});
+btn.textContent=allWait?'הצטרפות לרשימת המתנה':(hasPaid?'שריון המקום':'שליחת ההרשמה');
+tot.innerHTML='';sumUl.innerHTML='';
 if(c){var paid=items.filter(function(i){return !i.wait&&!i.e.interest}),sum=0,base=0;paid.forEach(function(i){sum+=i.price;base+=i.e.price});
-items.forEach(function(i){var li=el('li');var b=el('b','',i.e.name);li.appendChild(b);li.appendChild(el('span','',i.wait?'רשימת המתנה':i.e.interest?(i.e.priceText||'המחיר יימסר בהמשך'):i.price+' ש״ח'));sumUl.appendChild(li)});
-tot.appendChild(el('span','',paid.length?'סה״כ לתשלום':items.some(function(i){return i.e.interest})&&!items.some(function(i){return i.wait})?(items.every(function(i){return i.e.priceText})?'ההרשמה ללא תשלום מראש':'המחיר ופרטי התשלום יימסרו בהמשך'):'ברשימת המתנה לא מחייבים'));
+items.forEach(function(i){var li=el('li'),b=el('b','',i.e.name);li.appendChild(b);li.appendChild(el('span','',i.wait?'רשימת המתנה':priceTxt(i.e).replace(/^(\d+) ש״ח$/,i.price+' ש״ח')));
+var rm=el('button','rm','✕');rm.type='button';rm.setAttribute('data-rm',i.e.id);rm.setAttribute('aria-label','הסרת '+i.e.name);li.appendChild(rm);sumUl.appendChild(li)});
+tot.appendChild(el('span','',paid.length?'סה״כ לתשלום':items.some(function(i){return i.e.interest})&&!items.some(function(i){return i.wait})?(items.every(function(i){return i.e.free})?'ההרשמה ללא תשלום מראש':'פרטים נוספים בקישור ובטלפון'):'ברשימת המתנה לא מחייבים'));
 var r=el('span');if(paid.length)r.appendChild(el('b','',sum+' ש״ח'));if(base>sum)r.appendChild(el('small','save','חיסכון של '+(base-sum)+' ש״ח'));tot.appendChild(r);
 $('r-cart-t').textContent=(c===1?'נבחרה פעילות אחת':'נבחרו '+c+' פעילויות')+(paid.length?' · '+sum+' ש״ח':'')}
 bump.hidden=true;bump.innerHTML='';
-if(c===1&&!items[0].wait&&items[0].e.group){var g=items[0].e;
+if(viewName==='shop'&&c===1&&!items[0].wait&&items[0].e.group){var g=items[0].e;
 var o=EVS.filter(function(e){var a=avail(e);return e.id!==g.id&&!sel[e.id]&&e.group===g.group&&e.discount>0&&!a.dis&&!a.wait&&fits(e,ageM)!==false})[0];
 if(o){bump.hidden=false;var p=el('p','','אפשר להוסיף גם את "'+o.name+'" ב-'+o.discount+' ש״ח בלבד');p.appendChild(el('span','','סה״כ '+(g.price+Math.min(o.price,o.discount))+' ש״ח לשתיים · '+when(o)));bump.appendChild(p);
-var bb=el('button','btn btn-amber btn-sm','הוספה');bb.type='button';bb.addEventListener('click',function(){sel[o.id]=true;renderList()});bump.appendChild(bb)}}}
+var bb=el('button','btn btn-amber btn-sm','הוספה');bb.type='button';bb.addEventListener('click',function(){sel[o.id]=true;update()});bump.appendChild(bb)}}}
+
+/* ---------- ניווט בין השלבים ---------- */
+function showView(v,quiet){viewName=v;shop.hidden=v!=='shop';checkout.hidden=v!=='checkout';done.hidden=v!=='done';update();
+if(!quiet){var t=$('register');if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'});if(v==='checkout')setTimeout(function(){$('h-checkout').focus({preventScroll:true})},350)}}
+$('r-next').addEventListener('click',function(){showView('checkout')});
+$('r-back').addEventListener('click',function(){showView('shop')});
+acc.addEventListener('click',function(e){var h=e.target.closest('.ap-h');
+if(h){var p=h.closest('.ap'),on=h.getAttribute('aria-expanded')!=='true';openCat[p.getAttribute('data-cat')]=on;setOpen(p,on);return}
+var m=e.target.closest('.ri-more');if(m){var d=$(m.getAttribute('aria-controls')),o=m.getAttribute('aria-expanded')!=='true';m.setAttribute('aria-expanded',String(o));d.hidden=!o;m.textContent=o?'הסתרת פרטים':'פרטים נוספים'}});
+acc.addEventListener('change',function(e){var id=e.target.getAttribute('data-id');if(!id)return;sel[id]=e.target.checked;update()});
+sumUl.addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(!b)return;sel[b.getAttribute('data-rm')]=false;if(!chosen().length){showView('shop')}else update()});
+$('r-noteopen').addEventListener('click',function(){var box=$('r-notebox'),o=box.hidden;box.hidden=!o;this.setAttribute('aria-expanded',String(o));this.textContent=o?'− הסתרת ההערה':'+ הוספת הערה';if(o)$('r-notes').focus()});
 function readAge(){var v=$('r-age').value.trim();if(v===''||isNaN(Number(v))){ageM=null;return}var n=Math.floor(Number(v));ageM=$('r-unit').value==='y'?n*12:n}
-function onAge(){readAge();renderList()}
-$('r-age').addEventListener('input',onAge);$('r-unit').addEventListener('change',onAge);
-list.addEventListener('change',function(e){var id=e.target.getAttribute('data-id');if(!id)return;sel[id]=e.target.checked;update()});
-function payHint(){var m=rf.querySelector('input[name=method]:checked');var h=$('r-payhint');
-h.textContent='המקום נשמר לכם ל-'+S.hold+' שעות, ואחרי ההרשמה ניצור איתכם קשר לתיאום התשלום.'}
-$('r-methods').addEventListener('change',payHint);
-function points(){var u=$('r-points');u.innerHTML='';
-['מקום נשמר ל-'+S.hold+' שעות עד השלמת התשלום','ביטול ללא עלות עד '+S.free+' שעות לפני הפעילות','תשלום בביט, בפייבוקס או בהעברה בנקאית','הקבוצות החברתיות: הרשמה ללא תשלום מראש'].forEach(function(t){u.appendChild(el('li','',t))})}
+$('r-age').addEventListener('input',readAge);$('r-unit').addEventListener('change',readAge);
+function payHint(){$('r-payhint').textContent='המקום נשמר לכם ל-'+S.hold+' שעות, ואחרי ההרשמה ניצור איתכם קשר לתיאום התשלום.'}
+function faq(){var f=$('r-faq');f.innerHTML='';
+var qs=[['איך משלמים?','בביט, בפייבוקס (למספר '+S.phone+') או בהעברה בנקאית. אחרי ההרשמה ניצור איתכם קשר לתיאום התשלום, וההרשמה לסדנה מושלמת עם התשלום.'],
+['כמה זמן המקום שמור לי?','בסדנאות המקום נשמר לכם '+S.hold+' שעות עד התשלום. אם הסדנה מלאה אפשר להצטרף לרשימת המתנה, ונעדכן אם יתפנה מקום.'],
+['אפשר לבטל?','בסדנאות אפשר לבטל ללא עלות עד '+S.free+' שעות לפני הפעילות, דרך הקישור שבמייל האישור. אחרי המועד הזה חלים דמי ביטול, והפרטים המלאים ב<a href="terms.html" target="_blank" rel="noopener">תנאי ההשתתפות והביטול</a>.'],
+['ומה לגבי הקבוצות?','ההרשמה לקבוצות היא ללא תשלום מראש, ואינה שומרת מקום. אחרי ההרשמה נחזור אליכם עם הפרטים והצעדים הבאים.'],
+['לא מצאתם מה שחיפשתם?','אפשר <a href="https://wa.me/972539312917" target="_blank" rel="noopener">לכתוב לנו בוואטסאפ</a> או למייל main@sakoya-center.com.']];
+qs.forEach(function(q,i){var w=el('div','qa'),b=el('button','qa-q');b.type='button';b.id='qq'+i;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','qa'+i);b.appendChild(el('span','',q[0]));b.appendChild(el('span','ap-chev'));
+var a=el('div','qa-a');a.id='qa'+i;a.hidden=true;a.innerHTML=q[1];w.appendChild(b);w.appendChild(a);f.appendChild(w)})}
+$('r-faq').addEventListener('click',function(e){var b=e.target.closest('.qa-q');if(!b)return;var a=$(b.getAttribute('aria-controls')),o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));a.hidden=!o});
 function post(o){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})}
 var DEMO_EVS=[
 {id:'communication',name:'תקשורת, הדדיות ומשחק משותף',price:120,capacity:10,remaining:8,date:'2026-12-17',start:'10:30',end:'12:30',day:'יום חמישי',group:'first-words',discount:0,minAge:0,maxAge:6,url:'first-words.html#ws-communication',category:'סדנאות לאמהות ותינוקות',open:true},
@@ -671,37 +806,39 @@ items.push({id:e.id,name:e.name,date:e.day+', '+(e.date.split('-')[2]*1)+'.'+(e.
 var t=0;items.forEach(function(i){if(i.status!=='WAIT')t+=i.price});return{ok:true,total:t,method:o.method,payPhone:S.phone,items:items}}
 function init(d){EVS=(d.events||[]).slice();GRPS.forEach(function(g){if(!EVS.some(function(e){return e.id===g.id}))EVS.push(g)});EV={};EVS.forEach(function(e){EV[e.id]=e});
 if(d.settings){S.phone=d.settings.payPhone||S.phone;S.hold=d.settings.holdHours||S.hold;S.free=d.settings.freeCancelHours||S.free;S.pct=d.settings.cancelFeePct||S.pct}
-points();$('r-load').hidden=true;
+$('r-load').hidden=true;
 if(!EVS.length){$('r-none').hidden=false;return}
-shop.hidden=false;buildChips();if(want&&EV[want]&&!avail(EV[want]).dis)sel[want]=true;payHint();renderList();
-if(want&&EV[want])setTimeout(function(){var a=$('r-age');if(!agebox.hidden&&hasRange(EV[want]))a.focus({preventScroll:true})},0)}
+if(want&&EV[want]&&!avail(EV[want]).dis){sel[want]=true;openCat[EV[want].category||'פעילויות']=true}
+payHint();faq();buildShop();showView('shop',true);
+if(want&&EV[want])setTimeout(function(){var i=acc.querySelector('input[data-id="'+want+'"]');var p=i&&i.closest('.ap');if(p&&p.scrollIntoView)p.scrollIntoView({behavior:'smooth',block:'start'})},0)}
 function load(){if(SOON){$('r-none').innerHTML='ההרשמה באתר תיפתח בקרוב. בינתיים אפשר <a href="https://wa.me/972539312917" target="_blank" rel="noopener">לכתוב לנו בוואטסאפ</a> ונשמור לכם מקום.';$('r-none').hidden=false;init({events:DEMO_EVS.slice(0,3),settings:{}});return}
 if(DEMO){$('r-demo').hidden=false;init({events:DEMO_EVS,settings:{}});return}
 fetch(API+'?action=events').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)throw 0;init(d)}).catch(function(){$('r-load').textContent='לא הצלחנו לטעון את הפעילויות. אפשר לרענן את הדף, או לכתוב לנו בוואטסאפ.'})}
 load();
+
+/* ---------- שליחה ---------- */
 function say(m){err.textContent=m;err.style.display='block'}
 rf.addEventListener('submit',function(ev){ev.preventDefault();err.style.display='none';readAge();
 var name=$('r-name').value.trim(),phone=$('r-phone').value.trim(),mail=$('r-email').value.trim(),mm=rf.querySelector('input[name=method]:checked'),ch=chosen(),ids=ch.map(function(e){return e.id});
 if(!ids.length)return say('נא לבחור לפחות פעילות אחת');
-if(ch.some(hasRange)){if(ageM==null){$('r-age').focus();return say('נא להזין את גיל התינוק או התינוקת')}
-var bad=ch.filter(function(e){return fits(e,ageM)===false})[0];if(bad)return say('"'+bad.name+'" מתאימה '+range(bad))}
 if(name.length<2){$('r-name').focus();return say('נא למלא שם מלא')}
 if(phone.replace(/\D/g,'').length<9){$('r-phone').focus();return say('נא למלא מספר טלפון תקין')}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){$('r-email').focus();return say('נא למלא כתובת מייל תקינה')}
+if(ageM!=null){var bad=ch.filter(function(e){return fits(e,ageM)===false})[0];if(bad){$('r-age').focus();return say('"'+bad.name+'" מתאימה '+range(bad)+'. כדאי לבדוק את הגיל שהוזן, או לבחור פעילות אחרת.')}}
 var api=ch.filter(function(e){return !e.interest}),gch=ch.filter(function(e){return e.interest}),hasG=gch.length>0,hasKid=gch.some(function(e){return e.kid});
 if(hasKid){if($('r-kid').value.trim().length<2){$('r-kid').focus();return say('נא למלא את שם הילד או הנערה')}if(!$('r-kidage').value.trim()){$('r-kidage').focus();return say('נא למלא גיל או כיתה')}}
 if(api.length&&!mm)return say('נא לבחור איך תשלמו');
 if(!$('r-consent').checked)return say('כדי להמשיך, נא לאשר את תנאי ההשתתפות והביטול');
 ids=api.map(function(e){return e.id});
-lastPayload={action:'register',name:name,phone:phone,email:mail,ageMonths:ageM,method:mm?mm.value:'',notes:$('r-notes').value.trim(),consent:true,workshops:ids,website:$('r-hp').value};
+lastPayload={action:'register',name:name,phone:phone,email:mail,ageMonths:api.some(hasRange)?ageM:null,method:mm?mm.value:'',notes:$('r-notes').value.trim(),consent:true,workshops:ids,website:$('r-hp').value};
 btn.disabled=true;
 var gn=gch.map(function(e){return e.topic||e.name}).join(' | '),kidTxt=hasKid?('שם הילד/ה: '+$('r-kid').value.trim()+' · גיל או כיתה: '+$('r-kidage').value.trim()):'';
 var fd=new FormData();fd.append('topic','הרשמה לקבוצה: '+gn);fd.append('_subject','הרשמה חדשה לקבוצה: '+gn);fd.append('name',name);fd.append('phone',phone);fd.append('email',mail);fd.append('message',[kidTxt,$('r-notes').value.trim()].filter(Boolean).join(' | '));if(hasKid){fd.append('kid_name',$('r-kid').value.trim());fd.append('kid_age',$('r-kidage').value.trim())}fd.append('_gotcha',$('r-hp').value);
 var gp=(hasG&&!grpSent&&!DEMO)?fetch('https://formspree.io/f/mbdpdnwy',{method:'POST',body:fd,headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw new Error('');grpSent=true}):Promise.resolve();
 gp.then(function(){return !api.length?{ok:true,items:[],grp:hasG,gch:gch}:(DEMO?new Promise(function(r){setTimeout(function(){r(demo(lastPayload,[]))},500)}):post(lastPayload)).then(function(res){res.grp=hasG;res.gch=gch;return res})}).then(function(res){
-if(!res||!res.ok)throw new Error(res&&res.error||'');lastRes=res;shop.hidden=true;checkout.hidden=true;cart.hidden=true;renderDone()}).catch(function(e){btn.disabled=false;say(e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.')})});
-function renderDone(){var r=lastRes;done.innerHTML='';done.hidden=false;
-if(!r.items.length){done.appendChild(el('h3','','ההרשמה לקבוצה התקבלה'));(r.gch||[]).forEach(function(g){done.appendChild(el('p','rnote',g.doneNote||'תודה! ניצור איתכם קשר.'))});return}
+if(!res||!res.ok)throw new Error(res&&res.error||'');lastRes=res;renderDone()}).catch(function(e){btn.disabled=false;say(e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.')})});
+function renderDone(){var r=lastRes;showView('done',true);done.innerHTML='';done.hidden=false;
+if(!r.items.length){done.appendChild(el('h3','','ההרשמה לקבוצה התקבלה'));(r.gch||[]).forEach(function(g){done.appendChild(el('p','rnote',g.doneNote||'תודה! ניצור איתכם קשר.'))});done.focus();return}
 var allWait=r.items.every(function(i){return i.status==='WAIT'});
 done.appendChild(el('h3','',allWait?'נרשמתם לרשימת ההמתנה':'המקום שלכם שמור'));
 var ul=el('ul');r.items.forEach(function(i){var li=el('li');li.appendChild(el('b','',i.name));
@@ -717,7 +854,7 @@ if(active.length===1){var base=EV[active[0].id];
 var o=base&&base.group?EVS.filter(function(e){var a=avail(e);return e.id!==base.id&&e.group===base.group&&e.discount>0&&!a.dis&&!a.wait&&fits(e,lastPayload.ageMonths)!==false&&!r.items.some(function(i){return i.id===e.id})})[0]:null;
 if(o){var b=el('div','bump'),bp=el('p','','רוצים להמשיך? "'+o.name+'" ב-'+o.discount+' ש״ח בלבד');bp.appendChild(el('span','',when(o)));b.appendChild(bp);
 var bb=el('button','btn btn-amber btn-sm','הוספה');bb.type='button';bb.addEventListener('click',function(){addOn(o.id,bb)});b.appendChild(bb);done.appendChild(b)}}
-done.focus();if(done.scrollIntoView)done.scrollIntoView({behavior:'smooth',block:'center'})}
+done.focus();var t=$('register');if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'})}
 function addOn(id,bb){bb.disabled=true;var o={};for(var k in lastPayload)o[k]=lastPayload[k];o.workshops=[id];
 (DEMO?new Promise(function(r){setTimeout(function(){r(demo(o,lastRes.items.map(function(i){return i.id})))},400)}):post(o)).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'');
 lastRes.items=lastRes.items.concat(res.items);lastRes.total+=res.total;renderDone()}).catch(function(e){bb.disabled=false;bb.parentNode.appendChild(el('p','rnote',e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב.'))})}
