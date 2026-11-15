@@ -60,6 +60,15 @@
 .cartbar .btn{width:auto;margin:0}
 .regpage .rdone{max-width:720px;margin:0 auto}
 .wp-a{font-size:.82rem;font-weight:700;border-radius:var(--r-pill);padding:3px 11px;white-space:nowrap;width:fit-content}
+
+.grp{margin:0 0 28px}
+.grp-card{background:#fff;border:2px solid var(--amber);border-radius:var(--r-lg);padding:26px 24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:8px}
+.grp-card .pc-t,.grp-card .pc-cat{padding-left:0}
+.grp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:10px}
+.grp-more{color:var(--pine);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--amber)}
+#g-form-wrap{margin-top:18px;padding-top:18px;border-top:1.5px solid var(--line)}
+#g-form .btn{width:100%;margin-top:6px}
+.g-done{text-align:center;padding:26px 10px;font-size:1.2rem;font-weight:700;color:var(--pine);outline:none}
 </style>
 <link rel="preload" href="fonts/Karantina-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/Carmelit-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -524,7 +533,34 @@ footer{background:var(--pine)}
 <ul class="reg-points" id="r-points"></ul>
 <div class="demo" id="r-demo" hidden>מצב הדגמה לסקירה בלבד: שום דבר לא נשלח ולא נשמר. ההרצאה ומעגל השיח הם דוגמאות לעיצוב בלבד.</div>
 <p class="r-tip" id="r-load">טוענים את הפעילויות...</p>
-<div class="r-over" id="r-none" hidden>כרגע אין פעילויות פתוחות להרשמה. מועדים חדשים ייקבעו בהמשך. אפשר <a href="first-words.html#contact">להשאיר פרטים</a> ונעדכן, או <a href="https://wa.me/972539312917" target="_blank" rel="noopener">לכתוב לנו בוואטסאפ</a>.</div>
+<div class="r-over" id="r-none" hidden>כרגע אין סדנאות נוספות פתוחות להרשמה. מועדים חדשים ייקבעו בהמשך. אפשר <a href="first-words.html#contact">להשאיר פרטים</a> ונעדכן, או <a href="https://wa.me/972539312917" target="_blank" rel="noopener">לכתוב לנו בוואטסאפ</a>.</div>
+<section class="grp" id="r-grp" aria-labelledby="g-h">
+<div class="grp-card">
+<span class="pc-cat">קבוצה חדשה · בוגרים ובוגרות (+18) על הרצף האוטיסטי</span>
+<h2 class="pc-t" id="g-h">זוגיות, מיניות, יחסים: מדברים על זה פתוח</h2>
+<p class="pc-b">מקום בטוח לקבל כלים לניווט בעולם היחסים והאינטימיות, בהנחיית שלומית מנדל והדס מרגלית.</p>
+<p class="pc-m">המפגש הראשון: <b dir="ltr">1.1.27</b> · בסקויה, קלר 7, חיפה</p>
+<p class="pc-m">המחיר ופרטי התשלום יימסרו לנרשמים בהמשך.</p>
+<div class="grp-actions"><button class="btn btn-amber" type="button" id="g-open" aria-expanded="false" aria-controls="g-form-wrap">הרשמה לקבוצה</button><a class="grp-more" href="relationships-group.html">לפרטים נוספים על הקבוצה</a></div>
+<div id="g-form-wrap" hidden>
+<form id="g-form" action="https://formspree.io/f/mbdpdnwy" method="POST" novalidate>
+<input type="hidden" name="topic" value="הרשמה לקבוצה: זוגיות, מיניות, יחסים">
+<input type="hidden" name="_subject" value="הרשמה חדשה לקבוצה: זוגיות, מיניות, יחסים">
+<div class="hp" aria-hidden="true"><label>אל תמלאו שדה זה<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+<div class="row">
+<div class="fg"><label for="g-name">שם מלא</label><input id="g-name" name="name" type="text" autocomplete="name" placeholder="השם שלכם" maxlength="80" required></div>
+<div class="fg"><label for="g-phone">טלפון</label><input id="g-phone" name="phone" type="tel" autocomplete="tel" placeholder="מספר טלפון" maxlength="20" required></div>
+</div>
+<div class="fg"><label for="g-email">מייל <span class="opt">(לא חובה)</span></label><input id="g-email" name="email" type="email" autocomplete="email" placeholder="כתובת מייל" maxlength="120" dir="ltr" style="text-align:right"></div>
+<div class="fg"><label for="g-notes">הערות <span class="opt">(לא חובה)</span></label><input id="g-notes" name="message" type="text" placeholder="שאלה או משהו שחשוב לכם שנדע" maxlength="300"></div>
+<div class="fg"><label class="ck"><input type="checkbox" id="g-consent">מאשרים את <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></label></div>
+<button class="btn btn-amber" type="submit" id="g-submit">שליחת הרשמה</button>
+<p class="err" id="g-err" role="alert"></p>
+</form>
+<div class="g-done" id="g-done" role="status" tabindex="-1" hidden>תודה! ההרשמה לקבוצה התקבלה. ניצור איתכם קשר עם פרטי המחיר והתשלום.</div>
+</div>
+</div>
+</section>
 <div id="r-shop" hidden>
 <div class="agebox" id="r-agebox" hidden>
 <label for="r-age">גיל התינוק או התינוקת</label>
@@ -700,6 +736,21 @@ done.focus();if(done.scrollIntoView)done.scrollIntoView({behavior:'smooth',block
 function addOn(id,bb){bb.disabled=true;var o={};for(var k in lastPayload)o[k]=lastPayload[k];o.workshops=[id];
 (DEMO?new Promise(function(r){setTimeout(function(){r(demo(o,lastRes.items.map(function(i){return i.id})))},400)}):post(o)).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'');
 lastRes.items=lastRes.items.concat(res.items);lastRes.total+=res.total;renderDone()}).catch(function(e){bb.disabled=false;bb.parentNode.appendChild(el('p','rnote',e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב.'))})}
+})();
+</script>
+<script>
+(function(){
+var op=document.getElementById('g-open'),w=document.getElementById('g-form-wrap'),f=document.getElementById('g-form');if(!op||!f)return;
+function show(){w.hidden=false;op.setAttribute('aria-expanded','true')}
+op.addEventListener('click',function(){if(w.hidden){show();document.getElementById('g-name').focus()}else{w.hidden=true;op.setAttribute('aria-expanded','false')}});
+if(/[?&]event=relationships/.test(location.search)||location.hash==='#r-grp'){show();var g=document.getElementById('r-grp');if(g)setTimeout(function(){g.scrollIntoView()},300)}
+f.addEventListener('submit',function(ev){ev.preventDefault();
+var n=document.getElementById('g-name').value.trim(),p=document.getElementById('g-phone').value.replace(/\D/g,''),er=document.getElementById('g-err'),b=document.getElementById('g-submit');
+er.style.display='none';
+if(!n||p.length<9){er.textContent='נא למלא שם מלא ומספר טלפון תקין.';er.style.display='block';return}
+if(!document.getElementById('g-consent').checked){er.textContent='כדי להמשיך יש לאשר את מדיניות הפרטיות.';er.style.display='block';return}
+b.disabled=true;
+fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;f.hidden=true;var d=document.getElementById('g-done');d.hidden=false;d.focus()}).catch(function(){b.disabled=false;er.textContent='משהו השתבש בשליחה. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ: 053-931-2917.';er.style.display='block'})})
 })();
 </script>
 </body>
