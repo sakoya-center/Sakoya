@@ -860,5 +860,6 @@ function addOn(id,bb){bb.disabled=true;var o={};for(var k in lastPayload)o[k]=la
 lastRes.items=lastRes.items.concat(res.items);lastRes.total+=res.total;renderDone()}).catch(function(e){bb.disabled=false;bb.parentNode.appendChild(el('p','rnote',e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב.'))})}
 })();
 </script>
+<script src="hit.js" defer></script>
 </body>
 </html>

@@ -419,5 +419,6 @@ var b=f.querySelector('button[type=submit]'),er=document.getElementById('gerr');
 fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;f.style.display='none';var ok=document.getElementById('gok');ok.style.display='block';ok.focus()}).catch(function(){b.disabled=false;er.style.display='block'})})}
 })();
 </script>
+<script src="hit.js" defer></script>
 </body>
 </html>

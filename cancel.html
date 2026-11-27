@@ -525,5 +525,6 @@ $('c-go').addEventListener('click',function(){var b=$('c-go');b.disabled=true;$(
 post({action:'cancel',t:tok}).then(function(r){if(!r||!r.ok)throw new Error(r&&r.error||'');endMsg(r)}).catch(function(e){b.disabled=false;$('c-err').textContent=e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.';$('c-err').style.display='block'})})}
 })();
 </script>
+<script src="hit.js" defer></script>
 </body>
 </html>

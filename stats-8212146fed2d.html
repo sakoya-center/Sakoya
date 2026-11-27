@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>לוח כניסות · סקויה</title>
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face{font-family:'Karantina';src:url(fonts/Karantina-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Carmelit';src:url(fonts/Carmelit-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Carmelit';src:url(fonts/Carmelit-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+:root{--bark:#341b0f;--pine:#1e3a1d;--leaf:#579a33;--amber:#ca7d2b;--blush-100:#faebe8;--mist-100:#ecebf3;--fg2:#5c4636;--fg3:#8a7a6e;--line:#d7d2c4;--sh:0 4px 12px rgba(52,27,15,.08),0 2px 4px rgba(52,27,15,.05)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Carmelit','Assistant','Arial Hebrew',sans-serif;background:var(--blush-100);color:var(--bark);line-height:1.5;padding:0 16px 48px}
+.wrap{max-width:860px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 14px}
+h1{font-family:'Karantina','Arial Hebrew',sans-serif;font-size:2.4rem;line-height:1;color:var(--pine)}
+button{font:inherit;font-weight:700;background:var(--amber);color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+.sub{color:var(--fg3);font-size:15px;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.tile{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.tile b{display:block;font-family:'Karantina','Arial Hebrew',sans-serif;font-size:2.6rem;line-height:1.05;color:var(--pine)}
+.tile span{color:var(--fg2);font-size:15px}
+.card{background:#fff;border-radius:22px;padding:20px;box-shadow:var(--sh);margin-bottom:22px}
+h2{font-size:1.15rem;margin-bottom:14px;color:var(--pine)}
+.row{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:10px;padding:6px 0;font-size:16px}
+.bar{height:12px;border-radius:99px;background:var(--mist-100);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px;width:0;transition:width .5s}
+.num{text-align:left;font-weight:700}
+.days{display:flex;align-items:flex-end;gap:6px;height:150px;direction:ltr}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--fg3)}
+.day i{display:block;width:100%;background:var(--amber);border-radius:6px 6px 0 0;min-height:2px}
+.day em{font-style:normal;color:var(--bark);font-weight:700;font-size:12px}
+.note{color:var(--fg3);font-size:14px;margin-top:6px}
+#msg{color:#a33;font-size:15px;margin-bottom:12px}
+@media(max-width:520px){.row{grid-template-columns:110px 1fr 44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>לוח כניסות</h1><button id="reload" type="button">רענון</button></header>
+<p class="sub">הכניסות שלך לאתר לא נספרות, כי הדפדפן הזה סומן. הספירה אנונימית.</p>
+<p id="msg" hidden></p>
+<div class="tiles">
+<div class="tile"><b id="t-today">–</b><span>כניסות היום</span></div>
+<div class="tile"><b id="t-week">–</b><span>ב-7 הימים האחרונים</span></div>
+<div class="tile"><b id="t-all">–</b><span>סך הכול לכל הדפים</span></div>
+</div>
+<div class="card"><h2>14 הימים האחרונים</h2><div class="days" id="days"></div></div>
+<div class="card"><h2>לפי דף</h2><div id="pages"></div></div>
+<div class="card"><h2>פעולות</h2><div id="events"></div><p class="note">לחיצות על וואטסאפ, חיוג ושליחת טפסים, מאז שהספירה התחילה.</p></div>
+</div>
+<script>
+(function(){
+var NS='sakoya-9440288774b67f09',API='https://api.counterapi.dev/v1/';
+try{localStorage.setItem('sk_nocount','1')}catch(e){}
+var PAGES=[['index','עמוד הבית'],['register','הרשמה'],['first-words','סדנאות לאמהות'],['social-anxiety-group','קבוצת חרדה חברתית'],['relationships-group','קבוצת זוגיות'],['social-groups','קבוצות חברתיות'],['cancel','ביטול הרשמה'],['terms','תנאי השתתפות'],['privacy','מדיניות פרטיות'],['accessibility','הצהרת נגישות']];
+var EVENTS=[['ev-whatsapp','לחיצות וואטסאפ'],['ev-phone','לחיצות חיוג'],['ev-form','שליחות טפסים']];
+function get(k){return fetch(API+NS+'/'+k,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return 0;var n=j.count!=null?j.count:(j.data&&j.data.up_count!=null?j.data.up_count:0);return +n||0}).catch(function(){return null})}
+function ymd(off){return new Date(Date.now()+2*3600*1000-off*86400000).toISOString().slice(0,10)}
+function load(){
+ var msg=document.getElementById('msg');msg.hidden=true;
+ var dayKeys=[];for(var i=13;i>=0;i--)dayKeys.push(ymd(i));
+ Promise.all([].concat(PAGES.map(function(p){return get('p-'+p[0])}),EVENTS.map(function(e){return get(e[0])}),dayKeys.map(function(d){return get('d-'+d)}))).then(function(v){
+  var pv=v.slice(0,PAGES.length),ev=v.slice(PAGES.length,PAGES.length+EVENTS.length),dv=v.slice(PAGES.length+EVENTS.length);
+  if(v.every(function(x){return x===null})){msg.textContent='לא הצלחתי לטעון את הנתונים. נסו לרענן בעוד רגע.';msg.hidden=false;return}
+  function n(x){return x||0}
+  var all=pv.reduce(function(a,x){return a+n(x)},0),max=Math.max.apply(null,pv.map(n).concat([1]));
+  document.getElementById('t-all').textContent=all;
+  document.getElementById('t-today').textContent=n(dv[13]);
+  document.getElementById('t-week').textContent=dv.slice(7).reduce(function(a,x){return a+n(x)},0);
+  document.getElementById('pages').innerHTML=PAGES.map(function(p,i){return '<div class="row"><span>'+p[1]+'</span><div class="bar"><i style="width:'+(n(pv[i])/max*100)+'%"></i></div><span class="num">'+n(pv[i])+'</span></div>'}).join('');
+  document.getElementById('events').innerHTML=EVENTS.map(function(e,i){return '<div class="row"><span>'+e[1]+'</span><span></span><span class="num">'+n(ev[i])+'</span></div>'}).join('');
+  var dm=Math.max.apply(null,dv.map(n).concat([1]));
+  document.getElementById('days').innerHTML=dayKeys.map(function(d,i){return '<div class="day"><em>'+n(dv[i])+'</em><i style="height:'+(n(dv[i])/dm*100)+'px"></i><span>'+d.slice(8)+'/'+d.slice(5,7)+'</span></div>'}).join('');
+ });
+}
+document.getElementById('reload').onclick=load;load();
+})();
+</script>
+</body>
+</html>
