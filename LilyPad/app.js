@@ -30,8 +30,12 @@ TPL.numbers={name:'מספרים',cols:5,c:[['אחד','1️⃣','blue'],['שני�
 TPL.questions={name:'שאלות',cols:3,c:[['מה','❓','purple'],['איפה','📍','purple'],['מי','👤','purple'],['מתי','⏰','purple'],['למה','🤔','purple'],['כמה','🔢','purple'],['אפשר','🙏','purple'],['איך','❔','purple']]};
 TPL.social={name:'ביטויים חברתיים',cols:3,c:[['שלום','👋','pink'],['להתראות','👋','pink'],['תודה','💛','pink'],['בבקשה','🙏','pink'],['סליחה','😔','pink'],['מה שלומך','🙂','pink'],['לא הבנתי','🤷','red'],['תחזור שוב','🔁','purple'],['חכה רגע','✋','red']]};
 TPL.session={name:'בחדר הטיפולים',cols:4,c:[['רוצה','🤲','green'],['עוד','➕','blue'],['די','✋','red'],['סיימתי','✅','pink'],['הפסקה','⏸️','gray'],['עזרה','🆘','red'],['לשבת','🪑','green'],['לשחק','🧸','green']]};
+TPL.meal={name:'ארוחה',cols:4,c:[['רעב','🤤','green'],['צמא','💧','green'],['עוד','➕','blue'],['די','✋','red'],['טעים','😋','pink'],['לא טעים','🤢','red'],['חם','♨️','blue'],['קר','🧊','blue'],['כף','🥄','orange'],['מזלג','🍴','orange'],['כוס','🥤','orange'],['צלחת','🍽️','orange'],['מפית','🧻','orange'],['סיימתי','✅','pink']]};
+TPL.morning={name:'התארגנות בוקר',cols:3,c:[['לקום','⏰','green'],['שירותים','🚽','green'],['לצחצח שיניים','🪥','green'],['לשטוף פנים','🚿','green'],['להתלבש','👕','green'],['לסרק שיער','💇','green'],['ארוחת בוקר','🥣','orange'],['ילקוט','🎒','orange'],['נעליים','👟','orange'],['מעיל','🧥','orange'],['לצאת','🚪','green']]};
+var EXTRA=['meal','morning','play','animals'];
+var EXTRA_LINK={meal:['🍽️','orange'],morning:['🌅','green'],play:['🧸','green'],animals:['🐶','orange']};
 var KIT=['main','food','feel','places','people'];
-var LIBRARY=['session','social','questions','daily','play','clothes','body','animals','colors','numbers','food','feel','places','people','main'];
+var LIBRARY=['meal','morning','session','social','questions','daily','play','clothes','body','animals','colors','numbers','food','feel','places','people','main'];
 
 /* ---------- state ---------- */
 var data={children:{},boards:{},images:{}};
@@ -288,9 +292,10 @@ function openNewKid(){
   modal('<h2>ילד חדש</h2>'+
     '<div class="col"><label for="nkName">שם</label><input type="text" id="nkName" maxlength="40" autofocus placeholder="שם פרטי או ראשי תיבות"></div>'+
     '<label class="switch"><span>להוסיף ערכה בסיסית <span class="help">(חמישה לוחות מקושרים: ראשי, אוכל, רגשות, מקומות, אנשים)</span></span><input type="checkbox" id="nkKit" checked></label>'+
+    '<label class="switch"><span>להוסיף גם: ארוחה, התארגנות בוקר, משחקים, חיות <span class="help">(ויופיעו כתאים בלוח הראשי)</span></span><input type="checkbox" id="nkExtra" checked></label>'+
     '<div class="actions"><button class="btn" id="nkCancel">ביטול</button><button class="btn primary grow" id="nkSave">צור והתחל</button></div>',
   function(el,close){
-    function go2(){var n=$('#nkName',el).value.trim();if(!n){toast('כתוב שם');$('#nkName',el).focus();return}var id=addKid(n,$('#nkKit',el).checked);close();openKid(id)}
+    function go2(){var n=$('#nkName',el).value.trim();if(!n){toast('כתוב שם');$('#nkName',el).focus();return}var id=addKid(n,$('#nkKit',el).checked);if($('#nkExtra',el).checked)addExtras(id,true);close();openKid(id)}
     $('#nkSave',el).onclick=go2;$('#nkCancel',el).onclick=close;
     $('#nkName',el).addEventListener('keydown',function(e){if(e.key==='Enter')go2()});
   });
@@ -330,6 +335,29 @@ function addKit(childId,open){
   if(k&&!k.home){k.home=map.main;persist('children',childId)}
   if(open){ui.cur=map.main;ui.stack=[]}
   reconcile();render();toast('נוספה ערכה בסיסית');
+}
+function addExtras(childId,linkHome){
+  var k=data.children[childId];if(!k)return 0;
+  var have={};kidBoards(childId).forEach(function(b){have[b.name]=b});
+  var made=[],base=Date.now();
+  EXTRA.forEach(function(key,i){
+    if(have[TPL[key].name])return;
+    var b=instantiate(key,childId,{},base+i);b.cells.forEach(function(c){c.link=''});
+    data.boards[b.id]=b;persist('boards',b.id);made.push({key:key,b:b});
+  });
+  if(!k.home&&made.length){k.home=made[0].b.id;persist('children',childId)}
+  var home=data.boards[k.home];
+  if(linkHome&&home){
+    var added=false;
+    made.forEach(function(m){
+      if(m.b.id===home.id)return;
+      if(home.cells.some(function(c){return c.link===m.b.id}))return;
+      var l=EXTRA_LINK[m.key];
+      home.cells.push({id:uid(),label:m.b.name,say:'',emoji:l[0],img:'',color:l[1],link:m.b.id});added=true;
+    });
+    if(added)persist('boards',home.id);
+  }
+  return made.length;
 }
 function addTemplate(key,childId){
   var b=instantiate(key,childId,{},Date.now());b.cells.forEach(function(c){c.link=''});
@@ -434,7 +462,8 @@ function openBoards(){
   var others=kidList().filter(function(x){return x.id!==k.id});
   modal('<h2>הלוחות של '+esc(k.name)+'</h2><div class="list" id="bl"></div>'+
     '<div class="col"><label for="newName">לוח ריק חדש</label><div class="row"><input type="text" id="newName" placeholder="למשל: בגן" maxlength="40" style="flex:1 1 160px;width:auto"><button class="btn primary" id="newBtn">צור</button></div></div>'+
-    '<div class="col"><span class="fl">הוסף לוח מוכן</span><div class="row" id="tpls"><button class="btn" data-tpl="kit">ערכה בסיסית (5 לוחות)</button>'+
+    '<div class="col"><span class="fl">הוספה בלחיצה אחת</span><div class="row"><button class="btn primary" data-tpl="kit">ערכה בסיסית (5 לוחות)</button><button class="btn primary" data-tpl="extra">ארוחה, התארגנות בוקר, משחקים, חיות</button></div><p class="help">הלוחות מקושרים כתאים בלוח הראשי. לוח שכבר קיים לא יתווסף שוב.</p></div>'+
+    '<div class="col"><span class="fl">הוסף לוח מוכן אחד</span><div class="row" id="tpls">'+
       LIBRARY.map(function(x){return '<button class="btn" data-tpl="'+x+'">'+esc(TPL[x].name)+'</button>'}).join('')+'</div></div>'+
     (others.length&&board()?'<div class="col"><label for="cpTo">העתק את "'+esc(board().name)+'" לילד אחר</label><div class="row"><select id="cpTo" style="flex:1 1 160px;width:auto">'+others.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>'}).join('')+'</select><button class="btn" id="cpBtn">העתק</button></div></div>':'')+
     '<div class="actions"><button class="btn grow" id="x">סגור</button></div>',
@@ -451,6 +480,7 @@ function openBoards(){
       var t=e.target.closest('[data-tpl]');
       if(t){
         if(t.dataset.tpl==='kit'){addKit(k.id,true);close();return}
+        if(t.dataset.tpl==='extra'){var n=addExtras(k.id,true);reconcile();render();close();toast(n?'נוספו '+n+' לוחות':'הלוחות האלה כבר קיימים');return}
         var id=addTemplate(t.dataset.tpl,k.id);pick(id);close();toast('הלוח נוסף');
       }
     });
