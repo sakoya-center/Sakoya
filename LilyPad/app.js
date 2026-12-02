@@ -20,7 +20,18 @@ var TPL={
   places:{name:'מקומות',cols:3,c:[['בית','🏠','orange'],['גן','🌳','orange'],['בית ספר','🏫','orange'],['חנות','🛒','orange'],['שירותים','🚽','orange'],['רופא','🏥','orange'],['מקלחת','🚿','orange'],['חדר שינה','🛏️','orange'],['מכונית','🚗','orange']]},
   people:{name:'אנשים',cols:3,c:[['אמא','👩','yellow'],['אבא','👨','yellow'],['סבתא','👵','yellow'],['סבא','👴','yellow'],['אחות','👧','yellow'],['אח','👦','yellow'],['מורה','🧑‍🏫','yellow'],['חברים','👫','yellow'],['תינוק','👶','yellow']]}
 };
+TPL.daily={name:'שגרת יום',cols:3,c:[['לקום','⏰','green'],['לצחצח שיניים','🪥','green'],['להתלבש','👕','green'],['ארוחת בוקר','🥣','orange'],['לגן או לבית ספר','🏫','orange'],['לשחק','🧸','green'],['ארוחת צהריים','🍽️','orange'],['מקלחת','🚿','green'],['ארוחת ערב','🍲','orange'],['ללכת לישון','🛏️','green']]};
+TPL.clothes={name:'בגדים',cols:3,c:[['חולצה','👕','orange'],['מכנסיים','👖','orange'],['שמלה','👗','orange'],['נעליים','👟','orange'],['גרביים','🧦','orange'],['כובע','🧢','orange'],['מעיל','🧥','orange'],['משקפיים','👓','orange'],['בגד ים','🩱','orange']]};
+TPL.body={name:'גוף',cols:3,c:[['ראש','🧑','yellow'],['עיניים','👁️','yellow'],['אוזניים','👂','yellow'],['אף','👃','yellow'],['פה','👄','yellow'],['שיניים','🦷','yellow'],['יד','✋','yellow'],['רגל','🦶','yellow']]};
+TPL.play={name:'משחקים',cols:3,c:[['כדור','⚽','orange'],['מכונית','🚗','orange'],['קוביות','🧱','orange'],['פאזל','🧩','orange'],['בלון','🎈','orange'],['לצייר','🎨','green'],['לשיר','🎵','green'],['לקרוא ספר','📖','green'],['טאבלט','📱','orange']]};
+TPL.animals={name:'חיות',cols:3,c:[['כלב','🐶','orange'],['חתול','🐱','orange'],['דג','🐟','orange'],['ציפור','🐦','orange'],['סוס','🐴','orange'],['פרה','🐄','orange'],['ארנב','🐰','orange'],['פיל','🐘','orange'],['אריה','🦁','orange'],['קוף','🐵','orange']]};
+TPL.colors={name:'צבעים',cols:3,c:[['אדום','🔴','red'],['כחול','🔵','blue'],['צהוב','🟡','yellow'],['ירוק','🟢','green'],['כתום','🟠','orange'],['סגול','🟣','purple'],['חום','🟤','gray'],['שחור','⚫','gray'],['לבן','⚪','gray']]};
+TPL.numbers={name:'מספרים',cols:5,c:[['אחד','1️⃣','blue'],['שניים','2️⃣','blue'],['שלושה','3️⃣','blue'],['ארבעה','4️⃣','blue'],['חמישה','5️⃣','blue'],['שישה','6️⃣','blue'],['שבעה','7️⃣','blue'],['שמונה','8️⃣','blue'],['תשעה','9️⃣','blue'],['עשרה','🔟','blue']]};
+TPL.questions={name:'שאלות',cols:3,c:[['מה','❓','purple'],['איפה','📍','purple'],['מי','👤','purple'],['מתי','⏰','purple'],['למה','🤔','purple'],['כמה','🔢','purple'],['אפשר','🙏','purple'],['איך','❔','purple']]};
+TPL.social={name:'ביטויים חברתיים',cols:3,c:[['שלום','👋','pink'],['להתראות','👋','pink'],['תודה','💛','pink'],['בבקשה','🙏','pink'],['סליחה','😔','pink'],['מה שלומך','🙂','pink'],['לא הבנתי','🤷','red'],['תחזור שוב','🔁','purple'],['חכה רגע','✋','red']]};
+TPL.session={name:'בחדר הטיפולים',cols:4,c:[['רוצה','🤲','green'],['עוד','➕','blue'],['די','✋','red'],['סיימתי','✅','pink'],['הפסקה','⏸️','gray'],['עזרה','🆘','red'],['לשבת','🪑','green'],['לשחק','🧸','green']]};
 var KIT=['main','food','feel','places','people'];
+var LIBRARY=['session','social','questions','daily','play','clothes','body','animals','colors','numbers','food','feel','places','people','main'];
 
 /* ---------- state ---------- */
 var data={children:{},boards:{},images:{}};
@@ -352,6 +363,7 @@ $('#colsDec').onclick=function(){setCols(-1)};
 $('#colsInc').onclick=function(){setCols(1)};
 $('#btnHome').onclick=function(){var k=kid();k.home=ui.cur;saveKid();renderChrome();toast('הלוח הוגדר כלוח הראשי של '+k.name)};
 $('#btnPrint').onclick=function(){printBoard()};
+$('#btnSymbols').onclick=function(){openBulkSymbols()};
 $('#btnPasteList').onclick=function(){openPasteList()};
 var armTimer=0;
 $('#btnDelBoard').onclick=function(){
@@ -423,7 +435,7 @@ function openBoards(){
   modal('<h2>הלוחות של '+esc(k.name)+'</h2><div class="list" id="bl"></div>'+
     '<div class="col"><label for="newName">לוח ריק חדש</label><div class="row"><input type="text" id="newName" placeholder="למשל: בגן" maxlength="40" style="flex:1 1 160px;width:auto"><button class="btn primary" id="newBtn">צור</button></div></div>'+
     '<div class="col"><span class="fl">הוסף לוח מוכן</span><div class="row" id="tpls"><button class="btn" data-tpl="kit">ערכה בסיסית (5 לוחות)</button>'+
-      ['food','feel','places','people','main'].map(function(x){return '<button class="btn" data-tpl="'+x+'">'+esc(TPL[x].name)+'</button>'}).join('')+'</div></div>'+
+      LIBRARY.map(function(x){return '<button class="btn" data-tpl="'+x+'">'+esc(TPL[x].name)+'</button>'}).join('')+'</div></div>'+
     (others.length&&board()?'<div class="col"><label for="cpTo">העתק את "'+esc(board().name)+'" לילד אחר</label><div class="row"><select id="cpTo" style="flex:1 1 160px;width:auto">'+others.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>'}).join('')+'</select><button class="btn" id="cpBtn">העתק</button></div></div>':'')+
     '<div class="actions"><button class="btn grow" id="x">סגור</button></div>',
   function(el,close){
@@ -458,22 +470,24 @@ function openBoards(){
 /* ---------- images ---------- */
 function blobToDataURL(blob,cb){var fr=new FileReader();fr.onload=function(){cb(fr.result)};fr.readAsDataURL(blob)}
 function storeImage(dataUrl,meta,cb){
+  if(meta&&meta.pid){var ex=Object.keys(data.images).filter(function(k){return data.images[k].pid===meta.pid&&data.images[k].source==='arasaac'})[0];if(ex){cb('img:'+ex);return}}
   var id=uid();
   data.images[id]=normImage(id,{data:dataUrl,source:meta&&meta.source,pid:meta&&meta.pid});
   persist('images',id);cb('img:'+id);
 }
-function shrink(src,cb,fail){
+function shrink(src,cb,fail,opt){
+  opt=opt||{};
   var im=new Image();
   im.onload=function(){
-    var max=240,k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));
-    var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
-    try{cb(cv.toDataURL('image/png'))}catch(e){fail&&fail()}
+    var max=opt.max||240,k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));
+    var cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d');if(opt.jpeg){cx.fillStyle='#fff';cx.fillRect(0,0,w,h)}cx.drawImage(im,0,0,w,h);
+    try{cb(opt.jpeg?cv.toDataURL('image/jpeg',0.82):cv.toDataURL('image/png'))}catch(e){fail&&fail()}
   };
   im.onerror=function(){fail&&fail()};
   im.src=src;
 }
 function resizeFile(file,meta,cb){
-  blobToDataURL(file,function(src){shrink(src,function(u){storeImage(u,meta,cb)},function(){toast('לא ניתן לקרוא את התמונה')})});
+  blobToDataURL(file,function(src){shrink(src,function(u){storeImage(u,meta,cb)},function(){toast('לא ניתן לקרוא את התמונה')},{max:420,jpeg:!/png|gif/.test(file.type)})});
 }
 
 /* ---------- ARASAAC ---------- */
@@ -487,6 +501,78 @@ function arTake(pid,cb){
   },function(){toast('לא ניתן להוריד את הסימבול. בדוק חיבור לאינטרנט.')});
 }
 
+function arFind(word){
+  return fetch(AR_API+encodeURIComponent(word)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return Array.isArray(j)&&j[0]?String(j[0]._id):''});
+}
+function arImage(pid){
+  return fetch(AR_IMG+pid+'/'+pid+'_300.png').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(blob){
+    return new Promise(function(res,rej){blobToDataURL(blob,function(src){shrink(src,function(u){storeImage(u,{source:'arasaac',pid:String(pid)},res)},rej)})});
+  });
+}
+/* החלפה גורפת לסימבולים מארסאאק */
+var lastBulk=null;
+function openBulkSymbols(){
+  var k=kid(),b=board();if(!k||!b)return;
+  modal('<h2>החלפת סמלים בסימבולים מארסאאק</h2>'+
+    '<p class="help">לכל תא נחפש בארסאאק לפי הכיתוב שעליו, ונשים את התוצאה הראשונה. לפעמים התוצאה הראשונה לא מתאימה, ולכן בסוף יש רשימה של מה שלא נמצא, וכפתור ביטול שמחזיר את הכול.</p>'+
+    '<div class="col"><label for="bkScope">איפה להחליף</label><select id="bkScope"><option value="board">בלוח הנוכחי ('+esc(b.name)+')</option><option value="kid">בכל הלוחות של '+esc(k.name)+'</option><option value="all">בכל הלוחות של כל הילדים</option></select></div>'+
+    '<label class="switch"><span>לא לגעת בתמונות שהעליתי בעצמי</span><input type="checkbox" id="bkKeep" checked></label>'+
+    '<label class="switch"><span>לדלג על תאים שכבר יש בהם סימבול מארסאאק</span><input type="checkbox" id="bkSkip" checked></label>'+
+    '<p class="help" id="bkMsg"></p>'+
+    '<div class="actions"><button class="btn" id="bkClose">סגור</button><button class="btn" id="bkUndo" hidden>בטל את ההחלפה</button><button class="btn primary grow" id="bkGo">התחל החלפה</button></div>',
+  function(el,close){
+    var q=function(s){return $(s,el)},stop=false,running=false;
+    function cellsFor(scope){
+      var boards=scope==='board'?[b]:scope==='kid'?kidBoards(k.id):Object.keys(data.boards).map(function(x){return data.boards[x]});
+      var out=[];boards.forEach(function(bd){bd.cells.forEach(function(c){out.push({b:bd,c:c})})});return out;
+    }
+    q('#bkClose').onclick=function(){stop=true;close()};
+    q('#bkUndo').onclick=function(){
+      if(!lastBulk)return;
+      lastBulk.forEach(function(x){var bd=data.boards[x.b];if(!bd)return;var c=bd.cells.filter(function(y){return y.id===x.c})[0];if(c){c.img=x.img;c.emoji=x.emoji;persist('boards',bd.id)}});
+      lastBulk=null;q('#bkUndo').hidden=true;q('#bkMsg').textContent='הסמלים הוחזרו כמו שהיו.';renderGrid();
+    };
+    q('#bkGo').onclick=function(){
+      if(running){stop=true;return}
+      var keep=q('#bkKeep').checked,skip=q('#bkSkip').checked;
+      var list=cellsFor(q('#bkScope').value).filter(function(x){
+        if(!x.c.label.trim())return false;
+        var im=x.c.img&&x.c.img.indexOf('img:')===0?data.images[x.c.img.slice(4)]:null;
+        if(keep&&((im&&im.source!=='arasaac')||(x.c.img&&!im&&x.c.img.indexOf('data:')===0)))return false;
+        if(skip&&im&&im.source==='arasaac')return false;
+        return true;
+      });
+      if(!list.length){q('#bkMsg').textContent='אין תאים להחלפה.';return}
+      var words={};list.forEach(function(x){words[x.c.label.trim()]=1});
+      var ws=Object.keys(words),found={},missing=[],done=0,fail=0;
+      running=true;stop=false;q('#bkGo').textContent='עצור';q('#bkUndo').hidden=true;
+      function prog(t){q('#bkMsg').textContent=t}
+      var qi=0;
+      function worker(){
+        if(stop||qi>=ws.length)return Promise.resolve();
+        var w=ws[qi++];
+        return arFind(w).then(function(pid){
+          if(!pid){missing.push(w);return}
+          return arImage(pid).then(function(ref){found[w]=ref});
+        }).catch(function(){fail++;missing.push(w)}).then(function(){done++;prog('מעבד '+done+' מתוך '+ws.length+' מילים...');return worker()});
+      }
+      prog('מתחיל...');
+      Promise.all([worker(),worker(),worker()]).then(function(){
+        running=false;q('#bkGo').textContent='התחל החלפה';
+        if(fail&&fail===done&&!Object.keys(found).length){prog('החיפוש בארסאאק לא זמין כרגע. בדוק חיבור לאינטרנט ונסה שוב.');return}
+        var undo=[],touched={},n=0;
+        list.forEach(function(x){var ref=found[x.c.label.trim()];if(!ref)return;
+          undo.push({b:x.b.id,c:x.c.id,img:x.c.img,emoji:x.c.emoji});x.c.img=ref;x.c.emoji='';touched[x.b.id]=1;n++});
+        Object.keys(touched).forEach(function(id){persist('boards',id)});
+        lastBulk=undo;renderGrid();
+        var uniq=missing.filter(function(w,i){return missing.indexOf(w)===i});
+        prog((stop?'נעצר. ':'')+'הוחלפו '+n+' תאים.'+(uniq.length?' לא נמצא סימבול למילים: '+uniq.join(', ')+'. אפשר לחפש להן ידנית בעריכת התא.':''));
+        q('#bkUndo').hidden=!n;
+      });
+    };
+  });
+}
+
 /* ---------- cell editor ---------- */
 function openEditor(cellId){
   var b=board();
@@ -496,7 +582,7 @@ function openEditor(cellId){
   modal(
     '<h2>'+(orig?'עריכת תא':'תא חדש')+'</h2>'+
     '<div class="preview"><div class="cw" id="pv"></div><div class="col" style="flex:1;min-width:0"><label for="fLabel">מה כתוב על התא</label><input type="text" id="fLabel" maxlength="30" autofocus></div></div>'+
-    '<div class="col"><label for="fSay">מה להקריא <span style="color:var(--muted);font-weight:500">(אם שונה מהכיתוב)</span></label><input type="text" id="fSay" maxlength="80" placeholder="למשל: אני רוצה לשתות"></div>'+
+    '<div class="col"><label for="fSay">מה להקריא <span style="color:var(--muted);font-weight:500">(אם שונה מהכיתוב)</span></label><div class="row"><input type="text" id="fSay" maxlength="80" placeholder="למשל: אני רוצה לשתות" style="flex:1 1 160px;width:auto"><button class="btn" id="fHear" type="button">השמע</button></div><p class="help">אם ההגייה לא נכונה, כתוב כאן את המילה כפי שהיא צריכה להישמע, באותיות עבריות, אפשר עם ניקוד, ולחץ השמע.</p></div>'+
     '<div class="col"><span class="fl">סימבול מארסאאק</span>'+
       '<div class="row"><input type="text" id="fSym" placeholder="מילה לחיפוש" style="flex:1 1 140px;width:auto"><button class="btn" id="fSymGo" type="button">חפש</button></div>'+
       '<div class="symres" id="fSymRes" hidden></div>'+
@@ -504,6 +590,7 @@ function openEditor(cellId){
     '<div class="col"><span class="fl">תמונה אחרת</span>'+
       '<div class="row"><input type="text" id="fEmoji" aria-label="אימוג׳י" placeholder="אימוג׳י" maxlength="8" style="width:96px;font-size:1.4rem;text-align:center">'+
       '<label class="btn" for="fFile" style="cursor:pointer">העלה תמונה</label><input type="file" id="fFile" accept="image/*" hidden>'+
+      '<label class="btn" for="fCam" style="cursor:pointer">צלם</label><input type="file" id="fCam" accept="image/*" capture="environment" hidden>'+
       '<button class="btn" id="fNoImg" hidden>הסר תמונה</button></div>'+
       '<div class="paste" id="fPaste" contenteditable="true" role="textbox" aria-label="אזור הדבקת תמונה" inputmode="none" spellcheck="false">הדבק כאן תמונה (Ctrl+V, או לחיצה ארוכה והדבק), או גרור קובץ לכאן</div>'+
       '<input type="text" id="fSearch" placeholder="חפש אימוג׳י: אוכל, שמח, בית..." aria-label="חיפוש אימוג׳י">'+
@@ -542,7 +629,9 @@ function openEditor(cellId){
       if(!q('#fLabel').value){var hit=EMOJIS.filter(function(x){return x[0]===d.emoji})[0];if(hit){q('#fLabel').value=hit[1].split(' ')[0]}}
       pv()});
     function takeFile(f){if(f&&/^image\//.test(f.type))resizeFile(f,{source:'upload'},function(ref){d.img=ref;d.emoji='';q('#fEmoji').value='';pv();toast('התמונה נוספה')});else toast('לא נמצאה תמונה')}
-    q('#fFile').addEventListener('change',function(e){takeFile(e.target.files[0])});
+    q('#fFile').addEventListener('change',function(e){takeFile(e.target.files[0]);e.target.value=''});
+    q('#fCam').addEventListener('change',function(e){takeFile(e.target.files[0]);e.target.value=''});
+    q('#fHear').onclick=function(){speak(q('#fSay').value.trim()||q('#fLabel').value.trim())};
     var pz=q('#fPaste');
     pz.addEventListener('paste',function(e){
       e.preventDefault();var cd=e.clipboardData,f=null;
