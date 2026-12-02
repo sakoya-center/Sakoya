@@ -345,7 +345,10 @@ function addExtras(childId,linkHome){
     var b=instantiate(key,childId,{},base+i);b.cells.forEach(function(c){c.link=''});
     data.boards[b.id]=b;persist('boards',b.id);made.push({key:key,b:b});
   });
-  if(!k.home&&made.length){k.home=made[0].b.id;persist('children',childId)}
+  if(!k.home||!data.boards[k.home]){
+    var mid=addTemplate('main',childId),mb=data.boards[mid];
+    mb.cells=mb.cells.filter(function(c){return ['אוכל','רגשות','מקומות','אנשים'].indexOf(c.label)<0});persist('boards',mid);
+  }
   var home=data.boards[k.home];
   if(linkHome&&home){
     var added=false;
