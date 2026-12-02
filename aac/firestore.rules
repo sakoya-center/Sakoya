@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // רק הבעלים (לפי המזהה שלו) יכול לקרוא ולכתוב. כל השאר חסום.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid
+                         && request.auth.uid == '2EDWxva0thasoKWKNOE1RW3vCW93';
+    }
+  }
+}
