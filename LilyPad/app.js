@@ -47,7 +47,7 @@ function saveDev(){try{localStorage.setItem(DEV_KEY,JSON.stringify(dev))}catch(e
 var clampCols=function(n){return Math.min(10,Math.max(2,Math.round(n)||4))};
 function safeImg(s){s=String(s||'');return (/^img:[a-z0-9]+$/.test(s)||/^data:image\/(png|jpeg|gif|webp);base64,/.test(s))?s:''}
 function imgSrc(s){if(!s)return '';if(s.indexOf('img:')===0){var r=data.images[s.slice(4)];return r?r.data:''}return s}
-function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||'')}}
+function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||''),sf:x.sf?1:0}}
 function normBoard(id,d){d=d||{};return {id:id,childId:String(d.childId||''),name:String(d.name||'ללא שם'),cols:clampCols(+d.cols||4),order:+d.order||0,cells:(Array.isArray(d.cells)?d.cells:[]).map(normCell)}}
 function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0}}
 function normImage(id,d){d=d||{};var s=String(d.data||'');return {id:id,data:/^data:image\/(png|jpeg|gif|webp);base64,/.test(s)?s:'',source:String(d.source||''),pid:String(d.pid||'')}}
@@ -240,7 +240,7 @@ $('#grid').addEventListener('click',function(e){
   var el=e.target.closest('[data-id]');if(!el||!board())return;
   var c=board().cells.filter(function(x){return x.id===el.dataset.id})[0];if(!c)return;
   if(edit()){openEditor(c.id);return}
-  if(c.link&&data.boards[c.link]){go(c.link);return}
+  if(c.link&&data.boards[c.link]){if(c.sf){ui.sentence.push(c);renderSentence();if(dev.speakOnTap)speak(sayOf(c))}go(c.link);return}
   ui.sentence.push(c);renderSentence();
   if(dev.speakOnTap)speak(sayOf(c));
 });
@@ -889,7 +889,7 @@ function saveMarker(done){
   else{try{localStorage.setItem(PRESET_KEY,JSON.stringify(done))}catch(e){}}
 }
 function findKidByName(n){var r=null;Object.keys(data.children).forEach(function(i){if(nm(data.children[i].name)===nm(n))r=data.children[i]});return r}
-function presetCell(pc){return {id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:''}}
+function presetCell(pc){return {id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:'',sf:0}}
 function fillPreset(p){
   var k=findKidByName(p.kid);if(!k)return;
   var b=kidBoards(k.id).filter(function(x){return x.name===p.sub})[0];if(!b)return;
@@ -917,7 +917,7 @@ function applyPreset(p,done){
     k=data.children[addKid(p.kid,false)];
     var sb={id:uid(),childId:k.id,name:p.sub,cols:4,order:Date.now()+1,cells:p.cells.map(presetCell)};
     var hb={id:uid(),childId:k.id,name:p.home,cols:2,order:Date.now(),cells:[presetCell(p.btn)]};
-    hb.cells[0].link=sb.id;
+    hb.cells[0].link=sb.id;hb.cells[0].sf=1;
     data.boards[sb.id]=sb;persist('boards',sb.id);data.boards[hb.id]=hb;persist('boards',hb.id);
     k.home=hb.id;persist('children',k.id);return;
   }
@@ -926,10 +926,17 @@ function applyPreset(p,done){
   if(!hb2||bs.some(function(x){return x.name===p.sub}))return;
   var sub={id:uid(),childId:k.id,name:p.sub,cols:4,order:Date.now(),cells:hb2.cells.filter(function(c){return !c.link})};
   p.cells.forEach(function(pc){if(!sub.cells.some(function(c){return c.label===pc[0]}))sub.cells.push(presetCell(pc))});
-  var btn=presetCell(p.btn);btn.link=sub.id;
+  var btn=presetCell(p.btn);btn.link=sub.id;btn.sf=1;
   data.boards[sub.id]=sub;persist('boards',sub.id);
   hb2.cells=[btn];hb2.cols=2;persist('boards',hb2.id);
   if(!k.home||!data.boards[k.home]){k.home=hb2.id;persist('children',k.id)}
+}
+function ensureSpeak(p){
+  var k=findKidByName(p.kid);if(!k)return;
+  kidBoards(k.id).filter(function(x){return x.name===p.home}).forEach(function(b){
+    var c=b.cells.filter(function(x){return x.label===p.btn[0]&&x.link})[0];
+    if(c&&!c.sf){c.sf=1;persist('boards',b.id)}
+  });
 }
 function runPresets(){
   if(presetRan)return;presetRan=true;
@@ -938,7 +945,7 @@ function runPresets(){
     var changed=false;
     PRESETS.forEach(function(p){
       if(done.indexOf(p.id)<0){applyPreset(p,done);done.push(p.id);changed=true}
-      fillPreset(p);
+      ensureSpeak(p);fillPreset(p);
     });
     if(changed){saveMarker(done);reconcile();render()}
   });
