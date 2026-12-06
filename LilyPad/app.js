@@ -850,7 +850,7 @@ function startLocal(){
       Object.keys(raw.images||{}).forEach(function(id){data.images[id]=normImage(id,raw.images[id])});
     }
   }catch(e){}
-  ui.auth='local';ui.loading=false;render();
+  ui.auth='local';ui.loading=false;render();runPresets();
 }
 function applySnap(key,snap){
   var changed=false;
@@ -862,7 +862,68 @@ function applySnap(key,snap){
   });
   return changed;
 }
-function stopCloud(){cloud.unsubs.forEach(function(u){try{u()}catch(e){}});cloud.unsubs=[];cloud.on=false;cloud.fromCache={};data={children:{},boards:{},images:{}};ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use'}
+function stopCloud(){presetRan=false;cloud.unsubs.forEach(function(u){try{u()}catch(e){}});cloud.unsubs=[];cloud.on=false;cloud.fromCache={};data={children:{},boards:{},images:{}};ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use'}
+
+/* ---------- ילדים ולוחות מוכנים מראש: נוצרים פעם אחת בפתיחה ---------- */
+var PRESETS=[{id:'ats-v1',kid:'ע"צ',board:'לוח של ע"צ',cols:4,cells:[
+  ['ספר','','📖','orange',['ספר','ספר ילדים']],
+  ['כדור פיטבול','','🏐','orange',['כדור פיטבול','כדור ישיבה','כדור התעמלות','כדור גדול']],
+  ['כלי נגינה','','🎸','orange',['כלי נגינה','גיטרה','תוף']],
+  ['פופ-איט','פּוֹפּ אִיט','🫧','orange',['פופ איט','פופ-איט','פופיט','בועות']],
+  ['לא','','🚫','red',['לא']],
+  ['כן','','✅','pink',['כן']],
+  ['עוד','','➕','blue',['עוד']]
+]}];
+var PRESET_KEY='luchot-presets-v1',presetRan=false;
+function nm(s){return String(s||'').replace(/[״“”"]/g,'"').trim()}
+function presetMarker(cb){
+  if(cloud.on){cloud.fs.collection('users').doc(cloud.user.uid).collection('meta').doc('presets').get({source:'server'}).then(function(d){cb(d.exists&&Array.isArray(d.data().done)?d.data().done:[])},function(){cb(null)})}
+  else{try{cb(JSON.parse(localStorage.getItem(PRESET_KEY)||'[]'))}catch(e){cb([])}}
+}
+function saveMarker(done){
+  if(cloud.on){cloud.fs.collection('users').doc(cloud.user.uid).collection('meta').doc('presets').set({done:done},{merge:true}).catch(function(){})}
+  else{try{localStorage.setItem(PRESET_KEY,JSON.stringify(done))}catch(e){}}
+}
+function findKidByName(n){var r=null;Object.keys(data.children).forEach(function(i){if(nm(data.children[i].name)===nm(n))r=data.children[i]});return r}
+function fillPreset(p){
+  var k=findKidByName(p.kid);if(!k)return;
+  var b=kidBoards(k.id).filter(function(x){return x.name===p.board})[0];if(!b)return;
+  var todo=p.cells.filter(function(pc){var c=b.cells.filter(function(x){return x.label===pc[0]})[0];return c&&!c.img});
+  var chain=Promise.resolve();
+  todo.forEach(function(pc){
+    chain=chain.then(function(){
+      var i=0;
+      function next(){
+        if(i>=pc[4].length)return;
+        var q=pc[4][i++];
+        return arFind(q).then(function(pid){if(!pid)return next();return arImage(pid).then(function(ref){
+          var c=b.cells.filter(function(x){return x.label===pc[0]})[0];
+          if(c&&!c.img){c.img=ref;persist('boards',b.id);renderGrid()}
+        })},function(){return next()});
+      }
+      return next();
+    }).catch(function(){});
+  });
+}
+function runPresets(){
+  if(presetRan)return;presetRan=true;
+  presetMarker(function(done){
+    if(done===null){presetRan=false;return}
+    var changed=false;
+    PRESETS.forEach(function(p){
+      if(done.indexOf(p.id)<0){
+        if(!findKidByName(p.kid)){
+          var kid=data.children[addKid(p.kid,false)];
+          var b={id:uid(),childId:kid.id,name:p.board,cols:p.cols,order:Date.now(),cells:p.cells.map(function(pc){return {id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:''}})};
+          data.boards[b.id]=b;persist('boards',b.id);kid.home=b.id;persist('children',kid.id);
+        }
+        done.push(p.id);changed=true;
+      }
+      fillPreset(p);
+    });
+    if(changed){saveMarker(done);reconcile();render()}
+  });
+}
 function startCloud(user){
   stopCloud();
   cloud.on=true;cloud.user=user;ui.auth='in';ui.loading=true;ui.slow=false;ui.offline=false;render();
@@ -874,6 +935,7 @@ function startCloud(user){
       ui.offline=Object.keys(cloud.fromCache).some(function(k){return cloud.fromCache[k]});
       if(got.children&&got.boards&&got.images){ui.loading=false;clearTimeout(slowT)}
       reconcile();render();
+      if(got.children&&got.boards&&got.images&&!ui.offline)runPresets();
     },function(err){
       clearTimeout(slowT);ui.loading=false;
       toast(err&&err.code==='permission-denied'?'אין הרשאה לנתונים. בדוק את כללי האבטחה.':'החיבור לנתונים נפסק. טען את הדף מחדש.');render();
