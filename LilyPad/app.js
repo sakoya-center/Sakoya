@@ -865,7 +865,9 @@ function applySnap(key,snap){
 function stopCloud(){presetRan=false;cloud.unsubs.forEach(function(u){try{u()}catch(e){}});cloud.unsubs=[];cloud.on=false;cloud.fromCache={};data={children:{},boards:{},images:{}};ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use'}
 
 /* ---------- ילדים ולוחות מוכנים מראש: נוצרים פעם אחת בפתיחה ---------- */
-var PRESETS=[{id:'ats-v2',prev:['ats-v1'],kid:'ע"צ',board:'לוח של ע"צ',cols:4,cells:[
+var PRESETS=[{id:'ats-v3',prev:['ats-v1','ats-v2'],kid:'ע"צ',home:'לוח של ע"צ',sub:'אני רוצה',
+  btn:['אני רוצה','','🤲','green'],
+  cells:[
   ['ספר','','📖','orange',['ספר','ספר ילדים']],
   ['כדור פיטבול','','🏐','orange',['כדור פיטבול','כדור ישיבה','כדור התעמלות','כדור גדול']],
   ['כלי נגינה','','🎸','orange',['כלי נגינה','גיטרה','תוף']],
@@ -887,9 +889,10 @@ function saveMarker(done){
   else{try{localStorage.setItem(PRESET_KEY,JSON.stringify(done))}catch(e){}}
 }
 function findKidByName(n){var r=null;Object.keys(data.children).forEach(function(i){if(nm(data.children[i].name)===nm(n))r=data.children[i]});return r}
+function presetCell(pc){return {id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:''}}
 function fillPreset(p){
   var k=findKidByName(p.kid);if(!k)return;
-  var b=kidBoards(k.id).filter(function(x){return x.name===p.board})[0];if(!b)return;
+  var b=kidBoards(k.id).filter(function(x){return x.name===p.sub})[0];if(!b)return;
   var todo=p.cells.filter(function(pc){var c=b.cells.filter(function(x){return x.label===pc[0]})[0];return c&&!c.img});
   var chain=Promise.resolve();
   todo.forEach(function(pc){
@@ -907,24 +910,34 @@ function fillPreset(p){
     }).catch(function(){});
   });
 }
+function applyPreset(p,done){
+  var had=(p.prev||[]).some(function(x){return done.indexOf(x)>=0}),k=findKidByName(p.kid);
+  if(had&&!k)return;
+  if(!k){
+    k=data.children[addKid(p.kid,false)];
+    var sb={id:uid(),childId:k.id,name:p.sub,cols:4,order:Date.now()+1,cells:p.cells.map(presetCell)};
+    var hb={id:uid(),childId:k.id,name:p.home,cols:2,order:Date.now(),cells:[presetCell(p.btn)]};
+    hb.cells[0].link=sb.id;
+    data.boards[sb.id]=sb;persist('boards',sb.id);data.boards[hb.id]=hb;persist('boards',hb.id);
+    k.home=hb.id;persist('children',k.id);return;
+  }
+  /* ילד קיים מגרסה קודמת: מעבירים את התאים ללוח "אני רוצה" ומשאירים בלוח הראשי כפתור אחד */
+  var bs=kidBoards(k.id),hb2=bs.filter(function(x){return x.name===p.home})[0];
+  if(!hb2||bs.some(function(x){return x.name===p.sub}))return;
+  var sub={id:uid(),childId:k.id,name:p.sub,cols:4,order:Date.now(),cells:hb2.cells.filter(function(c){return !c.link})};
+  p.cells.forEach(function(pc){if(!sub.cells.some(function(c){return c.label===pc[0]}))sub.cells.push(presetCell(pc))});
+  var btn=presetCell(p.btn);btn.link=sub.id;
+  data.boards[sub.id]=sub;persist('boards',sub.id);
+  hb2.cells=[btn];hb2.cols=2;persist('boards',hb2.id);
+  if(!k.home||!data.boards[k.home]){k.home=hb2.id;persist('children',k.id)}
+}
 function runPresets(){
   if(presetRan)return;presetRan=true;
   presetMarker(function(done){
     if(done===null){presetRan=false;return}
     var changed=false;
     PRESETS.forEach(function(p){
-      if(done.indexOf(p.id)<0){
-        var had=(p.prev||[]).some(function(x){return done.indexOf(x)>=0}),ek=findKidByName(p.kid);
-        if(had){
-          var eb=ek&&kidBoards(ek.id).filter(function(x){return x.name===p.board})[0];
-          if(eb){var add=false;p.cells.forEach(function(pc){if(!eb.cells.some(function(c){return c.label===pc[0]})){eb.cells.push({id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:''});add=true}});if(add)persist('boards',eb.id)}
-        }else if(!ek){
-          var kid=data.children[addKid(p.kid,false)];
-          var b={id:uid(),childId:kid.id,name:p.board,cols:p.cols,order:Date.now(),cells:p.cells.map(function(pc){return {id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:''}})};
-          data.boards[b.id]=b;persist('boards',b.id);kid.home=b.id;persist('children',kid.id);
-        }
-        done.push(p.id);changed=true;
-      }
+      if(done.indexOf(p.id)<0){applyPreset(p,done);done.push(p.id);changed=true}
       fillPreset(p);
     });
     if(changed){saveMarker(done);reconcile();render()}
