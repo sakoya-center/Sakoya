@@ -865,14 +865,16 @@ function applySnap(key,snap){
 function stopCloud(){presetRan=false;cloud.unsubs.forEach(function(u){try{u()}catch(e){}});cloud.unsubs=[];cloud.on=false;cloud.fromCache={};data={children:{},boards:{},images:{}};ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use'}
 
 /* ---------- ילדים ולוחות מוכנים מראש: נוצרים פעם אחת בפתיחה ---------- */
-var PRESETS=[{id:'ats-v1',kid:'ע"צ',board:'לוח של ע"צ',cols:4,cells:[
+var PRESETS=[{id:'ats-v2',prev:['ats-v1'],kid:'ע"צ',board:'לוח של ע"צ',cols:4,cells:[
   ['ספר','','📖','orange',['ספר','ספר ילדים']],
   ['כדור פיטבול','','🏐','orange',['כדור פיטבול','כדור ישיבה','כדור התעמלות','כדור גדול']],
   ['כלי נגינה','','🎸','orange',['כלי נגינה','גיטרה','תוף']],
   ['פופ-איט','פּוֹפּ אִיט','🫧','orange',['פופ איט','פופ-איט','פופיט','בועות']],
   ['לא','','🚫','red',['לא']],
   ['כן','','✅','pink',['כן']],
-  ['עוד','','➕','blue',['עוד']]
+  ['עוד','','➕','blue',['עוד']],
+  ['גדול','','🐘','blue',['גדול']],
+  ['קטן','','🐜','blue',['קטן']]
 ]}];
 var PRESET_KEY='luchot-presets-v1',presetRan=false;
 function nm(s){return String(s||'').replace(/[״“”"]/g,'"').trim()}
@@ -912,7 +914,11 @@ function runPresets(){
     var changed=false;
     PRESETS.forEach(function(p){
       if(done.indexOf(p.id)<0){
-        if(!findKidByName(p.kid)){
+        var had=(p.prev||[]).some(function(x){return done.indexOf(x)>=0}),ek=findKidByName(p.kid);
+        if(had){
+          var eb=ek&&kidBoards(ek.id).filter(function(x){return x.name===p.board})[0];
+          if(eb){var add=false;p.cells.forEach(function(pc){if(!eb.cells.some(function(c){return c.label===pc[0]})){eb.cells.push({id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:''});add=true}});if(add)persist('boards',eb.id)}
+        }else if(!ek){
           var kid=data.children[addKid(p.kid,false)];
           var b={id:uid(),childId:kid.id,name:p.board,cols:p.cols,order:Date.now(),cells:p.cells.map(function(pc){return {id:uid(),label:pc[0],say:pc[1],emoji:pc[2],img:'',color:pc[3],link:''}})};
           data.boards[b.id]=b;persist('boards',b.id);kid.home=b.id;persist('children',kid.id);
