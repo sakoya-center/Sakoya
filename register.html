@@ -804,7 +804,7 @@ var items=[];o.workshops.map(function(id){return byId[id]}).sort(function(a,b){r
 var a=avail(e),p=(e.group&&e.discount>0&&before>0)?Math.min(e.price,e.discount):e.price;
 items.push({id:e.id,name:e.name,date:e.day+', '+(e.date.split('-')[2]*1)+'.'+(e.date.split('-')[1]*1)+'.'+e.date.split('-')[0],time:iso(e.start+'–'+e.end),status:a.wait?'WAIT':'PENDING',price:p,hold:a.wait?'':S.hold+' שעות מרגע ההרשמה'})});
 var t=0;items.forEach(function(i){if(i.status!=='WAIT')t+=i.price});return{ok:true,total:t,method:o.method,payPhone:S.phone,items:items}}
-function init(d){EVS=(d.events||[]).slice();GRPS.forEach(function(g){if(!EVS.some(function(e){return e.id===g.id}))EVS.push(g)});EV={};EVS.forEach(function(e){EV[e.id]=e});
+function init(d){EVS=(d.events||[]).filter(function(e){return !e.onsite});GRPS.forEach(function(g){if(!EVS.some(function(e){return e.id===g.id}))EVS.push(g)});EV={};EVS.forEach(function(e){EV[e.id]=e});
 if(d.settings){S.phone=d.settings.payPhone||S.phone;S.hold=d.settings.holdHours||S.hold;S.free=d.settings.freeCancelHours||S.free;S.pct=d.settings.cancelFeePct||S.pct}
 $('r-load').hidden=true;
 if(!EVS.length){$('r-none').hidden=false;return}

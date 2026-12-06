@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>משחקייה בסקויה | יום שני 7.12, 17:00–19:00 | לגילאי 2–5</title>
+<meta name="description" content="משחקייה קטנה עם משחק סימבולי, לגילאי 2–5, עד 8 ילדים. יום שני 7.12, 17:00–19:00, סקויה, קלר 7, חיפה. 30 ש״ח, תשלום במקום.">
+<meta name="theme-color" content="#1e3a1d">
+<link rel="canonical" href="https://sakoya-center.com/playroom">
+<link rel="icon" href="img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="סקויה - מרחב להתפתחות">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://sakoya-center.com/playroom">
+<meta property="og:title" content="משחקייה בסקויה · יום שני 7.12 · 17:00–19:00">
+<meta property="og:description" content="משחק סימבולי לגילאי 2–5, עד 8 ילדים. 30 ש״ח, תשלום במקום. ההרשמה באתר.">
+<meta property="og:image" content="https://sakoya-center.com/img/og-playroom.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="המשחקייה של סקויה: מטבח משחק, מתקן טיפוס ושולחן ילדים">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Karantina-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Carmelit-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:'Karantina';src:url(fonts/Karantina-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Carmelit';src:url(fonts/Carmelit-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Carmelit';src:url(fonts/Carmelit-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+:root{--bark:#341b0f;--pine:#1e3a1d;--amber:#ca7d2b;--amber-200:#eccfa6;--amber-600:#a6621d;--blush:#e5a49a;--blush-200:#f4d7d1;--blush-100:#faebe8;--cream:#fdf4e6;--mist-100:#ecebf3;
+--fg2:#5c4636;--fg3:#8a7a6e;--line:#eadfcf;--r-md:14px;--r-xl:28px;--pill:999px;
+--display:"Karantina","Arial Hebrew",sans-serif;--text:"Carmelit","Assistant","Arial Hebrew",sans-serif;--shadow:0 14px 38px rgba(52,27,15,.12),0 6px 12px rgba(52,27,15,.06)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--text);font-size:18px;line-height:1.65;color:var(--bark);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.skip{position:absolute;top:-64px;right:16px;z-index:20;background:var(--amber);color:var(--bark);padding:10px 20px;border-radius:0 0 12px 12px;font-weight:700;text-decoration:none}.skip:focus{top:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--text);font-weight:700;font-size:1.08rem;line-height:1.2;text-decoration:none;padding:16px 32px;border-radius:var(--pill);border:0;cursor:pointer;background:var(--amber);color:var(--bark);transition:background .25s,transform .25s}
+.btn:hover{background:var(--amber-200);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.iso{unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+/* פתיח */
+.hero{background:var(--blush-100);position:relative;overflow:hidden}
+.hero{background:linear-gradient(180deg,#f9e7e2 0%,#f6e3d6 100%)}
+.wm{position:absolute;background:url(img/rings-pine.png) center/contain no-repeat;pointer-events:none;z-index:0}
+.hero .wm1{left:-160px;top:-150px;width:560px;height:534px;opacity:.13}
+.hero .wm2{right:-120px;bottom:-190px;width:380px;height:362px;opacity:.11;transform:rotate(18deg)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.top{position:relative;z-index:2}
+.top img{height:150px;width:auto;filter:drop-shadow(0 4px 10px rgba(52,27,15,.12))}
+.back{font-weight:700;font-size:.95rem;color:var(--pine);text-decoration:none;padding:9px 18px;border:1.5px solid rgba(30,58,29,.3);border-radius:var(--pill)}
+.back:hover{background:var(--pine);color:#fff}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:.95fr 1.05fr;gap:48px;align-items:center;padding:20px 0 72px}
+.tag{display:inline-block;background:#fff;color:var(--amber-600);font-weight:700;font-size:.95rem;padding:6px 16px;border-radius:var(--pill);box-shadow:0 1px 3px rgba(52,27,15,.08)}
+h1{font-family:var(--display);font-weight:700;color:var(--pine);font-size:clamp(3.6rem,9vw,6.2rem);line-height:.92;margin:18px 0 18px}
+h1 span{display:block;color:var(--amber-600)}
+.lead{font-size:1.2rem;color:var(--fg2);max-width:27em}
+.when{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px}
+.when li{list-style:none;background:#fff;border-radius:var(--pill);padding:9px 18px;font-weight:700;font-size:1rem;color:var(--pine);box-shadow:0 1px 3px rgba(52,27,15,.08)}
+.photo-wrap{position:relative}
+.photo{border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:16/10;background:#e8dccb;position:relative}
+.photo::after{content:'';position:absolute;inset:0;background:linear-gradient(200deg,rgba(255,200,120,.18),rgba(255,200,120,0) 45%,rgba(52,27,15,.12));pointer-events:none}
+.chanuka{position:absolute;left:-26px;bottom:-40px;background:rgba(255,253,249,.96);border-radius:22px;padding:14px 20px 12px;box-shadow:var(--shadow);text-align:center;z-index:2}
+.chanuka svg{width:124px;height:auto;display:block;margin:0 auto}
+.chanuka span{display:block;font-family:var(--display);font-size:1.5rem;line-height:1;color:var(--amber-600);margin-top:4px;letter-spacing:.02em}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick 2.4s ease-in-out infinite}
+.fl:nth-of-type(2n){animation-duration:2.9s;animation-delay:-.7s}.fl:nth-of-type(3n){animation-duration:2.1s;animation-delay:-1.3s}
+@keyframes flick{0%,100%{transform:scale(1,1) rotate(0)}30%{transform:scale(.94,1.08) rotate(-3deg)}60%{transform:scale(1.04,.95) rotate(2deg)}}
+.cozy{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--pine);font-size:1.02rem;margin-top:-6px;margin-bottom:6px}
+.cozy svg{width:22px;height:22px;flex-shrink:0}
+.photo img{width:100%;height:100%;object-fit:cover}
+.seats{margin-top:14px;font-weight:700;color:var(--amber-600);min-height:1.6em}
+
+/* מה יש שם */
+.about{padding:76px 0;background:#fff;position:relative;overflow:hidden}
+.about .wm3{left:-110px;top:40px;width:340px;height:324px;opacity:.1}
+.about .wrap{position:relative;z-index:1}
+.card{position:relative}
+.card i{display:block;width:44px;height:44px;margin-bottom:12px}
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:stretch}
+.cards{display:grid;gap:16px;align-content:center}
+.card{display:grid;grid-template-columns:44px 1fr;column-gap:18px;align-items:start}
+.card i{grid-row:span 2;margin:0!important}
+.card b{font-size:1.9rem!important;margin-bottom:4px!important}
+.pic{border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow);background:#e8dccb}
+.pic img{width:100%;height:100%;object-fit:cover}
+.about .pic{aspect-ratio:4/5;max-height:560px}
+.about .pic img{object-position:50% 62%}
+.reg-pics{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.reg-pics .pic{aspect-ratio:3/4}
+.card{background:var(--cream);border-radius:22px;padding:28px 24px}
+.card b{display:block;font-family:var(--display);font-size:2.1rem;line-height:1;color:var(--pine);margin-bottom:8px}
+.card p{color:var(--fg2);font-size:1.02rem}
+h2{font-family:var(--display);font-weight:700;color:var(--pine);font-size:clamp(2.6rem,5vw,3.6rem);line-height:1;margin-bottom:28px}
+
+/* הרשמה */
+.reg{padding:80px 0 96px;background:linear-gradient(180deg,var(--blush-200),#f6dccf);position:relative;overflow:hidden}
+.reg .wm4{right:-150px;bottom:-160px;width:520px;height:496px;opacity:.12}
+.reg .wrap{position:relative;z-index:1}
+.reg-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px 52px;align-items:start}
+.reg-grid .form-card{grid-column:2;grid-row:1/span 2}
+.reg-grid{grid-template-rows:auto 1fr}
+.reg-pics{align-self:start}
+.reg-side p{color:var(--fg2);margin-bottom:14px}
+.pay{background:#fff;border-radius:18px;padding:18px 20px;margin-top:20px}
+.pay b{color:var(--pine)}
+.form-card{background:#fff;border-radius:var(--r-xl);padding:36px 34px;box-shadow:var(--shadow);position:relative}
+.form-card::before{content:'';position:absolute;top:0;right:40px;width:56px;height:6px;background:var(--amber);border-radius:0 0 6px 6px}
+fieldset{border:0;margin:0 0 8px}
+legend{font-weight:700;color:var(--pine);font-size:1.15rem;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px}
+.fg .opt{font-weight:400;color:var(--fg3)}
+.fg input,.fg select,.fg textarea{width:100%;font-family:var(--text);font-size:1.02rem;color:var(--bark);background:var(--mist-100);border:1.5px solid transparent;border-radius:var(--r-md);padding:12px 15px}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--amber);background:#fff}
+.fg textarea{min-height:80px;resize:vertical}
+.req{color:var(--amber-600)}
+.count{display:flex;gap:10px;margin-bottom:16px}
+.count button{flex:1;font-family:var(--text);font-weight:700;font-size:1rem;padding:11px 8px;border-radius:var(--pill);border:1.5px solid var(--line);background:#fff;color:var(--pine);cursor:pointer}
+.count button[aria-pressed="true"]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.kid{background:var(--cream);border-radius:18px;padding:16px 16px 4px;margin-bottom:12px}
+.kid h3{font-size:1rem;color:var(--amber-600);margin-bottom:10px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.98rem;margin:8px 0 18px}
+.check input{width:20px;height:20px;margin-top:4px;accent-color:var(--pine);flex-shrink:0}
+.sum{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--line);padding-top:16px;margin-bottom:16px;font-weight:700}
+.sum span:last-child{font-size:1.4rem;color:var(--pine)}
+.form-card .btn{width:100%}
+.err{display:none;margin-top:14px;color:#9b2c1c;text-align:center}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+.done{text-align:center;outline:none}
+.done::before{content:'';display:block;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--pine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecebf3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/34px no-repeat}
+.done h3{font-family:var(--display);font-size:2.6rem;color:var(--pine);line-height:1;margin-bottom:12px}
+.done p{color:var(--fg2);margin-bottom:10px}
+.closed{background:#fff;border-radius:18px;padding:22px;text-align:center;color:var(--fg2)}
+.demo{background:var(--amber-200);text-align:center;font-size:.9rem;padding:6px}
+
+footer{background:var(--bark);color:rgba(240,203,197,.85);text-align:center;padding:48px 0 40px;font-size:.92rem}
+footer img{height:120px;width:auto;margin:0 auto 18px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-bottom:12px}
+footer a{color:var(--amber-200)}
+.qbar{display:none}
+
+@media(max-width:860px){
+.hero-grid,.reg-grid{grid-template-columns:1fr;gap:32px}
+.about-grid{grid-template-columns:1fr}
+.reg-grid .form-card,.reg-pics{grid-column:auto;grid-row:auto}
+.reg-grid{grid-template-rows:none}
+.about .pic{aspect-ratio:4/3;max-height:none}
+.hero-grid{padding-bottom:64px}
+.chanuka{left:12px;bottom:-30px}
+.top img{height:104px}
+}
+@media(max-width:560px){
+body{font-size:17px}
+.wrap{padding:0 18px}
+.top img{height:88px}
+.chanuka{padding:10px 14px 8px}.chanuka svg{width:118px}.chanuka span{font-size:1.4rem}
+.row{grid-template-columns:1fr}
+.form-card{padding:26px 18px}
+.about,.reg{padding:56px 0}
+body{padding-bottom:76px}
+.qbar{display:block;position:fixed;bottom:0;right:0;left:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(30,58,29,.96)}
+.qbar a{display:block;text-align:center;background:var(--amber);color:var(--bark);font-weight:700;padding:13px;border-radius:var(--pill);text-decoration:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.fl{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#register">דילוג להרשמה</a>
+<div class="demo" id="demo" hidden>מצב הדגמה: ההרשמה בקובץ הזה אינה נשלחת באמת</div>
+
+<header class="hero">
+<div class="wm wm1" aria-hidden="true"></div><div class="wm wm2" aria-hidden="true"></div>
+<div class="wrap">
+<div class="top">
+<a href="https://sakoya-center.com/" aria-label="סקויה, מרחב להתפתחות, לאתר הראשי"><img src="img/logo-mark-green.png" alt="סקויה - מרחב להתפתחות" width="80" height="128"></a>
+<a class="back" href="https://sakoya-center.com/">לאתר סקויה</a>
+</div>
+<div class="hero-grid">
+<div>
+<span class="tag">משחקייה חורפית בחנוכה · לגילאי 2–5</span>
+<h1>משחקייה <span>בסקויה</span></h1>
+<p class="cozy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5a3.3 3.3 0 0 1-.5 6.5Z"/><path d="M9 18.5l-1 2M13 18.5l-1 2M17 18.5l-1 2"/></svg>בחוץ גשום, ואצלנו חם ונעים</p>
+<p class="lead">בואו לשחק אצלנו: משחקייה קטנה ונעימה, עם משחקים סימבוליים ומרחב לתנועה.</p>
+<ul class="when">
+<li>יום שני, <span class="iso">7.12</span></li>
+<li><span class="iso">17:00–19:00</span></li>
+<li>30 ש״ח לילד, תשלום במקום</li>
+</ul>
+<a class="btn" href="#register">להרשמה</a>
+<p class="seats" id="seats" aria-live="polite"></p>
+</div>
+<div class="photo-wrap"><div class="photo"><img src="img/playroom-room.jpg" alt="המשחקייה בסקויה: מטבח משחק, דוכן מכולת, מתקני טיפוס מעץ ושולחן ילדים" width="1600" height="901"></div><div class="chanuka" aria-label="חנוכה שמח"><svg viewBox="0 0 240 172" aria-hidden="true">
+<defs><radialGradient id="fg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f5b54a"/><stop offset="1" stop-color="#d9772a"/></radialGradient>
+<radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f7c46a" stop-opacity=".55"/><stop offset="1" stop-color="#f7c46a" stop-opacity="0"/></radialGradient></defs>
+<g fill="none" stroke="#a6621d" stroke-width="2.4" stroke-linecap="round">
+<path d="M32 62 A88 88 0 0 0 208 62"/><path d="M54 62 A66 66 0 0 0 186 62"/><path d="M76 62 A44 44 0 0 0 164 62"/><path d="M98 62 A22 22 0 0 0 142 62"/>
+<path d="M120 46 V150"/><path d="M98 162 Q120 146 142 162 Z" fill="#a6621d"/>
+<path d="M26 62h12M48 62h12M70 62h12M92 62h12M136 62h12M158 62h12M180 62h12M202 62h12M113 46h14"/></g>
+<g><circle cx="32" cy="48" r="13" fill="url(#gl)"/><circle cx="54" cy="48" r="13" fill="url(#gl)"/><circle cx="76" cy="48" r="13" fill="url(#gl)"/><circle cx="98" cy="48" r="13" fill="url(#gl)"/><circle cx="142" cy="48" r="13" fill="url(#gl)"/><circle cx="164" cy="48" r="13" fill="url(#gl)"/><circle cx="186" cy="48" r="13" fill="url(#gl)"/><circle cx="208" cy="48" r="13" fill="url(#gl)"/><circle cx="120" cy="32" r="13" fill="url(#gl)"/><path class="fl" fill="url(#fg)" d="M32 43 C37 49 38 55 32 59 C26 55 27 49 32 43Z"/><path class="fl" fill="url(#fg)" d="M54 43 C59 49 60 55 54 59 C48 55 49 49 54 43Z"/><path class="fl" fill="url(#fg)" d="M76 43 C81 49 82 55 76 59 C70 55 71 49 76 43Z"/><path class="fl" fill="url(#fg)" d="M98 43 C103 49 104 55 98 59 C92 55 93 49 98 43Z"/><path class="fl" fill="url(#fg)" d="M142 43 C147 49 148 55 142 59 C136 55 137 49 142 43Z"/><path class="fl" fill="url(#fg)" d="M164 43 C169 49 170 55 164 59 C158 55 159 49 164 43Z"/><path class="fl" fill="url(#fg)" d="M186 43 C191 49 192 55 186 59 C180 55 181 49 186 43Z"/><path class="fl" fill="url(#fg)" d="M208 43 C213 49 214 55 208 59 C202 55 203 49 208 43Z"/><path class="fl" fill="url(#fg)" d="M120 27 C125 33 126 39 120 43 C114 39 115 33 120 27Z"/></g></svg><span>חנוכה שמח</span></div></div>
+</div>
+</div>
+</header>
+
+<main id="main">
+<section class="about" aria-labelledby="h-about">
+<div class="wm wm3" aria-hidden="true"></div>
+<div class="wrap">
+<h2 id="h-about">מה מחכה לכם</h2>
+<div class="about-grid">
+<div class="cards">
+<div class="card"><i aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="#ca7d2b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="16" width="26" height="20" rx="3"/><path d="M9 23h26M17 29h2M13 12l4 4M31 12l-4 4M22 9v7"/></svg></i><b>משחק סימבולי</b><p>מטבח, בובות ועוד משחקי ״כאילו״, שבהם הילדים ממציאים, מחקים ומספרים סיפורים.</p></div>
+<div class="card"><i aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="#ca7d2b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="4"/><circle cx="29" cy="16" r="4"/><path d="M8 34c0-5 3-9 7-9s7 4 7 9M22 34c0-5 3-9 7-9s7 4 7 9"/></svg></i><b>קבוצה קטנה</b><p>עד 8 ילדים בלבד, כדי שיהיה מקום לכולם לשחק בנחת.</p></div>
+<div class="card"><i aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="#ca7d2b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 35s-12-7-12-16a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 9-12 16-12 16Z"/></svg></i><b>יחד עם ההורים</b><p>ההורה נשאר עם הילד או הילדה לאורך כל הזמן, ונהנים מהמשחק ביחד.</p></div>
+</div>
+<div class="pic"><img src="img/playroom-cart.jpg" alt="פעוט דוחף עגלת קניות של צעצוע במשחקייה" width="800" height="1421" loading="lazy"></div>
+</div>
+</div>
+</section>
+
+<section class="reg" id="register" aria-labelledby="h-reg">
+<div class="wm wm4" aria-hidden="true"></div>
+<div class="wrap reg-grid">
+<div class="reg-side">
+<h2 id="h-reg">הרשמה</h2>
+<p>ממלאים פרטים, ומקבלים מייל אישור. אפשר לרשום עד שלושה ילדים בהרשמה אחת.</p>
+<p>ההרשמה באתר פתוחה עד שעה לפני תחילת המשחקייה, או עד שהמקומות נגמרים.</p>
+<div class="pay"><b>תשלום במקום, כשמגיעים:</b> 30 ש״ח לילד, במזומן, בביט, בפייבוקס או בהעברה בנקאית. אין צורך לשלם מראש.</div>
+<p style="margin-top:18px">שאלות? <a href="https://wa.me/972539312917?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%A9%D7%90%D7%9C%D7%94%20%D7%A2%D7%9C%20%D7%94%D7%9E%D7%A9%D7%97%D7%A7%D7%99%D7%99%D7%94" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a> או לטלפון <a href="tel:+972539312917" class="iso">053-931-2917</a>.</p>
+</div>
+
+<div class="form-card">
+<p id="load">טוענים את המקומות הפנויים…</p>
+<div class="closed" id="closed" hidden></div>
+<form id="f" hidden novalidate>
+<fieldset>
+<legend>פרטי ההורה</legend>
+<div class="fg"><label for="name">שם מלא <span class="req">*</span></label><input id="name" autocomplete="name" required></div>
+<div class="row">
+<div class="fg"><label for="phone">טלפון <span class="req">*</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+<div class="fg"><label for="email">מייל <span class="req">*</span></label><input id="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required></div>
+</div>
+</fieldset>
+<fieldset>
+<legend>כמה ילדים מגיעים?</legend>
+<div class="count" id="count" role="group" aria-label="מספר ילדים">
+<button type="button" data-n="1" aria-pressed="true">ילד אחד</button><button type="button" data-n="2" aria-pressed="false">שניים</button><button type="button" data-n="3" aria-pressed="false">שלושה</button>
+</div>
+<div id="kids"></div>
+</fieldset>
+<div class="fg"><label for="notes">משהו שחשוב שנדע? <span class="opt">(לא חובה)</span></label><textarea id="notes" maxlength="200"></textarea></div>
+<div class="hp" aria-hidden="true"><label>לא למלא<input id="hp" tabindex="-1" autocomplete="off"></label></div>
+<label class="check"><input type="checkbox" id="consent"><span>קראתי ואני מסכים או מסכימה ל<a href="terms.html" target="_blank" rel="noopener">תנאי ההשתתפות</a> ול<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a> <span class="req">*</span></span></label>
+<div class="sum"><span>לתשלום במקום</span><span id="total">30 ש״ח</span></div>
+<button class="btn" type="submit" id="go">שריון המקום</button>
+<p class="err" id="err" role="alert"></p>
+</form>
+<div class="done" id="done" hidden tabindex="-1"></div>
+</div>
+<div class="reg-pics"><div class="pic"><img src="img/playroom-doll.jpg" alt="ילדה משחקת בבובה ומאכילה אותה בבקבוק" width="700" height="1244" loading="lazy" style="object-position:50% 45%"></div><div class="pic"><img src="img/playroom-jump.jpg" alt="ילדים קופצים על טרמפולינה וזוחלים במנהרה במשחקייה" width="700" height="1244" loading="lazy" style="object-position:50% 62%"></div></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<a href="https://sakoya-center.com/" aria-label="לאתר סקויה"><img src="img/logo-amber-wide.png" alt="סקויה - מרחב להתפתחות" width="75" height="120"></a>
+<nav aria-label="קישורים"><a href="https://sakoya-center.com/">לאתר סקויה</a><a href="register.html">כל הפעילויות להרשמה</a><a href="terms.html">תנאי השתתפות וביטול</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a></nav>
+<p>סקויה - מרחב להתפתחות · קלר 7, חיפה</p>
+</div>
+</footer>
+<div class="qbar" id="qbar"><a href="#register">להרשמה למשחקייה</a></div>
+
+<script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbwPoh2R1fBtzzj0r4vnxw7nfdUvAPf79vD0FzqVu7tirFvMXeSoqv1GPAuTZlG6_UHF/exec';
+var EVENT='playroom-0712',PRICE=30,ONSITE='תשלום במקום';
+var DEMO=location.protocol==='file:'||/[?&]demo=1/.test(location.search);
+var AGES=[['24','שנתיים'],['30','שנתיים וחצי'],['36','3'],['42','3 וחצי'],['48','4'],['54','4 וחצי'],['60','5'],['66','5 וחצי']];
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var f=$('f'),kids=$('kids'),n=1,left=8,ev=null;
+var WA='https://wa.me/972539312917?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%99%D7%A8%D7%A9%D7%9D%20%D7%9C%D7%9E%D7%A9%D7%97%D7%A7%D7%99%D7%99%D7%94';
+
+function drawKids(){var keep=[];[].forEach.call(kids.querySelectorAll('.kid'),function(k,i){keep[i]={nm:k.querySelector('input').value,ag:k.querySelector('select').value}});
+kids.innerHTML='';for(var i=0;i<n;i++){var w=el('div','kid');if(n>1)w.appendChild(el('h3','',['הילד או הילדה הראשונים','השני או השנייה','השלישי או השלישית'][i]));
+var r=el('div','row'),a=el('div','fg'),b=el('div','fg');
+var l1=el('label','','שם פרטי');l1.htmlFor='kn'+i;l1.appendChild(el('span','req',' *'));var in1=el('input');in1.id='kn'+i;in1.value=keep[i]?keep[i].nm:'';a.appendChild(l1);a.appendChild(in1);
+var l2=el('label','','גיל');l2.htmlFor='ka'+i;l2.appendChild(el('span','req',' *'));var s=el('select');s.id='ka'+i;var o0=el('option','','בחירה');o0.value='';s.appendChild(o0);
+AGES.forEach(function(x){var o=el('option','',x[1]);o.value=x[0];s.appendChild(o)});s.value=keep[i]?keep[i].ag:'';b.appendChild(l2);b.appendChild(s);
+r.appendChild(a);r.appendChild(b);w.appendChild(r);kids.appendChild(w)}
+[].forEach.call($('count').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-n')===n))});
+$('total').textContent=(PRICE*n)+' ש״ח';
+$('go').textContent=left<=0?'הצטרפות לרשימת המתנה':(n>left?'שריון המקומות הפנויים':(n>1?'שריון המקומות':'שריון המקום'))}
+$('count').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;n=+b.getAttribute('data-n');drawKids()});
+
+function seatsText(){var s=$('seats');if(!ev)return;if(left<=0)s.textContent='המשחקייה מלאה, אפשר להצטרף לרשימת המתנה';else if(left<=3)s.textContent=left===1?'נותר מקום אחד':'נותרו '+left+' מקומות';else s.textContent=''}
+function closed(msg){$('load').hidden=true;f.hidden=true;var c=$('closed');c.innerHTML='';c.appendChild(document.createTextNode(msg+' '));var a=el('a','','לכתוב לנו בוואטסאפ');a.href=WA;a.target='_blank';a.rel='noopener';c.appendChild(a);c.hidden=false}
+function ready(e){ev=e;$('load').hidden=true;
+if(!e)return closed('ההרשמה באתר למשחקייה סגורה כרגע. אפשר');
+if(e.open===false)return closed('ההרשמה באתר נסגרה. אם תרצו לבוא בכל זאת, אפשר');
+left=e.remaining;f.hidden=false;drawKids();seatsText()}
+
+if(DEMO){$('demo').hidden=false;ready({id:EVENT,remaining:5,open:true})}
+else fetch(API+'?action=events').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)throw 0;ready((d.events||[]).filter(function(x){return x.id===EVENT})[0]||null)})
+.catch(function(){closed('לא הצלחנו לטעון את ההרשמה. אפשר לרענן את הדף, או')});
+
+function say(m){var e=$('err');e.textContent=m;e.style.display='block'}
+function post(o){if(DEMO)return new Promise(function(r){setTimeout(function(){var w=left<=0;left--;r({ok:true,items:[{status:w?'WAIT':'PENDING'}]})},400)});
+return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})}
+
+f.addEventListener('submit',function(ev2){ev2.preventDefault();$('err').style.display='none';
+var name=$('name').value.trim(),phone=$('phone').value.trim(),mail=$('email').value.trim(),list=[];
+if(name.length<2){$('name').focus();return say('נא למלא שם מלא')}
+if(phone.replace(/\D/g,'').length<9){$('phone').focus();return say('נא למלא מספר טלפון תקין')}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){$('email').focus();return say('נא למלא כתובת מייל תקינה, אליה יישלח האישור')}
+for(var i=0;i<n;i++){var kn=$('kn'+i).value.trim(),ka=$('ka'+i).value;if(kn.length<2){$('kn'+i).focus();return say('נא למלא את שם הילד או הילדה')}if(!ka){$('ka'+i).focus();return say('נא לבחור גיל')}list.push({nm:kn,age:+ka,lbl:$('ka'+i).selectedOptions[0].textContent})}
+if(!$('consent').checked)return say('כדי להמשיך, נא לאשר את תנאי ההשתתפות');
+var btn=$('go');btn.disabled=true;var note=$('notes').value.trim(),res=[],idx=0;
+function next(){if(idx>=list.length)return Promise.resolve();var k=list[idx++];
+return post({action:'register',name:name,phone:phone,email:mail,ageMonths:k.age,method:ONSITE,consent:true,workshops:[EVENT],website:$('hp').value,
+notes:('ילד או ילדה: '+k.nm+(list.length>1?' ('+idx+' מתוך '+list.length+')':'')+(note?' · '+note:'')).slice(0,300)})
+.then(function(r){if(!r||!r.ok)throw new Error(r&&r.error||'');res.push({k:k,st:r.items&&r.items[0]?r.items[0].status:'PENDING'});return next()})}
+next().then(function(){done(res)}).catch(function(e){if(res.length)return done(res,e&&e.message);btn.disabled=false;say(e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.')})});
+
+function done(res,partialErr){f.hidden=true;var d=$('done');d.innerHTML='';d.hidden=false;
+var ok=res.filter(function(r){return r.st!=='WAIT'}),wt=res.filter(function(r){return r.st==='WAIT'});
+d.appendChild(el('h3','',ok.length?'נתראה במשחקייה!':'נרשמתם לרשימת ההמתנה'));d.appendChild(el('p','','חנוכה שמח מכל צוות סקויה'));
+if(ok.length)d.appendChild(el('p','','שמרנו מקום ל'+ok.map(function(r){return r.k.nm}).join(' ול')+'. יום שני, 7.12, בשעה 17:00, סקויה, קלר 7, חיפה.'));
+if(wt.length)d.appendChild(el('p','',wt.map(function(r){return r.k.nm}).join(' ו')+' ברשימת ההמתנה. נעדכן במייל אם יתפנה מקום.'));
+if(ok.length)d.appendChild(el('p','','התשלום במקום: '+(ok.length*PRICE)+' ש״ח, במזומן, בביט, בפייבוקס או בהעברה.'));
+if(partialErr)d.appendChild(el('p','','לחלק מהילדים לא הצלחנו לשמור מקום: '+partialErr));
+d.appendChild(el('p','',DEMO?'בגרסה החיה יישלח מייל אישור עם קישור לביטול.':'שלחנו מייל אישור עם קישור לביטול, אם התוכניות ישתנו. אם הוא לא הגיע, כדאי לבדוק בספאם.'));
+$('qbar').hidden=true;d.focus();$('register').scrollIntoView({behavior:'smooth',block:'start'})}
+})();
+</script>
+<script src="hit.js" defer></script>
+</body>
+</html>
