@@ -47,9 +47,9 @@ function saveDev(){try{localStorage.setItem(DEV_KEY,JSON.stringify(dev))}catch(e
 var clampCols=function(n){return Math.min(10,Math.max(2,Math.round(n)||4))};
 function safeImg(s){s=String(s||'');return (/^img:[a-z0-9]+$/.test(s)||/^data:image\/(png|jpeg|gif|webp);base64,/.test(s))?s:''}
 function imgSrc(s){if(!s)return '';if(s.indexOf('img:')===0){var r=data.images[s.slice(4)];return r?r.data:''}return s}
-function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||''),sf:x.sf?1:0}}
+function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||''),sf:x.sf?1:0,f:String(x.f||'')}}
 function normBoard(id,d){d=d||{};return {id:id,childId:String(d.childId||''),name:String(d.name||'ללא שם'),cols:clampCols(+d.cols||4),order:+d.order||0,cells:(Array.isArray(d.cells)?d.cells:[]).map(normCell)}}
-function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0}}
+function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0,gender:d.gender==='f'||d.gender==='m'?d.gender:''}}
 function normImage(id,d){d=d||{};var s=String(d.data||'');return {id:id,data:/^data:image\/(png|jpeg|gif|webp);base64,/.test(s)?s:'',source:String(d.source||''),pid:String(d.pid||'')}}
 var NORM={children:normKid,boards:normBoard,images:normImage};
 
@@ -100,7 +100,11 @@ function speak(text){
     speechSynthesis.speak(u);
   }catch(e){toast('ההקראה נכשלה')}
 }
-var sayOf=function(c){return c.say||c.label};
+var FEM={'אתה':'את','אוהב':'אוהבת','שמח':'שמחה','עצוב':'עצובה','כועס':'כועסת','מפחד':'מפחדת','עייף':'עייפה','מתרגש':'מתרגשת','רעב':'רעבה','צמא':'צמאה','תחזור שוב':'תחזרי שוב','חכה רגע':'חכי רגע','מוכן':'מוכנה','לבד':'לבד'};
+function isFem(){var k=ui.kid&&data.children[ui.kid];return !!(k&&k.gender==='f')}
+function femOf(c){return c.f||FEM[c.label]||''}
+var lblOf=function(c){return isFem()&&femOf(c)?femOf(c):c.label};
+var sayOf=function(c){return isFem()&&femOf(c)?femOf(c):(c.say||c.label)};
 
 /* ---------- icons ---------- */
 var ICON={
@@ -117,8 +121,8 @@ function symHTML(c){
 }
 function cellHTML(c){
   var link=c.link&&data.boards[c.link];
-  return '<div class="cw"><button class="cell c-'+esc(c.color)+'" data-id="'+esc(c.id)+'"'+(edit()?' draggable="true"':'')+' aria-label="'+esc(c.label)+(link?' (תיקייה)':'')+'">'+
-    '<span class="sym">'+symHTML(c)+'</span><span class="lbl">'+esc(c.label)+'</span>'+(link?ICON.folder:'')+(edit()?ICON.pen:'')+'</button></div>';
+  return '<div class="cw"><button class="cell c-'+esc(c.color)+'" data-id="'+esc(c.id)+'"'+(edit()?' draggable="true"':'')+' aria-label="'+esc(lblOf(c))+(link?' (תיקייה)':'')+'">'+
+    '<span class="sym">'+symHTML(c)+'</span><span class="lbl">'+esc(lblOf(c))+'</span>'+(link?ICON.folder:'')+(edit()?ICON.pen:'')+'</button></div>';
 }
 function renderGrid(){
   var b=board(),g=$('#grid');
@@ -137,7 +141,7 @@ function renderSentence(){
   var s=$('#sentence');
   s.innerHTML=ui.sentence.length?ui.sentence.map(function(c){
     var im=imgSrc(c.img);
-    return '<span class="chip">'+(im?'<img src="'+esc(im)+'" alt="">':(c.emoji?'<span class="e">'+esc(c.emoji)+'</span>':''))+esc(c.label)+'</span>';
+    return '<span class="chip">'+(im?'<img src="'+esc(im)+'" alt="">':(c.emoji?'<span class="e">'+esc(c.emoji)+'</span>':''))+esc(lblOf(c))+'</span>';
   }).join(''):'<span class="hint">הקש על תמונות כדי לבנות משפט</span>';
   s.scrollLeft=0;
   var empty=!ui.sentence.length;
@@ -291,11 +295,12 @@ function addKid(name,withKit){
 function openNewKid(){
   modal('<h2>ילד חדש</h2>'+
     '<div class="col"><label for="nkName">שם</label><input type="text" id="nkName" maxlength="40" autofocus placeholder="שם פרטי או ראשי תיבות"></div>'+
+    '<div class="col"><label for="nkGender">פנייה בלשון</label><select id="nkGender"><option value="">לא הוגדר (לשון זכר)</option><option value="m">זכר (ילד)</option><option value="f">נקבה (ילדה)</option></select></div>'+
     '<label class="switch"><span>להוסיף ערכה בסיסית <span class="help">(חמישה לוחות מקושרים: ראשי, אוכל, רגשות, מקומות, אנשים)</span></span><input type="checkbox" id="nkKit" checked></label>'+
     '<label class="switch"><span>להוסיף גם: ארוחה, התארגנות בוקר, משחקים, חיות <span class="help">(ויופיעו כתאים בלוח הראשי)</span></span><input type="checkbox" id="nkExtra" checked></label>'+
     '<div class="actions"><button class="btn" id="nkCancel">ביטול</button><button class="btn primary grow" id="nkSave">צור והתחל</button></div>',
   function(el,close){
-    function go2(){var n=$('#nkName',el).value.trim();if(!n){toast('כתוב שם');$('#nkName',el).focus();return}var id=addKid(n,$('#nkKit',el).checked);if($('#nkExtra',el).checked)addExtras(id,true);close();openKid(id)}
+    function go2(){var n=$('#nkName',el).value.trim();if(!n){toast('כתוב שם');$('#nkName',el).focus();return}var id=addKid(n,$('#nkKit',el).checked);data.children[id].gender=$('#nkGender',el).value;persist('children',id);if($('#nkExtra',el).checked)addExtras(id,true);close();openKid(id)}
     $('#nkSave',el).onclick=go2;$('#nkCancel',el).onclick=close;
     $('#nkName',el).addEventListener('keydown',function(e){if(e.key==='Enter')go2()});
   });
@@ -304,11 +309,12 @@ function openKidMenu(id){
   var k=data.children[id];if(!k)return;
   modal('<h2>'+esc(k.name)+'</h2>'+
     '<div class="col"><label for="kmName">שם</label><input type="text" id="kmName" maxlength="40"></div>'+
+    '<div class="col"><label for="kmGender">פנייה בלשון</label><select id="kmGender"><option value="">לא הוגדר (לשון זכר)</option><option value="m">זכר (ילד)</option><option value="f">נקבה (ילדה)</option></select></div>'+
     '<div class="actions"><button class="btn danger" id="kmDel">מחק את הילד וכל הלוחות שלו</button><button class="btn" id="kmCancel">סגור</button><button class="btn primary grow" id="kmSave">שמור שם</button></div>',
   function(el,close){
-    $('#kmName',el).value=k.name;
+    $('#kmName',el).value=k.name;$('#kmGender',el).value=k.gender||'';
     $('#kmCancel',el).onclick=close;
-    $('#kmSave',el).onclick=function(){var n=$('#kmName',el).value.trim();if(!n){toast('כתוב שם');return}k.name=n;persist('children',id);close();render()};
+    $('#kmSave',el).onclick=function(){var n=$('#kmName',el).value.trim();if(!n){toast('כתוב שם');return}k.name=n;k.gender=$('#kmGender',el).value;persist('children',id);close();render()};
     var d=$('#kmDel',el);
     d.onclick=function(){
       if(!d.classList.contains('armed')){d.classList.add('armed');d.textContent='לחץ שוב למחיקה סופית';return}
@@ -371,7 +377,7 @@ function addTemplate(key,childId){
 function copyBoardTo(boardId,toKid){
   var src=data.boards[boardId];if(!src)return;
   var hadLinks=src.cells.some(function(c){return c.link});
-  var b={id:uid(),childId:toKid,name:src.name,cols:src.cols,order:Date.now(),cells:src.cells.map(function(c){return {id:uid(),label:c.label,say:c.say,emoji:c.emoji,img:c.img,color:c.color,link:''}})};
+  var b={id:uid(),childId:toKid,name:src.name,cols:src.cols,order:Date.now(),cells:src.cells.map(function(c){return {id:uid(),label:c.label,say:c.say,emoji:c.emoji,img:c.img,color:c.color,link:'',f:c.f||''}})};
   data.boards[b.id]=b;persist('boards',b.id);
   var k=data.children[toKid];if(k&&!k.home){k.home=b.id;persist('children',toKid)}
   toast('הלוח הועתק אל '+(k?k.name:'')+(hadLinks?'. קישורים לתיקיות לא הועתקו.':''));
@@ -616,6 +622,7 @@ function openEditor(cellId){
     '<h2>'+(orig?'עריכת תא':'תא חדש')+'</h2>'+
     '<div class="preview"><div class="cw" id="pv"></div><div class="col" style="flex:1;min-width:0"><label for="fLabel">מה כתוב על התא</label><input type="text" id="fLabel" maxlength="30" autofocus></div></div>'+
     '<div class="col"><label for="fSay">מה להקריא <span style="color:var(--muted);font-weight:500">(אם שונה מהכיתוב)</span></label><div class="row"><input type="text" id="fSay" maxlength="80" placeholder="למשל: אני רוצה לשתות" style="flex:1 1 160px;width:auto"><button class="btn" id="fHear" type="button">השמע</button></div><p class="help">אם ההגייה לא נכונה, כתוב כאן את המילה כפי שהיא צריכה להישמע, באותיות עבריות, אפשר עם ניקוד, ולחץ השמע.</p></div>'+
+    '<div class="col"><label for="fFem">בלשון נקבה <span style="color:var(--muted);font-weight:500">(אם שונה, למשל: אוהבת)</span></label><input type="text" id="fFem" maxlength="80" placeholder="'+esc(FEM[d.label]||'ריק = אותו דבר')+'"><p class="help">אצל ילדה (לפי ההגדרה בתפריט הילד) יוצג ויוקרא הנוסח הזה. אם ריק, וקיימת צורה מוכרת, היא תיבחר לבד.</p></div>'+
     '<div class="col"><span class="fl">סימבול מארסאאק</span>'+
       '<div class="row"><input type="text" id="fSym" placeholder="מילה לחיפוש" style="flex:1 1 140px;width:auto"><button class="btn" id="fSymGo" type="button">חפש</button></div>'+
       '<div class="symres" id="fSymRes" hidden></div>'+
@@ -635,7 +642,7 @@ function openEditor(cellId){
     '<div class="actions">'+(orig?'<button class="btn danger" id="fDel">מחק תא</button>':'')+'<button class="btn" id="fCancel">ביטול</button><button class="btn primary grow" id="fSave">שמור</button></div>',
   function(el,close){
     var q=function(s){return $(s,el)};
-    q('#fLabel').value=d.label;q('#fSay').value=d.say;q('#fEmoji').value=d.emoji;q('#fSym').value=d.label;
+    q('#fLabel').value=d.label;q('#fSay').value=d.say;q('#fFem').value=d.f||'';q('#fEmoji').value=d.emoji;q('#fSym').value=d.label;
     var type=d.link&&data.boards[d.link]?'link':'word';
     q('#fLink').innerHTML=others.length?others.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join(''):'<option value="">אין לוחות אחרים</option>';
     if(d.link&&data.boards[d.link])q('#fLink').value=d.link;
@@ -701,7 +708,7 @@ function openEditor(cellId){
     q('#fSave').onclick=function(){
       var label=q('#fLabel').value.trim();
       if(!label){toast('כתוב מה יופיע על התא');q('#fLabel').focus();return}
-      d.label=label;d.say=q('#fSay').value.trim();d.emoji=q('#fEmoji').value.trim();
+      d.label=label;d.say=q('#fSay').value.trim();d.f=q('#fFem').value.trim();d.emoji=q('#fEmoji').value.trim();
       d.link=type==='link'?q('#fLink').value:'';
       if(type==='link'&&!d.link){toast('אין עדיין לוח אחר לפתוח. צור לוח נוסף קודם.');return}
       if(orig){var i=b.cells.findIndex(function(c){return c.id===orig.id});if(i>=0)b.cells[i]=d}else b.cells.push(d);
