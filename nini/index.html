@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>הממלכה של ניני · קניות</title>
-<meta name="claude:search" content="דף בית משפחתי להזמנת קניות סופר אונליין. מתחילים הזמנה, מסמנים ברשימה ארוכה מה צריך, מדלגים על מחלקות, ושולחים לעוזר הקניות שממלא עגלה. עיצוב חם עם כינויי חיבה מתחלפים.">
+<title>הקניות של יעל</title>
+<meta name="claude:search" content="דף בית משפחתי להזמנת קניות סופר אונליין. מתחילים הזמנה, מסמנים ברשימה ארוכה מה צריך, מדלגים על מחלקות, ושולחים לעוזר הקניות שממלא עגלה. עיצוב חם עם מילים של אהבה והערכה ליעל, ואן הכלבה מלווה את הקנייה.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/heebo@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/heebo@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/suez-one@5/400.css">
@@ -48,9 +48,9 @@ footer{text-align:center;color:var(--soft);font-size:14px;margin-top:34px}
 </style>
 <div class="wrap home" id="home">
   <header>
-    <div class="crown">🐉</div>
+    <div class="crown">🌈</div>
     <h1 class="serif" id="greet">שלום, <span class="name">ניני</span></h1>
-    <div class="rot serif" id="rot">אהובת הלבבות</div>
+    <div class="rot serif" id="rot">הלב של הבית</div>
   </header>
   <div class="ticker serif" aria-hidden="true"><div class="track" id="ticker"></div></div>
   <button class="start serif" id="startBtn">התחילי הזמנה<small>עוברים על הרשימה, מסמנים, ושולחים</small></button>
@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;margin-top:34px}
     <div class="note serif" id="loveNote"></div>
     <button id="moreLove">עוד אחת, בבקשה 💗</button>
   </section>
-  <footer>נבנה באהבה על ידי לירן, בשביל מושיעת הניניוזים</footer>
+  <footer>נבנה באהבה על ידי לירן, בשביל יעל. עם עזרה צמודה מאן 🐾</footer>
 </div>
 
 <!-- ===== מסך הזמנה ===== -->
@@ -101,6 +101,58 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
 .hint{color:var(--soft);font-size:14px;margin-top:6px}
 .onlyplan{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;cursor:pointer}
 .onlyplan input{width:22px;height:22px;accent-color:var(--rose)}
+.row{flex-wrap:wrap}
+.row .nm small{display:block;font-size:13px;line-height:1.35}
+.row .nm .inote{color:var(--soft)}
+.row .nm .mynote{color:var(--plum)}
+.notebtn{border:0;background:none;color:var(--soft);font-size:17px;cursor:pointer;min-width:34px;min-height:34px;border-radius:8px}
+.notebtn:hover,.notebtn.on{background:#f6eef7;color:var(--plum)}
+.noteinp{flex-basis:100%;border:1.5px dashed #d9c7dd;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;background:#fffdfb;margin-inline-start:34px}
+.tag.p{background:#e6effb;color:#2f5f9e}
+.row.custom .nm::before{content:"✨ ";}
+.del{border:0;background:none;color:var(--soft);font-size:18px;cursor:pointer;min-width:34px;min-height:34px}
+.poolbtn{display:block;width:100%;text-align:start;border:0;border-top:1px dashed var(--line);background:#fbf8fd;color:#2f5f9e;padding:10px 14px;cursor:pointer;font-size:15px}
+.poolbtn:hover{background:#f2f6fd}
+.addbtn{display:block;width:100%;text-align:start;border:0;border-top:1px solid #f6eee9;background:#fff;color:var(--rose);padding:11px 14px;cursor:pointer;font-weight:700}
+.addform{border-top:1px solid #f6eee9;padding:12px 14px;background:#fffaf6;display:grid;gap:8px;grid-template-columns:1fr 110px}
+.addform input,.addform textarea{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;background:#fff}
+.addform textarea{grid-column:1/-1;min-height:64px;margin:0}
+.addform .acts{grid-column:1/-1;display:flex;gap:8px}
+.addform .ok{border:0;border-radius:10px;padding:9px 16px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer;min-height:42px}
+.addform .cancel{border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;background:#fff;cursor:pointer;min-height:42px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.seg button{flex:1 1 180px;border:2px solid var(--line);background:#fffdfb;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px;text-align:start}
+.seg button small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.seg button[aria-pressed=true]{border-color:var(--mint);background:#effaf6;font-weight:700}
+/* ---- אן ---- */
+#ann{position:fixed;left:0;top:0;width:76px;z-index:7;cursor:pointer;will-change:transform;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ann .face{transition:transform .2s}
+#ann .face.flip{transform:scaleX(-1)}
+#ann img{width:100%;display:block;transform-origin:50% 85%;filter:drop-shadow(0 6px 7px rgba(60,30,40,.22));user-select:none;-webkit-user-drag:none}
+#ann.idle img{animation:breathe 3.2s ease-in-out infinite}
+#ann.run img{animation:trot .26s ease-in-out infinite}
+#ann.wag img{animation:wag .42s ease-in-out 3}
+#ann.chomp img{animation:chomp .17s ease-in-out 6}
+#ann.jump img{animation:jump .5s ease-out 3}
+#ann.tilt img{transform:rotate(-14deg);transition:transform .3s}
+#ann.sleep img{transform:rotate(-8deg) translateY(4px);filter:drop-shadow(0 6px 7px rgba(60,30,40,.22)) saturate(.8);transition:transform .8s}
+@keyframes breathe{50%{transform:scale(1.035)}}
+@keyframes trot{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+@keyframes wag{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes chomp{50%{transform:scale(1.1,.9) translateY(4px)}}
+@keyframes jump{40%{transform:translateY(-26px) rotate(-6deg)}}
+#annBub{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) scale(.6);opacity:0;transition:opacity .2s,transform .2s;background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:7px 11px;font-size:14px;line-height:1.35;width:max-content;max-width:190px;text-align:center;box-shadow:var(--shadow);pointer-events:none}
+#annBub.show{opacity:1;transform:translateX(-50%) scale(1)}
+#annBub::after{content:"";position:absolute;top:100%;left:calc(50% + var(--tail,0px));margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.paw{position:fixed;font-size:13px;pointer-events:none;z-index:6;animation:pawfade 1.8s forwards}
+@keyframes pawfade{0%{opacity:.55}100%{opacity:0}}
+.dropbone{position:fixed;width:30px;height:30px;pointer-events:none;z-index:6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='rotate(-35 17 17)'%3E%3Crect x='9' y='14' width='16' height='6' rx='3' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='13.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='20.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='26' cy='13.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='26' cy='20.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Crect x='9.5' y='14.8' width='15' height='4.4' fill='%23fff6e6'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation:drop .35s ease-out}
+@keyframes drop{from{transform:translateY(-18px) rotate(-40deg);opacity:0}}
+.crumb{position:fixed;width:5px;height:5px;border-radius:50%;background:#e9d7b8;pointer-events:none;z-index:6;animation:crumb .7s ease-out forwards}
+@keyframes crumb{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (pointer:fine){body.bone,body.bone button,body.bone label,body.bone .row,body.bone .store,body.bone a{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='rotate(-35 17 17)'%3E%3Crect x='9' y='14' width='16' height='6' rx='3' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='13.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='20.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='26' cy='13.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Ccircle cx='26' cy='20.5' r='3.6' fill='%23fff6e6' stroke='%237a5a3a' stroke-width='1.6'/%3E%3Crect x='9.5' y='14.8' width='15' height='4.4' fill='%23fff6e6'/%3E%3C/g%3E%3C/svg%3E") 17 17,pointer}}
+input,textarea{cursor:text}
+.annToggle{position:fixed;bottom:84px;left:12px;z-index:6;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--soft);min-height:34px}
 .bar{position:fixed;inset:auto 0 0 0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
 .bar .sum{color:var(--soft);font-size:15px}
 .send{border:0;border-radius:16px;padding:14px 22px;background:linear-gradient(135deg,var(--rose),var(--plum));color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;min-height:50px;display:inline-flex;align-items:center}
@@ -117,7 +169,7 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
 <div class="wrap order hidden" id="order">
   <div class="top">
     <button class="back" id="backBtn">→ חזרה</button>
-    <h2 class="serif" id="orderTitle">הזמנה חדשה, אם הדרקונינים</h2>
+    <h2 class="serif" id="orderTitle">הזמנה חדשה, יעל</h2>
   </div>
 
   <div class="box">
@@ -126,7 +178,7 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
   </div>
 
   <div class="box">
-    <b class="serif">מבשלים, אופים או חוגגים משהו, מושיעת הניניוזים?</b>
+    <b class="serif">מבשלים, אופים או חוגגים משהו?</b>
     <div class="hint">כתבי מה מתכננים, ועוזר הקניות יכין עגלה עם כל מה שצריך בשבילו, בכמויות המתאימות.</div>
     <textarea id="plan" placeholder="למשל: אני אופה עוגת שוקולד גדולה · קדרת בקר ביין ל־6 סועדים · מסיבת יום הולדת ל־34 איש, חצי ילדים"></textarea>
     <div class="chips" id="planChips">
@@ -138,6 +190,15 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
     <label class="onlyplan"><input type="checkbox" id="onlyPlan"> רק בשביל זה, בלי הרשימה הקבועה</label>
   </div>
 
+  <div class="box">
+    <b class="serif">חוסכים בכסף 💸</b>
+    <div class="hint">בזמן מילוי העגלה עוזר הקניות בודק מבצעים, ומשווה כל מחיר למה ששילמנו בפעם הקודמת. התייקרויות מופיעות תמיד בסיכום.</div>
+    <div class="seg" id="deals">
+      <button data-v="auto">לבחור לבד את המשתלם<small>מחליף למבצע באותו גודל ובאותה רמה, ומפרט כמה נחסך</small></button>
+      <button data-v="ask">רק להתריע לי<small>מכניס את הרגיל, ומרכז בסיכום את המבצעים ששווה לשקול</small></button>
+    </div>
+  </div>
+
   <div class="box tools">
     <input class="search" id="search" type="search" placeholder="חיפוש מוצר ברשימה">
     <button class="mini" id="allDefault">חזרה לברירת המחדל</button>
@@ -147,7 +208,7 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
   <div id="cats"></div>
 
   <div class="box">
-    <b class="serif">משהו מיוחד הפעם, מחבקת הפלגים?</b>
+    <b class="serif">עוד משהו שחשוב לך הפעם?</b>
     <textarea id="extra" placeholder="למשל: עוגה ליום הולדת, 2 בקבוקי יין, סלמון לשבת"></textarea>
   </div>
 </div>
@@ -155,7 +216,7 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
 <div class="wrap hidden" id="done">
   <div class="done">
     <div class="crown">🌈</div>
-    <h2 class="serif">כמעט סיימנו, מציירת הקשתות</h2>
+    <h2 class="serif">כמעט סיימנו, יעל</h2>
     <p>נפתחה שיחה עם עוזר הקניות והבקשה כבר כתובה בה. נשאר רק ללחוץ על "שלח". הבקשה גם הועתקה, אז אם משהו לא נפתח, אפשר להדביק אותה.</p>
     <p>בעוד כמה דקות העגלה תהיה מלאה, ויגיע סיכום. אז נכנסים לאתר הרשת, בוחרים מועד ומשלמים.</p>
     <a class="send" id="openAgain" target="_blank" rel="noopener">לפתוח שוב את השיחה</a>
@@ -169,15 +230,17 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
   <a class="send" id="sendBtn" target="_blank" rel="noopener">שלחי לעוזר הקניות 💗</a>
 </div>
 <div class="toast" id="toast"></div>
+<div id="ann" class="idle" role="button" aria-label="אן, הכלבה שלנו. לחיצה מלטפת אותה" tabindex="0"><div id="annBub" aria-live="polite"></div><div class="face"><img src="ann.webp" alt="אן" draggable="false"></div></div>
+<button class="annToggle" id="annToggle">🐾 אן הולכת לנוח</button>
 
 <script>
 {
 const CONFIG={projectId:"01a256e1-44ec-73a6-b518-8189b24870d6"}; // מזהה הפרויקט "קניות סופר אונליין"
-const NAMES=["ניני","נינית","אהובת הלבבות","אם הדרקונינים","מושיעת הניניוזים","מחבקת הפלגים","מציירת הקשתות"];
+const NAMES=["יעל","ניני","אהובה שלי","הלב של הבית","אמא של קשת ופלג","הבוסית של אן","האישה הכי חזקה שאני מכיר","השותפה שלי לכל דבר"];
 const STORES=[{n:"ויקטורי",u:"https://www.victoryonline.co.il"},{n:"קשת טעמים",u:"https://www.keshet-teamim.co.il"}];
-const ORDER_CATS=["ירקות ופירות","חלב וביצים","בשר ועוף","קפואים","מצונן","מזווה","לחם","משקאות","חטיפים","נייר וניקיון","תינוקות","פארם"];
-const LOVE=["העגלה מתמלאת, והלב שלי כבר מלא ממך מזמן.","יש מלכות שמזמינות מקבצים. את מזמינה מקשתות.","אם הדרקונינים לא סוחבת שקיות. השקיות באות אליה.","כל מוצר בעגלה נבחר בקפידה. כמוך.","מושיעת הניניוזים, הממלכה שבעה ומאושרת בזכותך.","מחבקת הפלגים, גם הסל הזה רוצה חיבוק.","בצל, גזר, בטטה, ואהבה בלי גבול. הכול בכמות הרגילה.","אין מוצר במלאי שמתקרב לאיך שאת.","מציירת הקשתות, תודה שאת צובעת לנו את השבוע.","נינית, את הסיבה שהבית הזה מריח כמו בית."];
-const KEY="nini-order-draft-v1";
+const ORDER_CATS=["ירקות ופירות","חלב וביצים","בשר ועוף","קפואים","מצונן","מזווה","לחם","משקאות","חטיפים","נייר וניקיון","תינוקות","פארם","חיות מחמד"];
+const LOVE=["יעל, את בונה לנו בית מלא אהבה, צבע וצחוק. תודה על כל יום.", "את מחזיקה קליניקה, משפחה וחלום, ועושה את זה בחוכמה ובחן.", "קשת ופלג רואים כל יום מאמא שלהם מה זה כוח עם רכות.", "אן לא זזה ממך מטר. גם אני הייתי עושה כך, אם רק יכולתי.", "כל החלטה שלך נעשית בלב חכם ובעיניים פקוחות. אני מעריץ אותך.", "את ההוכחה שאפשר להיות גם חזקה מאוד וגם עדינה מאוד.", "הבית הזה מרגיש בית בזכותך.", "קשת, פלג ואן כבר יודעים: כשיעל מחליטה, זה קורה.", "תודה שאת בוחרת בנו כל יום מחדש. אני בוחר בך בחזרה, תמיד.", "את לא רק ממלאת עגלה. את דואגת שלכולנו יהיה טוב.", "האומץ שלך, הסקרנות שלך והצחוק שלך — זה מה שמניע את כולנו."];
+const KEY="nini-order-draft-v2";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -185,16 +248,108 @@ let items=[];   // {name,qty,cat,freq}
 let st=null;    // {store, sel:{name:bool}, qty:{name:str}, freq:{name:str}, skip:[cat], extra}
 
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3000)}
-function hearts(x,y){for(let i=0;i<6;i++){const h=document.createElement("div");h.className="heart";h.textContent=["💗","🌈","🐉","✨"][i%4];h.style.left=(x+Math.random()*60-30)+"px";h.style.top=(y+Math.random()*20-10)+"px";document.body.appendChild(h);setTimeout(()=>h.remove(),1700)}}
+function hearts(x,y){for(let i=0;i<6;i++){const h=document.createElement("div");h.className="heart";h.textContent=["💗","🌈","🐾","✨"][i%4];h.style.left=(x+Math.random()*60-30)+"px";h.style.top=(y+Math.random()*20-10)+"px";document.body.appendChild(h);setTimeout(()=>h.remove(),1700)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}}
 function clearDraft(){try{localStorage.removeItem(KEY)}catch(_){}}
 
 function freqOf(it){return st.freq[it.name]||it.freq}
+function fix(o){const d=freshState();for(const k in d)if(o[k]===undefined)o[k]=d[k];return o}
+function nextFreq(it){const cyc=it.freq==="מאגר"?["מאגר","לפעמים","קבוע"]:["קבוע","לפעמים"];const i=cyc.indexOf(freqOf(it));return cyc[(i+1)%cyc.length]}
+const tagCls=f=>f==="קבוע"?"k":f==="לפעמים"?"l":"p";
 function freshState(){
   const sel={};items.forEach(it=>sel[it.name]=it.freq==="קבוע");
-  return {store:null,sel,qty:{},freq:{},skip:[],extra:"",plan:"",onlyPlan:false};
+  return {store:null,sel,qty:{},freq:{},skip:[],extra:"",plan:"",onlyPlan:false,note:{},custom:[],deals:"auto",poolOpen:[],addOpen:null,noteOpen:null};
 }
+
+
+/* ---- אן, הפיטבולית שמלווה את הקנייה ---- */
+const Ann=(()=>{
+  const el=$("#ann"),face=el.querySelector(".face"),bub=$("#annBub");
+  const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const W=76,H=92;
+  let x=innerWidth-W-16,y=innerHeight-H-100,tx=x,ty=y,moving=false,then=null,raf=0,lastPaw=0,idleT=0,sleepT=0,bubT=0,off=false,busy=0,mode="home";
+  try{off=localStorage.getItem("ann-off")==="1"}catch(_){}
+  const LINES={"בשר ועוף":["עוף?! זה בשבילי, נכון?","אני רק אשמור על זה בשבילך 🍗","הבחירה הכי טובה עד עכשיו!"],"חלב וביצים":["גבינה? אני מכירה גבינה.","מותר לי ללקק את המכסה?"],"ירקות ופירות":["גזר זה כמעט עצם.","בריא, בריא. ואיפה הבשר?","אני אוהבת מלפפון. באמת."],"נייר וניקיון":["ניקיון? אני עפה מפה 🛁","רק לא אמבטיה, בבקשה."],"חיות מחמד":["יעל!!! את הכי טובה בעולם 🦴","זה בשבילי! ידעתי!"],"חטיפים":["חטיף? אני כאן במקרה.","נראה לי שזה חטיף משותף."],"קפואים":["ברררר, קר שם."],"מזווה":["אני שומרת על המזווה."],"לחם":["פירורים? אני אחראית על פירורים."],"משקאות":["אני בעד מים. הרבה מים."],"תינוקות":["אני אשמור עליהם 💗"],"פארם":["ריח טוב. אבל ריח של עוף יותר טוב."],"מצונן":["מה במקרר? אני רק בודקת."]};
+  const GOOD=["בחירה מצוינת!","יש לך טעם מעולה, יעל.","עוד אחד! עוד אחד!","אני מאשרת ✔️","את יודעת בדיוק מה הבית צריך."];
+  const NOPE=["אוקיי, בלי זה.","גם אני לא הייתי לוקחת.","ויתור חכם."];
+  const PET=["אני אוהבת אותך, יעל 💗","ליטוף? עוד ליטוף!","אני הכלבה הכי טובה, נכון?","קשת ופלג אמרו שמותר לי חטיף."];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function place(){el.style.transform=`translate(${x}px,${y}px)`}
+  function setCls(c){el.classList.remove("idle","run","wag","chomp","jump","tilt","sleep");if(c)el.classList.add(c)}
+  function say(t,ms=2600){if(off||!t)return;bub.textContent=t;
+    const bw=Math.min(190,bub.scrollWidth||150),cx=x+W/2,half=bw/2+8;
+    const shift=cx-half<6?(half+6-cx):(cx+half>innerWidth-6?(innerWidth-6-half-cx):0);
+    bub.style.marginLeft=shift+"px";bub.style.setProperty("--tail",(-shift)+"px");bub.classList.add("show");clearTimeout(bubT);bubT=setTimeout(()=>bub.classList.remove("show"),ms);wake()}
+  function paw(){const p=document.createElement("div");p.className="paw";p.textContent="🐾";p.style.left=(x+W/2-7)+"px";p.style.top=(y+H-14)+"px";p.style.transform=`rotate(${Math.atan2(ty-y,tx-x)*57+90}deg)`;document.body.appendChild(p);setTimeout(()=>p.remove(),1900)}
+  function step(t){
+    const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy);
+    if(d<3){x=tx;y=ty;place();moving=false;cancelAnimationFrame(raf);setCls("idle");const f=then;then=null;if(f)f();return}
+    const v=Math.min(d,Math.max(5,d*.09));x+=dx/d*v;y+=dy/d*v;place();
+    if(t-lastPaw>170){lastPaw=t;paw()}
+    raf=requestAnimationFrame(step);
+  }
+  function go(nx,ny,cb){
+    if(off)return;
+    tx=clamp(nx,6,innerWidth-W-6);ty=clamp(ny,70,innerHeight-H-80);then=cb||null;
+    if(Math.abs(tx-x)>4)face.classList.toggle("flip",tx>x);
+    if(RM){x=tx;y=ty;place();setCls("idle");if(then){const f=then;then=null;f()}return}
+    if(!moving){moving=true;setCls("run");raf=requestAnimationFrame(step)}
+    wake();
+  }
+  function act(c,ms){setCls(c);clearTimeout(act.t);act.t=setTimeout(()=>setCls("idle"),ms)}
+  function homeSpot(){
+    if(mode==="home"){const b=$("#startBtn").getBoundingClientRect();return [b.left+14,b.top-H+26]}
+    if(mode==="done"){const c=$("#homeBtn").getBoundingClientRect();return [innerWidth/2-W/2,c.bottom+64]}
+    return [16,innerHeight-H-128];
+  }
+  function goHome(delay=2600){clearTimeout(busy);busy=setTimeout(()=>{const [hx,hy]=homeSpot();go(hx,hy)},delay)}
+  function visit(row,line,cat){
+    if(off)return;const r=row.getBoundingClientRect();
+    const nx=r.left+8,ny=r.top-H+18;
+    go(nx,ny,()=>{act("wag",1300);say(line||(Math.random()<.65&&LINES[cat]?pick(LINES[cat]):pick(GOOD)))});
+    goHome(3400);
+  }
+  function nope(row){if(off)return;const r=row.getBoundingClientRect();go(r.left+8,r.top-H+18,()=>{setCls("tilt");say(pick(NOPE),1800);setTimeout(()=>setCls("idle"),900)});goHome(2600)}
+  function celebrate(){if(off)return;mode="done";clearTimeout(busy);const c=$("#homeBtn");if(c){const r=c.getBoundingClientRect();go(innerWidth/2-W/2,r.bottom+64,()=>{act("jump",1600);say("עבודה מעולה, יעל! עכשיו מגיע לי חטיף?",4200);hearts(x+W/2,y+10)})}}
+  function screen(id){mode=id;clearTimeout(busy);document.body.classList.toggle("bone",id!=="done");if(off)return;
+    if(id==="home")setTimeout(()=>{const [hx,hy]=homeSpot();go(hx,hy,()=>say("יאללה, קניות! אני מצטרפת 🐾",3200))},350);
+    if(id==="order")setTimeout(()=>{go(16,innerHeight-H-128,()=>say("אני כאן. תסמני, ואני ארחרח.",3000))},250)}
+  // עצם: בעכבר היא רודפת אחרי הסמן, במגע זורקים לה עצם
+  let mx=-1,my=-1,still=0;
+  addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY;still=Date.now()},{passive:true});
+  function chase(){
+    if(off||moving||mx<0||document.hidden||mode==="done")return;
+    if(Date.now()-still<1500||Date.now()-still>9000)return;
+    if(Math.hypot(mx-(x+W/2),my-(y+H/2))<90)return;
+    if(Math.random()<.5)return;
+    const bx=mx,by=my;
+    go(bx-W/2,by-H+20,()=>{if(Math.hypot(mx-bx,my-by)<40){act("chomp",1100);say(pick(["הם! עצם!","נו, תני לי אותה כבר 🦴","כמעט תפסתי!"]),1800);crumbs(bx,by)}else{act("tilt",700)}goHome(2200)});
+  }
+  setInterval(chase,3500);
+  function crumbs(cx,cy){for(let i=0;i<8;i++){const c=document.createElement("div");c.className="crumb";c.style.left=cx+"px";c.style.top=cy+"px";c.style.setProperty("--dx",(Math.random()*50-25)+"px");c.style.setProperty("--dy",(Math.random()*30+5)+"px");document.body.appendChild(c);setTimeout(()=>c.remove(),800)}}
+  function throwBone(cx,cy){
+    if(off||moving)return;
+    const b=document.createElement("div");b.className="dropbone";b.style.left=(cx-15)+"px";b.style.top=(cy-15)+"px";document.body.appendChild(b);
+    go(cx-W/2,cy-H+22,()=>{act("chomp",1100);b.remove();crumbs(cx,cy);say(pick(["תודה!! 🦴","הכי טעים בעולם","עוד אחת?"]),1700);goHome(1800)});
+    setTimeout(()=>b.remove(),6000);
+  }
+  document.addEventListener("click",e=>{
+    if(off||e.target.closest("button,input,textarea,a,label,.row,.chip,#ann,.store,.cat-h,select"))return;
+    throwBone(e.clientX,e.clientY);
+  });
+  el.addEventListener("click",e=>{e.stopPropagation();act("wag",1300);say(pick(PET));hearts(x+W/2,y+20)});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}});
+  function wake(){clearTimeout(sleepT);if(el.classList.contains("sleep"))setCls("idle");sleepT=setTimeout(()=>{if(!moving&&!off){setCls("sleep");say("זזז...",4000)}},45000)}
+  ["pointerdown","keydown","scroll"].forEach(t=>addEventListener(t,wake,{passive:true}));
+  let sc=0;addEventListener("scroll",()=>{if(off||moving)return;setCls("run");clearTimeout(sc);sc=setTimeout(()=>setCls("idle"),220)},{passive:true});
+  addEventListener("resize",()=>{x=clamp(x,6,innerWidth-W-6);y=clamp(y,70,innerHeight-H-80);place()});
+  function setOff(v){off=v;try{localStorage.setItem("ann-off",v?"1":"0")}catch(_){}el.style.display=v?"none":"";document.body.classList.toggle("bone",!v&&mode!=="done");$("#annToggle").textContent=v?"🐾 להחזיר את אן":"🐾 אן הולכת לנוח";if(!v){x=16;y=innerHeight-H-128;place();say("חזרתי! 💗")}}
+  $("#annToggle").addEventListener("click",()=>setOff(!off));
+  place();setOff(off);
+  return {say,visit,nope,celebrate,screen};
+})();
 
 /* ---- מסך בית ---- */
 const h=new Date().getHours();
@@ -204,7 +359,7 @@ const tl=NAMES.map(n=>`<span>${n} 💗</span>`).join("");$("#ticker").innerHTML=
 let li=Math.floor(Math.random()*LOVE.length);$("#loveNote").textContent=LOVE[li];
 $("#moreLove").addEventListener("click",e=>{const n=$("#loveNote");n.style.opacity=0;setTimeout(()=>{li=(li+1)%LOVE.length;n.textContent=LOVE[li];n.style.opacity=1},250);hearts(e.clientX,e.clientY)});
 
-function show(id){["home","order","done"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));$("#bar").classList.toggle("hidden",id!=="order");window.scrollTo(0,0)}
+function show(id){["home","order","done"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));$("#bar").classList.toggle("hidden",id!=="order");window.scrollTo(0,0);Ann.screen(id)}
 
 /* ---- מסך הזמנה ---- */
 function renderStores(){
@@ -212,35 +367,56 @@ function renderStores(){
 }
 function renderCats(){
   const q=$("#search").value.trim();
+  const match=t=>!q||t.includes(q);
   $("#cats").innerHTML=ORDER_CATS.map(cat=>{
-    const list=items.filter(it=>it.cat===cat&&(!q||it.name.includes(q)));
-    if(!list.length)return"";
+    const list=items.filter(it=>it.cat===cat&&(match(it.name)||match(it.note||"")));
+    const cust=st.custom.filter(c=>c.cat===cat&&(match(c.name)||match(c.note)));
+    if(!list.length&&!cust.length&&q)return"";
     const off=st.skip.includes(cat);
-    const k=list.filter(it=>freqOf(it)==="קבוע"),l=list.filter(it=>freqOf(it)!=="קבוע");
-    const n=list.filter(it=>st.sel[it.name]).length;
-    const row=it=>{const nm=it.name,f=freqOf(it),ch=st.freq[nm]&&st.freq[nm]!==it.freq;
+    const k=list.filter(it=>freqOf(it)==="קבוע"),l=list.filter(it=>freqOf(it)==="לפעמים"),pl=list.filter(it=>freqOf(it)==="מאגר");
+    const poolOpen=!!q||st.poolOpen.includes(cat);
+    const plShown=poolOpen?pl:pl.filter(it=>st.sel[it.name]);
+    const n=items.filter(it=>it.cat===cat&&st.sel[it.name]).length+st.custom.filter(c=>c.cat===cat&&c.sel).length;
+    const row=it=>{const nm=it.name,f=freqOf(it),ch=st.freq[nm]&&st.freq[nm]!==it.freq,note=st.note[nm]||"",open=st.noteOpen===nm;
       return `<div class="row ${st.sel[nm]?"":"unsel"}" data-n="${esc(nm)}">
         <input type="checkbox" ${st.sel[nm]?"checked":""} aria-label="${esc(nm)}">
-        <span class="nm">${esc(nm)}</span>
+        <span class="nm">${esc(nm)}${it.note?`<small class="inote">${esc(it.note)}</small>`:""}${note&&!open?`<small class="mynote">✎ ${esc(note)}</small>`:""}</span>
+        <button class="notebtn ${open||note?"on":""}" title="להוסיף הסבר לעוזר הקניות" aria-label="הסבר">✎</button>
         <input class="qty" value="${esc(st.qty[nm]??it.qty)}" aria-label="כמות">
-        <button class="tag ${f==="קבוע"?"k":"l"} ${ch?"changed":""}" title="לחיצה מעבירה בין קבוע ללפעמים">${f}</button></div>`};
+        <button class="tag ${tagCls(f)} ${ch?"changed":""}" title="לחיצה משנה את התדירות">${f==="מאגר"?"מהמאגר":f}</button>
+        ${open?`<input class="noteinp" data-n="${esc(nm)}" value="${esc(note)}" placeholder="הסבר לעוזר הקניות: מותג, גודל, ריח, למי זה...">`:""}</div>`};
+    const crow=c=>`<div class="row custom ${c.sel?"":"unsel"}" data-id="${c.id}">
+        <input type="checkbox" ${c.sel?"checked":""} aria-label="${esc(c.name)}">
+        <span class="nm">${esc(c.name)}${c.note?`<small class="mynote">${esc(c.note)}</small>`:""}</span>
+        <input class="qty" value="${esc(c.qty)}" aria-label="כמות">
+        <button class="del" title="להסיר" aria-label="להסיר">×</button></div>`;
+    const addOpen=st.addOpen===cat;
     return `<section class="cat ${off?"off":""}" data-c="${esc(cat)}">
       <div class="cat-h"><span class="t serif">${esc(cat)}</span><span class="cnt">${off?"מדלגים הפעם":n+" מסומנים"}</span>
       <button class="skipbtn">${off?"להחזיר":"לדלג על כל המחלקה"}</button></div>
-      <div class="rows">${k.length?'<div class="sub">קבועים</div>'+k.map(row).join(""):""}${l.length?'<div class="sub">לפעמים</div>'+l.map(row).join(""):""}</div></section>`}).join("");
+      <div class="rows">${k.length?'<div class="sub">קבועים</div>'+k.map(row).join(""):""}${l.length?'<div class="sub">לפעמים</div>'+l.map(row).join(""):""}${plShown.length?'<div class="sub">מהמאגר</div>'+plShown.map(row).join(""):""}${cust.length?'<div class="sub">הוספתי הפעם</div>'+cust.map(crow).join(""):""}
+      ${pl.length&&!q?`<button class="poolbtn">${poolOpen?"להסתיר את האפשרויות ▴":`עוד ${pl.length} אפשרויות במחלקה ▾`}</button>`:""}
+      ${addOpen?`<div class="addform"><input class="a-name" placeholder="שם המוצר"><input class="a-qty" placeholder="כמות"><textarea class="a-note" placeholder="הסבר: למשל מרוכז, של חברה גדולה, מתאים לתינוקות"></textarea><div class="acts"><button class="ok">להוסיף</button><button class="cancel">ביטול</button></div></div>`:`<button class="addbtn">+ להוסיף מוצר שלא ברשימה</button>`}
+      </div></section>`}).join("");
+  if(st.addOpen){const f=$(`.cat[data-c="${st.addOpen}"] .a-name`);if(f)f.focus()}
+  if(st.noteOpen){const f=[...document.querySelectorAll(".noteinp")].find(x=>x.dataset.n===st.noteOpen);if(f)f.focus()}
   updateBar();
 }
 function chosen(){return st.onlyPlan?[]:items.filter(it=>st.sel[it.name]&&!st.skip.includes(it.cat))}
+function chosenCustom(){return st.custom.filter(c=>c.sel&&c.name.trim())}
+function line(it){const n=st.note[it.name];return `- ${it.name}: ${st.qty[it.name]??it.qty}${freqOf(it)==="מאגר"?" (מהמאגר)":""}${n&&n.trim()?` — הערה: ${n.trim()}`:""}`}
 function hasPlan(){return !!(st.plan||"").trim()}
 function buildPrompt(){
   const c=chosen();
   let p;
   if(c.length){
     p=`הזמנה חדשה ב${st.store}. מלא עגלה בדיוק לפי הרשימה הזו (היא מחליפה את הסימונים בגיליון):\n`;
-    p+=c.map(it=>`- ${it.name}: ${st.qty[it.name]??it.qty}`).join("\n");
+    p+=c.map(line).join("\n");
   }else{
-    p=`הזמנה חדשה ב${st.store}, רק לפי הבקשה המיוחדת שלמטה. בלי הרשימה הקבועה.`;
+    p=`הזמנה חדשה ב${st.store}, בלי הרשימה הקבועה. רק לפי מה שכתוב למטה.`;
   }
+  const cc=chosenCustom();
+  if(cc.length)p+=`\n\nמוצרים חדשים שהוספתי (לא ברשימה, להוסיף גם לגיליון):\n`+cc.map(x=>`- ${x.name}: ${x.qty||"1"} · מחלקה: ${x.cat}${x.note.trim()?` · הסבר: ${x.note.trim()}`:""}`).join("\n");
   if(hasPlan()){
     p+=`\n\nבקשה מיוחדת (עגלה לפי מה שמתכננים): ${st.plan.trim()}`;
     p+=`\nהכן מזה רשימת מצרכים מלאה בכמויות שמתאימות למתכון ולמספר האנשים, והוסף אותה לעגלה.`;
@@ -254,12 +430,16 @@ function buildPrompt(){
   if(qc.length)p+=`\n\nשיניתי כמות רק להפעם:\n`+qc.map(it=>`- ${it.name}: ${st.qty[it.name]}`).join("\n");
   if(st.skip.length)p+=`\n\nמחלקות שדילגתי עליהן: ${st.skip.join(", ")}.`;
   if(st.extra.trim())p+=`\n\nתוספות מיוחדות להפעם: ${st.extra.trim()}`;
-  p+=`\n\nבסוף: שלח סיכום, שמור ליומן ההזמנות, אל תשלם ואל תאשר הזמנה.`;
+  p+=st.deals==="ask"
+    ?`\n\nמבצעים: לא להחליף לבד. להכניס את הרגיל, ולרכז בסיכום את המבצעים ששווה לשקול וכמה אפשר לחסוך.`
+    :`\n\nמבצעים: מותר להחליף למוצר במבצע באותו גודל ובאותה רמה (עדיף מוצר שכבר קנינו), ולנצל מבצע כמות כשזה הגיוני. לפרט בסיכום כל החלפה וכמה נחסך.`;
+  p+=`\nהתייקרויות: להשוות כל מוצר למחיר האחרון בגיליון המחירים, ולהתריע על עלייה של 10% ומעלה.`;
+  p+=`\n\nבסוף: שלח סיכום, תעד ביומן ההזמנות ובגיליון המחירים, אל תשלם ואל תאשר הזמנה.`;
   return p;
 }
 function url(){return "https://claude.ai/new?project="+CONFIG.projectId+"&q="+encodeURIComponent(buildPrompt())}
 function updateBar(){
-  const n=chosen().length,pl=hasPlan(),ok=st.store&&(n||pl);
+  const n=chosen().length+chosenCustom().length,pl=hasPlan(),ok=st.store&&(n||pl);
   const what=(st.onlyPlan?"רק הבקשה המיוחדת":`${n} מוצרים`)+(pl&&!st.onlyPlan?" + בקשה מיוחדת":"");
   $("#sum").textContent=st.store?`${what} · ${st.store}`:`${what} · עוד לא נבחרה רשת`;
   const b=$("#sendBtn");b.setAttribute("aria-disabled",String(!ok));b.href=ok?url():"#";
@@ -267,38 +447,67 @@ function updateBar(){
 }
 
 $("#stores").addEventListener("click",e=>{const b=e.target.closest(".store");if(!b)return;st.store=b.dataset.s;renderStores();updateBar()});
+function catCount(cat){const c=cat.dataset.c;return items.filter(x=>x.cat===c&&st.sel[x.name]).length+st.custom.filter(x=>x.cat===c&&x.sel).length}
 $("#cats").addEventListener("click",e=>{
-  const cat=e.target.closest(".cat");if(!cat)return;
-  if(e.target.closest(".skipbtn")){const c=cat.dataset.c;st.skip=st.skip.includes(c)?st.skip.filter(x=>x!==c):[...st.skip,c];renderCats();return}
+  const cat=e.target.closest(".cat");if(!cat)return;const c=cat.dataset.c;
+  if(e.target.closest(".skipbtn")){st.skip=st.skip.includes(c)?st.skip.filter(x=>x!==c):[...st.skip,c];renderCats();return}
+  if(e.target.closest(".poolbtn")){st.poolOpen=st.poolOpen.includes(c)?st.poolOpen.filter(x=>x!==c):[...st.poolOpen,c];renderCats();Ann.say(st.poolOpen.includes(c)?"וואו, עוד דברים לרחרח!":"בסדר, נסגור.");return}
+  if(e.target.closest(".addbtn")){st.addOpen=c;renderCats();return}
+  if(e.target.closest(".addform .cancel")){st.addOpen=null;renderCats();return}
+  if(e.target.closest(".addform .ok")){
+    const f=e.target.closest(".addform"),name=f.querySelector(".a-name").value.trim();
+    if(!name){toast("כתבי שם למוצר");return}
+    st.custom.push({id:"c"+Date.now(),name,qty:f.querySelector(".a-qty").value.trim()||"1",cat:c,note:f.querySelector(".a-note").value.trim(),sel:true});
+    st.addOpen=null;renderCats();toast("נוסף. אחרי ההזמנה הוא ייכנס גם לגיליון");
+    const r=[...document.querySelectorAll(".row.custom")].pop();if(r)Ann.visit(r,"מוצר חדש! אני חייבת לרחרח אותו.");return}
+  if(e.target.closest(".addform"))return;
+  const crow=e.target.closest(".row.custom");
+  if(crow){const x=st.custom.find(y=>y.id===crow.dataset.id);if(!x)return;
+    if(e.target.closest(".del")){st.custom=st.custom.filter(y=>y!==x);renderCats();return}
+    if(e.target.classList.contains("qty"))return;
+    x.sel=e.target.type==="checkbox"?e.target.checked:!x.sel;crow.classList.toggle("unsel",!x.sel);crow.querySelector("input[type=checkbox]").checked=x.sel;
+    cat.querySelector(".cnt").textContent=catCount(cat)+" מסומנים";updateBar();if(x.sel)Ann.visit(crow,null,c);return}
   const row=e.target.closest(".row");if(!row)return;const nm=row.dataset.n;const it=items.find(x=>x.name===nm);
-  if(e.target.closest(".tag")){const nf=freqOf(it)==="קבוע"?"לפעמים":"קבוע";if(nf===it.freq)delete st.freq[nm];else st.freq[nm]=nf;renderCats();return}
-  if(e.target.classList.contains("qty"))return;
+  if(e.target.closest(".notebtn")){st.noteOpen=st.noteOpen===nm?null:nm;renderCats();return}
+  if(e.target.closest(".tag")){const nf=nextFreq(it);if(nf===it.freq)delete st.freq[nm];else st.freq[nm]=nf;renderCats();return}
+  if(e.target.classList.contains("qty")||e.target.classList.contains("noteinp"))return;
   if(e.target.type!=="checkbox")st.sel[nm]=!st.sel[nm];else st.sel[nm]=e.target.checked;
   row.classList.toggle("unsel",!st.sel[nm]);row.querySelector("input[type=checkbox]").checked=st.sel[nm];
-  const c=cat.dataset.c,cnt=items.filter(x=>x.cat===c&&st.sel[x.name]).length;cat.querySelector(".cnt").textContent=cnt+" מסומנים";updateBar();
+  cat.querySelector(".cnt").textContent=catCount(cat)+" מסומנים";updateBar();
+  if(st.sel[nm])Ann.visit(row,null,c);else Ann.nope(row);
 });
-$("#cats").addEventListener("input",e=>{if(!e.target.classList.contains("qty"))return;const nm=e.target.closest(".row").dataset.n;st.qty[nm]=e.target.value;updateBar()});
+$("#cats").addEventListener("input",e=>{
+  if(e.target.classList.contains("noteinp")){st.note[e.target.dataset.n]=e.target.value;if(!e.target.value)delete st.note[e.target.dataset.n];updateBar();return}
+  if(!e.target.classList.contains("qty"))return;
+  const cr=e.target.closest(".row.custom");if(cr){const x=st.custom.find(y=>y.id===cr.dataset.id);if(x)x.qty=e.target.value;updateBar();return}
+  const nm=e.target.closest(".row").dataset.n;st.qty[nm]=e.target.value;updateBar()});
+$("#cats").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.classList.contains("noteinp")){st.noteOpen=null;renderCats()}
+  if(e.key==="Enter"&&(e.target.classList.contains("a-name")||e.target.classList.contains("a-qty"))){e.preventDefault();e.target.closest(".addform").querySelector(".ok").click()}
+});
+$("#deals").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.deals=b.dataset.v;renderDeals();updateBar();Ann.say(st.deals==="auto"?"חוסכות ביחד! 💸":"אני אשים עין על המחירים.")});
+function renderDeals(){document.querySelectorAll("#deals button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.deals)))}
 $("#search").addEventListener("input",renderCats);
 $("#extra").addEventListener("input",e=>{st.extra=e.target.value;updateBar()});
 $("#plan").addEventListener("input",e=>{st.plan=e.target.value;updateBar()});
 $("#planChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st.plan=b.dataset.t;$("#plan").value=st.plan;$("#plan").focus();updateBar()});
 $("#onlyPlan").addEventListener("change",e=>{st.onlyPlan=e.target.checked;$("#cats").style.opacity=st.onlyPlan?".35":"";updateBar()});
-$("#allDefault").addEventListener("click",()=>{const k={store:st.store,extra:st.extra,plan:st.plan,onlyPlan:st.onlyPlan};st=freshState();Object.assign(st,k);renderCats();toast("חזרנו לברירת המחדל")});
-$("#clearAll").addEventListener("click",()=>{items.forEach(it=>st.sel[it.name]=false);renderCats()});
+$("#allDefault").addEventListener("click",()=>{const k={store:st.store,extra:st.extra,plan:st.plan,onlyPlan:st.onlyPlan,custom:st.custom,deals:st.deals};st=freshState();Object.assign(st,k);renderCats();toast("חזרנו לברירת המחדל")});
+$("#clearAll").addEventListener("click",()=>{items.forEach(it=>st.sel[it.name]=false);st.custom.forEach(c=>c.sel=false);renderCats()});
 
 $("#sendBtn").addEventListener("click",e=>{
-  if(!st.store||!(chosen().length||hasPlan())){e.preventDefault();toast(st.onlyPlan?"בחרי רשת וכתבי מה מתכננים":"בחרי רשת וסמני לפחות מוצר אחד");return}
+  if(!st.store||!(chosen().length||chosenCustom().length||hasPlan())){e.preventDefault();toast(st.onlyPlan?"בחרי רשת וכתבי מה מתכננים":"בחרי רשת וסמני לפחות מוצר אחד");return}
   const p=buildPrompt();try{navigator.clipboard.writeText(p).catch(()=>{})}catch(_){}
   hearts(e.clientX,e.clientY);
   $("#openAgain").href=url();$("#storeLink").href=STORES.find(s=>s.n===st.store).u;
-  clearDraft();show("done");
+  clearDraft();show("done");Ann.celebrate();
 });
 
 function openOrder(resume){
-  st=(resume&&load())||freshState();
+  st=fix((resume&&load())||freshState());st.addOpen=null;st.noteOpen=null;
   $("#orderTitle").textContent=`הזמנה חדשה, ${NAMES[Math.floor(Math.random()*NAMES.length)]}`;
   $("#extra").value=st.extra||"";$("#plan").value=st.plan||"";$("#onlyPlan").checked=!!st.onlyPlan;$("#cats").style.opacity=st.onlyPlan?".35":"";$("#search").value="";
-  renderStores();renderCats();show("order");
+  renderStores();renderDeals();renderCats();show("order");
 }
 $("#startBtn").addEventListener("click",()=>openOrder(false));
 $("#resumeBtn").addEventListener("click",()=>openOrder(true));
@@ -306,8 +515,9 @@ $("#backBtn").addEventListener("click",()=>{show("home");$("#resumeBtn").classLi
 $("#homeBtn").addEventListener("click",()=>{show("home");$("#resumeBtn").classList.add("hidden")});
 
 fetch("list.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
-  items=d.items.map(([name,qty,cat,freq])=>({name,qty,cat,freq}));
+  items=d.items.map(([name,qty,cat,freq,note])=>({name,qty,cat,freq,note}));
   if(load())$("#resumeBtn").classList.remove("hidden");
+  Ann.screen("home");
 }).catch(()=>{$("#startBtn").disabled=true;toast("לא הצלחתי לטעון את הרשימה")});
 }
 </script>
