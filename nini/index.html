@@ -95,6 +95,12 @@ footer{text-align:center;color:var(--soft);font-size:14px;margin-top:34px}
 .tag.l{background:#eee8ee;color:#6b5a6b}
 .tag.changed{outline:2px dashed var(--gold)}
 textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;margin-top:8px;background:#fffdfb}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--rose)}
+.hint{color:var(--soft);font-size:14px;margin-top:6px}
+.onlyplan{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;cursor:pointer}
+.onlyplan input{width:22px;height:22px;accent-color:var(--rose)}
 .bar{position:fixed;inset:auto 0 0 0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
 .bar .sum{color:var(--soft);font-size:15px}
 .send{border:0;border-radius:16px;padding:14px 22px;background:linear-gradient(135deg,var(--rose),var(--plum));color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;min-height:50px;display:inline-flex;align-items:center}
@@ -117,6 +123,19 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
   <div class="box">
     <b class="serif">מאיפה מזמינים?</b>
     <div class="stores" id="stores"></div>
+  </div>
+
+  <div class="box">
+    <b class="serif">מבשלים, אופים או חוגגים משהו, מושיעת הניניוזים?</b>
+    <div class="hint">כתבי מה מתכננים, ועוזר הקניות יכין עגלה עם כל מה שצריך בשבילו, בכמויות המתאימות.</div>
+    <textarea id="plan" placeholder="למשל: אני אופה עוגת שוקולד גדולה · קדרת בקר ביין ל־6 סועדים · מסיבת יום הולדת ל־34 איש, חצי ילדים"></textarea>
+    <div class="chips" id="planChips">
+      <button class="chip" data-t="אני אופה עוגת שוקולד">🍫 עוגת שוקולד</button>
+      <button class="chip" data-t="אני מכין קדרת בקר על בסיס יין ל־6 סועדים">🍷 קדרת בקר ביין</button>
+      <button class="chip" data-t="מסיבת יום הולדת ל־34 איש">🎂 מסיבת יום הולדת</button>
+      <button class="chip" data-t="ארוחת שישי לאורחים, 10 סועדים">🕯️ ארוחת שישי לאורחים</button>
+    </div>
+    <label class="onlyplan"><input type="checkbox" id="onlyPlan"> רק בשביל זה, בלי הרשימה הקבועה</label>
   </div>
 
   <div class="box tools">
@@ -174,7 +193,7 @@ function clearDraft(){try{localStorage.removeItem(KEY)}catch(_){}}
 function freqOf(it){return st.freq[it.name]||it.freq}
 function freshState(){
   const sel={};items.forEach(it=>sel[it.name]=it.freq==="קבוע");
-  return {store:null,sel,qty:{},freq:{},skip:[],extra:""};
+  return {store:null,sel,qty:{},freq:{},skip:[],extra:"",plan:"",onlyPlan:false};
 }
 
 /* ---- מסך בית ---- */
@@ -211,11 +230,24 @@ function renderCats(){
       <div class="rows">${k.length?'<div class="sub">קבועים</div>'+k.map(row).join(""):""}${l.length?'<div class="sub">לפעמים</div>'+l.map(row).join(""):""}</div></section>`}).join("");
   updateBar();
 }
-function chosen(){return items.filter(it=>st.sel[it.name]&&!st.skip.includes(it.cat))}
+function chosen(){return st.onlyPlan?[]:items.filter(it=>st.sel[it.name]&&!st.skip.includes(it.cat))}
+function hasPlan(){return !!(st.plan||"").trim()}
 function buildPrompt(){
   const c=chosen();
-  let p=`הזמנה חדשה ב${st.store}. מלא עגלה בדיוק לפי הרשימה הזו (היא מחליפה את הסימונים בגיליון):\n`;
-  p+=c.map(it=>`- ${it.name}: ${st.qty[it.name]??it.qty}`).join("\n");
+  let p;
+  if(c.length){
+    p=`הזמנה חדשה ב${st.store}. מלא עגלה בדיוק לפי הרשימה הזו (היא מחליפה את הסימונים בגיליון):\n`;
+    p+=c.map(it=>`- ${it.name}: ${st.qty[it.name]??it.qty}`).join("\n");
+  }else{
+    p=`הזמנה חדשה ב${st.store}, רק לפי הבקשה המיוחדת שלמטה. בלי הרשימה הקבועה.`;
+  }
+  if(hasPlan()){
+    p+=`\n\nבקשה מיוחדת (עגלה לפי מה שמתכננים): ${st.plan.trim()}`;
+    p+=`\nהכן מזה רשימת מצרכים מלאה בכמויות שמתאימות למתכון ולמספר האנשים, והוסף אותה לעגלה.`;
+    if(c.length)p+=` מוצר שכבר מופיע ברשימה למעלה — הגדל את הכמות במקום להוסיף פעמיים.`;
+    p+=` מצרכי מזווה בסיסיים (קמח, סוכר, שמן, תבלינים וכדומה) הכנס, אבל סמן אותם בסיכום כ"אולי יש בבית".`;
+    p+=` בסיכום תן רשימה נפרדת של מה נכנס בשביל הבקשה הזו, עם הכמויות.`;
+  }
   const fc=items.filter(it=>st.freq[it.name]&&st.freq[it.name]!==it.freq);
   if(fc.length)p+=`\n\nלעדכן בגיליון את התדירות:\n`+fc.map(it=>`- ${it.name}: ${st.freq[it.name]}`).join("\n");
   const qc=items.filter(it=>st.qty[it.name]&&st.qty[it.name]!==it.qty);
@@ -227,9 +259,10 @@ function buildPrompt(){
 }
 function url(){return "https://claude.ai/new?project="+CONFIG.projectId+"&q="+encodeURIComponent(buildPrompt())}
 function updateBar(){
-  const n=chosen().length;
-  $("#sum").textContent=st.store?`${n} מוצרים · ${st.store}`:`${n} מוצרים · עוד לא נבחרה רשת`;
-  const b=$("#sendBtn");b.setAttribute("aria-disabled",String(!st.store||!n));b.href=st.store&&n?url():"#";
+  const n=chosen().length,pl=hasPlan(),ok=st.store&&(n||pl);
+  const what=(st.onlyPlan?"רק הבקשה המיוחדת":`${n} מוצרים`)+(pl&&!st.onlyPlan?" + בקשה מיוחדת":"");
+  $("#sum").textContent=st.store?`${what} · ${st.store}`:`${what} · עוד לא נבחרה רשת`;
+  const b=$("#sendBtn");b.setAttribute("aria-disabled",String(!ok));b.href=ok?url():"#";
   save();
 }
 
@@ -247,11 +280,14 @@ $("#cats").addEventListener("click",e=>{
 $("#cats").addEventListener("input",e=>{if(!e.target.classList.contains("qty"))return;const nm=e.target.closest(".row").dataset.n;st.qty[nm]=e.target.value;updateBar()});
 $("#search").addEventListener("input",renderCats);
 $("#extra").addEventListener("input",e=>{st.extra=e.target.value;updateBar()});
-$("#allDefault").addEventListener("click",()=>{const k={store:st.store,extra:st.extra};st=freshState();Object.assign(st,k);renderCats();toast("חזרנו לברירת המחדל")});
+$("#plan").addEventListener("input",e=>{st.plan=e.target.value;updateBar()});
+$("#planChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st.plan=b.dataset.t;$("#plan").value=st.plan;$("#plan").focus();updateBar()});
+$("#onlyPlan").addEventListener("change",e=>{st.onlyPlan=e.target.checked;$("#cats").style.opacity=st.onlyPlan?".35":"";updateBar()});
+$("#allDefault").addEventListener("click",()=>{const k={store:st.store,extra:st.extra,plan:st.plan,onlyPlan:st.onlyPlan};st=freshState();Object.assign(st,k);renderCats();toast("חזרנו לברירת המחדל")});
 $("#clearAll").addEventListener("click",()=>{items.forEach(it=>st.sel[it.name]=false);renderCats()});
 
 $("#sendBtn").addEventListener("click",e=>{
-  if(!st.store||!chosen().length){e.preventDefault();toast("בחרי רשת וסמני לפחות מוצר אחד");return}
+  if(!st.store||!(chosen().length||hasPlan())){e.preventDefault();toast(st.onlyPlan?"בחרי רשת וכתבי מה מתכננים":"בחרי רשת וסמני לפחות מוצר אחד");return}
   const p=buildPrompt();try{navigator.clipboard.writeText(p).catch(()=>{})}catch(_){}
   hearts(e.clientX,e.clientY);
   $("#openAgain").href=url();$("#storeLink").href=STORES.find(s=>s.n===st.store).u;
@@ -261,7 +297,7 @@ $("#sendBtn").addEventListener("click",e=>{
 function openOrder(resume){
   st=(resume&&load())||freshState();
   $("#orderTitle").textContent=`הזמנה חדשה, ${NAMES[Math.floor(Math.random()*NAMES.length)]}`;
-  $("#extra").value=st.extra||"";$("#search").value="";
+  $("#extra").value=st.extra||"";$("#plan").value=st.plan||"";$("#onlyPlan").checked=!!st.onlyPlan;$("#cats").style.opacity=st.onlyPlan?".35":"";$("#search").value="";
   renderStores();renderCats();show("order");
 }
 $("#startBtn").addEventListener("click",()=>openOrder(false));
