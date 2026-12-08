@@ -153,7 +153,7 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
 
 <script>
 {
-const CONFIG={projectUrl:""}; // קישור לפרויקט "קניות סופר אונליין", אם יש
+const CONFIG={projectId:"01a256e1-44ec-73a6-b518-8189b24870d6"}; // מזהה הפרויקט "קניות סופר אונליין"
 const NAMES=["ניני","נינית","אהובת הלבבות","אם הדרקונינים","מושיעת הניניוזים","מחבקת הפלגים","מציירת הקשתות"];
 const STORES=[{n:"ויקטורי",u:"https://www.victoryonline.co.il"},{n:"קשת טעמים",u:"https://www.keshet-teamim.co.il"}];
 const ORDER_CATS=["ירקות ופירות","חלב וביצים","בשר ועוף","קפואים","מצונן","מזווה","לחם","משקאות","חטיפים","נייר וניקיון","תינוקות","פארם"];
@@ -225,7 +225,7 @@ function buildPrompt(){
   p+=`\n\nבסוף: שלח סיכום, שמור ליומן ההזמנות, אל תשלם ואל תאשר הזמנה.`;
   return p;
 }
-function url(){return CONFIG.projectUrl||("https://claude.ai/new?q="+encodeURIComponent(buildPrompt()))}
+function url(){return "https://claude.ai/new?project="+CONFIG.projectId+"&q="+encodeURIComponent(buildPrompt())}
 function updateBar(){
   const n=chosen().length;
   $("#sum").textContent=st.store?`${n} מוצרים · ${st.store}`:`${n} מוצרים · עוד לא נבחרה רשת`;
