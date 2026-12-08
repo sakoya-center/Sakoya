@@ -1061,7 +1061,7 @@ var PRESETS=[{id:'ats-v3',prev:['ats-v1','ats-v2'],kid:'ע"צ',home:'לוח של
   ['קטן','','🐜','blue',['קטן']]
 ]}];
 /* ילדים מוכנים מראש שנשמרו כקובץ גיבוי (עם תמונות) */
-var FILE_PRESETS=[{id:'ayin-v1',kid:'ע"ע',file:'presets/ayin.json'}];
+var FILE_PRESETS=[{id:'ayin-v2',kid:'ע"ע',file:'presets/ayin.json'}];
 var PRESET_KEY='luchot-presets-v1',presetRan=false;
 function nm(s){return String(s||'').replace(/[״“”"]/g,'"').trim()}
 function presetMarker(cb){
@@ -1137,9 +1137,18 @@ function runPresets(){
     var left=waits.length;if(!left)return;
     waits.forEach(function(fp){
       var fin=function(ok){if(ok)done.push(fp.id);if(--left===0){saveMarker(done);reconcile();render()}};
-      if(findKidByName(fp.kid)){fin(true);return}
+      var ek=findKidByName(fp.kid);
       fetch(fp.file,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(obj){
-        mergeImport(obj);fin(true);toast('נוסף '+fp.kid);
+        if(ek){
+          /* הילד כבר קיים: מוסיפים לו את הלוח עם התמונות והופכים אותו ללוח הראשי */
+          var bn=Object.keys(obj.boards).map(function(i){return obj.boards[i]});
+          if(bn.some(function(b){return kidBoards(ek.id).some(function(x){return nm(x.name)===nm(b.name)})})){fin(true);return}
+          bn.forEach(function(b){b.childId=ek.id});
+          mergeImport({children:{},boards:obj.boards,images:obj.images});
+          var hb=bn.filter(function(b){return b.id===(obj.children[Object.keys(obj.children)[0]]||{}).home})[0]||bn[0];
+          if(hb){ek.home=hb.id;persist('children',ek.id)}
+        }else mergeImport(obj);
+        fin(true);toast('נוסף הלוח של '+fp.kid);
       }).catch(function(){fin(false)});
     });
   });
