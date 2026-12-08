@@ -7,3 +7,5 @@ window.AAC_FIREBASE = {
   messagingSenderId: "419497361071",
   appId: "1:419497361071:web:c6bf189db21dda202e9e5a"
 };
+/* מזהה בעל החשבון. רק אצלו נוצרים ילדים ולוחות מוכנים מראש. */
+window.AAC_OWNER = "2EDWxva0thasoKWKNOE1RW3vCW93";

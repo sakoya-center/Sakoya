@@ -1,11 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // רק הבעלים (לפי המזהה שלו) יכול לקרוא ולכתוב. כל השאר חסום.
+
+    function signedIn() { return request.auth != null; }
+    function verifiedEmail() { return signedIn() && request.auth.token.email_verified == true; }
+
+    // ילד אחד = מרחב משותף: הבעלים, וכל מייל מאומת שברשימת ה-members
+    function isOwner(kid) {
+      return signedIn() && get(/databases/$(database)/documents/kids/$(kid)).data.ownerUid == request.auth.uid;
+    }
+    function isMember(kid) {
+      return verifiedEmail() &&
+        request.auth.token.email in get(/databases/$(database)/documents/kids/$(kid)).data.members;
+    }
+
+    match /kids/{kid} {
+      allow read: if signedIn() &&
+        (resource.data.ownerUid == request.auth.uid ||
+         (request.auth.token.email_verified == true && request.auth.token.email in resource.data.members));
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      // הבעלים משנה הכול חוץ מהבעלות. חבר רשימה משנה שם, לשון והלוח הראשי, אבל לא את הרשימה ולא את הבעלות.
+      allow update: if signedIn() && request.resource.data.ownerUid == resource.data.ownerUid &&
+        (resource.data.ownerUid == request.auth.uid ||
+         (request.auth.token.email_verified == true &&
+          request.auth.token.email in resource.data.members &&
+          request.resource.data.members == resource.data.members));
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /{coll}/{doc} {
+        allow read, write: if isOwner(kid) || isMember(kid);
+      }
+    }
+
+    // מרחב אישי של כל משתמש: סימוני מעבר ויצירה ראשונית, והעתק ישן של הנתונים
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == uid
-                         && request.auth.uid == '2EDWxva0thasoKWKNOE1RW3vCW93';
+      allow read, write: if request.auth != null && request.auth.uid == uid;
     }
   }
 }

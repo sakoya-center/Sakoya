@@ -40,7 +40,7 @@ var LIBRARY=['meal','morning','session','social','questions','daily','play','clo
 /* ---------- state ---------- */
 var data={children:{},boards:{},images:{}};
 var ui={mode:'use',kid:null,cur:null,stack:[],sentence:[],loading:true,slow:false,auth:'local',offline:false};
-var cloud={on:false,fs:null,auth:null,user:null,unsubs:[],fromCache:{}};
+var cloud={on:false,fs:null,auth:null,user:null,unsubs:[],fromCache:{},gen:0,kidSubs:{},seen:{},kidP:{}};
 var dev=(function(){var d={rate:0.9,voice:'',speakOnTap:true,lockEdit:false,labelScale:1};try{var r=JSON.parse(localStorage.getItem(DEV_KEY)||'null');if(r&&typeof r==='object')for(var k in d)if(k in r)d[k]=r[k]}catch(e){}return d})();
 function saveDev(){try{localStorage.setItem(DEV_KEY,JSON.stringify(dev))}catch(e){}}
 
@@ -49,8 +49,8 @@ function safeImg(s){s=String(s||'');return (/^img:[a-z0-9]+$/.test(s)||/^data:im
 function imgSrc(s){if(!s)return '';if(s.indexOf('img:')===0){var r=data.images[s.slice(4)];return r?r.data:''}return s}
 function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||''),sf:x.sf?1:0,f:String(x.f||''),fs:String(x.fs||'')}}
 function normBoard(id,d){d=d||{};return {id:id,childId:String(d.childId||''),name:String(d.name||'ללא שם'),cols:clampCols(+d.cols||4),order:+d.order||0,cells:(Array.isArray(d.cells)?d.cells:[]).map(normCell)}}
-function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0,gender:d.gender==='f'||d.gender==='m'?d.gender:''}}
-function normImage(id,d){d=d||{};var s=String(d.data||'');return {id:id,data:/^data:image\/(png|jpeg|gif|webp);base64,/.test(s)?s:'',source:String(d.source||''),pid:String(d.pid||'')}}
+function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0,gender:d.gender==='f'||d.gender==='m'?d.gender:'',ownerUid:String(d.ownerUid||''),members:Array.isArray(d.members)?d.members.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean):[]}}
+function normImage(id,d){d=d||{};var s=String(d.data||'');return {id:id,data:/^data:image\/(png|jpeg|gif|webp);base64,/.test(s)?s:'',source:String(d.source||''),pid:String(d.pid||''),childId:String(d.childId||'')}}
 var NORM={children:normKid,boards:normBoard,images:normImage};
 
 var kidList=function(){return Object.keys(data.children).map(function(k){return data.children[k]}).sort(function(a,b){return a.order-b.order})};
@@ -62,20 +62,47 @@ var edit=function(){return ui.mode==='edit'&&!!board()};
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
 function lsSave(){clearTimeout(lsT);lsT=setTimeout(function(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(data))}catch(e){if(!warned){warned=true;toast('אין מקום לשמור בדפדפן. השינויים יאבדו בסגירה.')}}},200)}
-function docRef(coll,id){return cloud.fs.collection('users').doc(cloud.user.uid).collection(coll).doc(id)}
+function docRef(coll,id){
+  var db=cloud.fs;
+  if(coll==='children')return db.collection('kids').doc(id);
+  var o=data[coll][id],cid=o&&o.childId;
+  return cid?db.collection('kids').doc(cid).collection(coll).doc(id):null;
+}
+/* מסמכי לוחות ותמונות מותרים בכללי האבטחה רק אחרי שמסמך הילד קיים, לכן כותבים אותו קודם */
+function ensureKid(cid){
+  if(cloud.seen[cid]||cloud.kidP[cid])return cloud.kidP[cid]||Promise.resolve();
+  var k=data.children[cid];if(!k)return Promise.resolve();
+  if(!k.ownerUid)k.ownerUid=cloud.user.uid;
+  return cloud.kidP[cid]=cloud.fs.collection('kids').doc(cid).set(JSON.parse(JSON.stringify(k)));
+}
 function persist(coll,id){
   if(!cloud.on){lsSave();return}
   var k=coll+'/'+id;clearTimeout(timers[k]);
   timers[k]=setTimeout(function(){
     var obj=data[coll][id];if(!obj)return;
-    docRef(coll,id).set(JSON.parse(JSON.stringify(obj))).catch(function(){toast('השמירה בענן נכשלה')});
+    if(coll==='children'&&!obj.ownerUid)obj.ownerUid=cloud.user.uid;
+    var ref=docRef(coll,id);if(!ref)return;
+    var go=function(){return ref.set(JSON.parse(JSON.stringify(obj)))};
+    var p=coll==='children'?go():ensureKid(obj.childId).then(go);
+    p.catch(function(){toast('השמירה בענן נכשלה')});
   },300);
 }
 function removeDoc(coll,id){
+  var ref=cloud.on?docRef(coll,id):null;
   delete data[coll][id];
   if(!cloud.on){lsSave();return}
   clearTimeout(timers[coll+'/'+id]);
-  docRef(coll,id).delete().catch(function(){toast('המחיקה נכשלה')});
+  if(ref)ref.delete().catch(function(){toast('המחיקה נכשלה')});
+}
+/* תמונות שייכות לילד אחד: כך אפשר לשתף ילד בלי לחשוף תמונות של אחרים */
+function remapImg(images,ref,toKid,onNew){
+  if(!ref||ref.indexOf('img:')!==0)return ref;
+  var id=ref.slice(4),im=images[id];if(!im)return ref;
+  if(im.childId===toKid)return ref;
+  if(!im.childId){im.childId=toKid;onNew&&onNew(id);return ref}
+  var ex=Object.keys(images).filter(function(k){var o=images[k];return o.childId===toKid&&o.data===im.data})[0];
+  if(ex)return 'img:'+ex;
+  var nid=uid();images[nid]={id:nid,data:im.data,source:im.source,pid:im.pid,childId:toKid};onNew&&onNew(nid);return 'img:'+nid;
 }
 var saveBoard=function(){var b=board();if(b)persist('boards',b.id)};
 var saveKid=function(){var k=kid();if(k)persist('children',k.id)};
@@ -191,7 +218,7 @@ function renderKids(){
   var ks=kidList(),h='';
   h+='<div class="kidgrid">'+ks.map(function(k){
     var n=kidBoards(k.id).length,ci=COLORKEYS[(k.name.charCodeAt(0)||0)%COLORKEYS.length];
-    return '<div class="kidwrap"><button class="kid" data-open="'+esc(k.id)+'"><span class="av c-'+ci+'">'+esc(Array.from(k.name)[0]||'?')+'</span><span class="nm">'+esc(k.name)+'</span><span class="ct">'+n+(n===1?' לוח':' לוחות')+'</span></button>'+
+    return '<div class="kidwrap"><button class="kid" data-open="'+esc(k.id)+'"><span class="av c-'+ci+'">'+esc(Array.from(k.name)[0]||'?')+'</span><span class="nm">'+esc(k.name)+'</span><span class="ct">'+n+(n===1?' לוח':' לוחות')+(cloud.on&&((k.ownerUid&&k.ownerUid!==cloud.user.uid)||k.members.length)?' · משותף':'')+'</span></button>'+
       '<button class="btn icon kmore" data-more="'+esc(k.id)+'" aria-label="אפשרויות של '+esc(k.name)+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>';
   }).join('')+'<button class="kid addkid" data-newkid="1"><span class="av plus">+</span><span class="nm">ילד חדש</span></button></div>';
   if(!ks.length)h+='<p class="help center">הוסף את הילד הראשון כדי להתחיל. מומלץ להשתמש בשם פרטי או בראשי תיבות בלבד.</p>';
@@ -200,19 +227,63 @@ function renderKids(){
 }
 function renderLogin(msg){
   var el=$('#login');
+  var linkMode=!!(cloud.auth&&cloud.auth.isSignInWithEmailLink&&cloud.auth.isSignInWithEmailLink(location.href));
+  if(linkMode){
+    el.innerHTML='<h1>ליליפד</h1><form class="box" id="linkForm"><p class="help">כמעט שם. אשר את כתובת המייל שאליה נשלח הקישור.</p>'+
+      '<label for="lkMail">כתובת מייל</label><input type="email" id="lkMail" autocomplete="username" inputmode="email" dir="ltr" required>'+
+      '<p class="err" id="lkErr" role="alert">'+esc(msg||'')+'</p><button class="btn primary" type="submit" id="lkGo">כניסה</button></form>';
+    var done=function(){try{history.replaceState(null,'',location.pathname)}catch(e){}};
+    var go=function(mail){
+      var b=$('#lkGo');b.disabled=true;
+      cloud.auth.signInWithEmailLink(mail,location.href).then(function(){try{localStorage.removeItem('luchot-mail')}catch(e){}done()},function(err){
+        b.disabled=false;$('#lkErr').textContent=(err&&err.code==='auth/invalid-action-code')?'הקישור פג תוקף או כבר נוצל. בקש קישור חדש.':'הכניסה נכשלה. בדוק שהמייל נכון.';
+      });
+    };
+    var saved='';try{saved=localStorage.getItem('luchot-mail')||''}catch(e){}
+    $('#lkMail').value=saved;
+    $('#linkForm').onsubmit=function(e){e.preventDefault();go($('#lkMail').value.trim())};
+    if(saved)go(saved);
+    return;
+  }
   el.innerHTML='<h1>ליליפד</h1><form class="box" id="loginForm" autocomplete="on">'+
     '<label for="lgMail">כתובת מייל</label><input type="email" id="lgMail" name="email" autocomplete="username" inputmode="email" dir="ltr" required>'+
-    '<label for="lgPass">סיסמה</label><input type="password" id="lgPass" name="password" autocomplete="current-password" dir="ltr" required>'+
+    '<label for="lgPass">סיסמה</label><input type="password" id="lgPass" name="password" autocomplete="current-password" dir="ltr">'+
     '<p class="err" id="lgErr" role="alert">'+esc(msg||'')+'</p>'+
-    '<button class="btn primary" type="submit" id="lgGo">כניסה</button>'+
+    '<button class="btn primary" type="submit" id="lgGo">כניסה עם סיסמה</button>'+
+    '<p class="help" style="margin:14px 0 6px">אין סיסמה? אפשר להיכנס בלי:</p>'+
+    '<button class="btn" type="button" id="lgLink">שלח לי קישור כניסה למייל</button>'+
+    '<button class="btn" type="button" id="lgGoogle" style="margin-top:8px">כניסה עם חשבון גוגל</button>'+
     '<p class="help" style="margin-top:10px">מספיק להיכנס פעם אחת בכל מכשיר. אחר כך המכשיר נשאר מחובר עד שלוחצים על "התנתק" בהגדרות.</p></form>';
+  var errBox=function(t){$('#lgErr').textContent=t};
   $('#loginForm').onsubmit=function(e){
     e.preventDefault();
-    var b=$('#lgGo');b.disabled=true;$('#lgErr').textContent='';
+    if(!$('#lgPass').value){errBox('כתוב סיסמה, או בחר כניסה בקישור או עם גוגל.');return}
+    var b=$('#lgGo');b.disabled=true;errBox('');
     cloud.auth.signInWithEmailAndPassword($('#lgMail').value.trim(),$('#lgPass').value).catch(function(err){
       b.disabled=false;var c=err&&err.code||'';
-      $('#lgErr').textContent=c==='auth/network-request-failed'?'אין חיבור לאינטרנט. כניסה ראשונה דורשת חיבור.':
-        (c==='auth/too-many-requests'?'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.':'המייל או הסיסמה שגויים.');
+      errBox(c==='auth/network-request-failed'?'אין חיבור לאינטרנט. כניסה ראשונה דורשת חיבור.':
+        (c==='auth/too-many-requests'?'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.':'המייל או הסיסמה שגויים.'));
+    });
+  };
+  $('#lgLink').onclick=function(){
+    var mail=$('#lgMail').value.trim();
+    if(!mail||mail.indexOf('@')<1){errBox('כתוב קודם את כתובת המייל שלך.');$('#lgMail').focus();return}
+    var b=$('#lgLink');b.disabled=true;errBox('');
+    cloud.auth.sendSignInLinkToEmail(mail,{url:location.origin+location.pathname,handleCodeInApp:true}).then(function(){
+      try{localStorage.setItem('luchot-mail',mail)}catch(e){}
+      errBox('');$('#lgErr').style.color='var(--ok,#1a7f37)';errBox('נשלח קישור למייל. פתח אותו במכשיר הזה כדי להיכנס. כדאי לבדוק גם בספאם.');b.disabled=false;
+    },function(err){
+      b.disabled=false;var c=err&&err.code||'';
+      errBox(c==='auth/operation-not-allowed'?'כניסה בקישור עדיין לא מופעלת בפיירבייס.':c==='auth/unauthorized-continue-uri'?'הכתובת הזאת לא מאושרת בפיירבייס (Authorized domains).':c==='auth/network-request-failed'?'אין חיבור לאינטרנט.':'שליחת הקישור נכשלה.');
+    });
+  };
+  $('#lgGoogle').onclick=function(){
+    var pr=new firebase.auth.GoogleAuthProvider();errBox('');
+    cloud.auth.signInWithPopup(pr).catch(function(err){
+      var c=err&&err.code||'';
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){cloud.auth.signInWithRedirect(pr);return}
+      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+      errBox(c==='auth/operation-not-allowed'?'כניסה עם גוגל עדיין לא מופעלת בפיירבייס.':c==='auth/unauthorized-domain'?'הכתובת הזאת לא מאושרת בפיירבייס (Authorized domains).':'הכניסה עם גוגל נכשלה.');
     });
   };
 }
@@ -322,7 +393,7 @@ $('#kids').addEventListener('click',function(e){
   if(e.target.closest('[data-newkid]')){openNewKid();return}
 });
 function addKid(name,withKit){
-  var id=uid(),k={id:id,name:name||'ילד חדש',home:'',order:Date.now()};
+  var id=uid(),k={id:id,name:name||'ילד חדש',home:'',order:Date.now(),ownerUid:cloud.on?cloud.user.uid:'',members:[]};
   data.children[id]=k;
   if(withKit){var map=makeKit(id);k.home=map.main}
   persist('children',id);return id;
@@ -345,15 +416,36 @@ function openKidMenu(id){
   modal('<h2>'+esc(k.name)+'</h2>'+
     '<div class="col"><label for="kmName">שם</label><input type="text" id="kmName" maxlength="40"></div>'+
     '<div class="col"><label for="kmGender">פנייה בלשון</label><select id="kmGender"><option value="">לא הוגדר (לשון זכר)</option><option value="m">זכר (ילד)</option><option value="f">נקבה (ילדה)</option></select></div>'+
+    (cloud.on?'<div class="col" id="kmShare"><span class="fl">שיתוף עם משפחה</span><p class="help" id="kmShareHelp"></p><div id="kmMembers"></div><div class="row" id="kmAddRow"><input type="email" id="kmMail" dir="ltr" inputmode="email" placeholder="מייל של ההורה" style="flex:1 1 180px;width:auto"><button class="btn" id="kmAdd" type="button">שתף</button></div></div>':'')+
     '<div class="actions"><button class="btn danger" id="kmDel">מחק את הילד וכל הלוחות שלו</button><button class="btn" id="kmCancel">סגור</button><button class="btn primary grow" id="kmSave">שמור שם</button></div>',
   function(el,close){
     $('#kmName',el).value=k.name;$('#kmGender',el).value=k.gender||'';
     $('#kmCancel',el).onclick=close;
+    if(cloud.on){
+      var owner=!k.ownerUid||k.ownerUid===cloud.user.uid;
+      var drawMembers=function(){
+        $('#kmMembers',el).innerHTML=(k.members||[]).map(function(m,i){return '<div class="row" style="align-items:center;justify-content:space-between"><span dir="ltr">'+esc(m)+'</span><button class="btn" type="button" data-rm="'+i+'">הסר</button></div>'}).join('');
+      };
+      if(owner){
+        $('#kmShareHelp',el).textContent='כל מי שתוסיף כאן רואה ועורך רק את הילד הזה, אחרי כניסה עם אותו מייל בדיוק (בקישור שנשלח למייל, או בחשבון גוגל). שינויים מופיעים אצל כולם. הסרה חותכת את הגישה.';
+        drawMembers();
+        $('#kmMembers',el).onclick=function(e){var t=e.target.closest('[data-rm]');if(!t)return;k.members.splice(+t.dataset.rm,1);persist('children',id);drawMembers();render()};
+        $('#kmAdd',el).onclick=function(){
+          var m=$('#kmMail',el).value.trim().toLowerCase();
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){toast('כתוב כתובת מייל תקינה');return}
+          if(k.members.indexOf(m)>=0){toast('המייל הזה כבר ברשימה');return}
+          k.members.push(m);persist('children',id);$('#kmMail',el).value='';drawMembers();render();toast('שותף עם '+m);
+        };
+      }else{
+        $('#kmShareHelp',el).textContent='הילד הזה משותף איתך. אפשר לערוך את הלוחות שלו. רק מי ששיתף אותו יכול לשנות את השיתוף או למחוק אותו.';
+        $('#kmMembers',el).hidden=true;$('#kmAddRow',el).hidden=true;$('#kmDel',el).hidden=true;
+      }
+    }
     $('#kmSave',el).onclick=function(){var n=$('#kmName',el).value.trim();if(!n){toast('כתוב שם');return}k.name=n;k.gender=$('#kmGender',el).value;persist('children',id);close();render()};
     var d=$('#kmDel',el);
     d.onclick=function(){
       if(!d.classList.contains('armed')){d.classList.add('armed');d.textContent='לחץ שוב למחיקה סופית';return}
-      kidBoards(id).forEach(function(b){removeDoc('boards',b.id)});removeDoc('children',id);close();render();toast('נמחק');
+      kidBoards(id).forEach(function(b){removeDoc('boards',b.id)});Object.keys(data.images).filter(function(x){return data.images[x].childId===id}).forEach(function(x){removeDoc('images',x)});removeDoc('children',id);close();render();toast('נמחק');
     };
   });
 }
@@ -413,6 +505,7 @@ function copyBoardTo(boardId,toKid){
   var src=data.boards[boardId];if(!src)return;
   var hadLinks=src.cells.some(function(c){return c.link});
   var b={id:uid(),childId:toKid,name:src.name,cols:src.cols,order:Date.now(),cells:src.cells.map(function(c){return {id:uid(),label:c.label,say:c.say,emoji:c.emoji,img:c.img,color:c.color,link:'',f:c.f||'',fs:c.fs||''}})};
+  b.cells.forEach(function(c){c.img=remapImg(data.images,c.img,toKid,function(i){persist('images',i)})});
   data.boards[b.id]=b;persist('boards',b.id);
   var k=data.children[toKid];if(k&&!k.home){k.home=b.id;persist('children',toKid)}
   toast('הלוח הועתק אל '+(k?k.name:'')+(hadLinks?'. קישורים לתיקיות לא הועתקו.':''));
@@ -544,9 +637,10 @@ function openBoards(){
 /* ---------- images ---------- */
 function blobToDataURL(blob,cb){var fr=new FileReader();fr.onload=function(){cb(fr.result)};fr.readAsDataURL(blob)}
 function storeImage(dataUrl,meta,cb){
-  if(meta&&meta.pid){var ex=Object.keys(data.images).filter(function(k){return data.images[k].pid===meta.pid&&data.images[k].source==='arasaac'})[0];if(ex){cb('img:'+ex);return}}
+  var cid=(meta&&meta.childId)||(board()&&board().childId)||ui.kid||'';
+  if(meta&&meta.pid){var ex=Object.keys(data.images).filter(function(k){var o=data.images[k];return o.pid===meta.pid&&o.source==='arasaac'&&o.childId===cid})[0];if(ex){cb('img:'+ex);return}}
   var id=uid();
-  data.images[id]=normImage(id,{data:dataUrl,source:meta&&meta.source,pid:meta&&meta.pid});
+  data.images[id]=normImage(id,{data:dataUrl,source:meta&&meta.source,pid:meta&&meta.pid,childId:cid});
   persist('images',id);cb('img:'+id);
 }
 function shrink(src,cb,fail,opt){
@@ -578,10 +672,15 @@ function arTake(pid,cb){
 function arFind(word){
   return fetch(AR_API+encodeURIComponent(word)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return Array.isArray(j)&&j[0]?String(j[0]._id):''});
 }
-function arImage(pid){
+var arCache={};
+function arData(pid){
+  if(arCache[pid])return Promise.resolve(arCache[pid]);
   return fetch(AR_IMG+pid+'/'+pid+'_300.png').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(blob){
-    return new Promise(function(res,rej){blobToDataURL(blob,function(src){shrink(src,function(u){storeImage(u,{source:'arasaac',pid:String(pid)},res)},rej)})});
+    return new Promise(function(res,rej){blobToDataURL(blob,function(src){shrink(src,function(u){arCache[pid]=u;res(u)},rej)})});
   });
+}
+function arImage(pid,childId){
+  return arData(pid).then(function(u){return new Promise(function(res){storeImage(u,{source:'arasaac',pid:String(pid),childId:childId},res)})});
 }
 /* החלפה גורפת לסימבולים מארסאאק */
 var lastBulk=null;
@@ -627,7 +726,7 @@ function openBulkSymbols(){
         var w=ws[qi++];
         return arFind(w).then(function(pid){
           if(!pid){missing.push(w);return}
-          return arImage(pid).then(function(ref){found[w]=ref});
+          return arData(pid).then(function(){found[w]=String(pid)});
         }).catch(function(){fail++;missing.push(w)}).then(function(){done++;prog('מעבד '+done+' מתוך '+ws.length+' מילים...');return worker()});
       }
       prog('מתחיל...');
@@ -635,7 +734,7 @@ function openBulkSymbols(){
         running=false;q('#bkGo').textContent='התחל החלפה';
         if(fail&&fail===done&&!Object.keys(found).length){prog('החיפוש בארסאאק לא זמין כרגע. בדוק חיבור לאינטרנט ונסה שוב.');return}
         var undo=[],touched={},n=0;
-        list.forEach(function(x){var ref=found[x.c.label.trim()];if(!ref)return;
+        list.forEach(function(x){var pid=found[x.c.label.trim()];if(!pid)return;var ref='';storeImage(arCache[pid],{source:'arasaac',pid:pid,childId:x.b.childId},function(r){ref=r});
           undo.push({b:x.b.id,c:x.c.id,img:x.c.img,emoji:x.c.emoji});x.c.img=ref;x.c.emoji='';touched[x.b.id]=1;n++});
         Object.keys(touched).forEach(function(id){persist('boards',id)});
         lastBulk=undo;renderGrid();
@@ -825,14 +924,24 @@ function exportData(){
 function mergeImport(obj){
   var n=0;
   if(!obj||typeof obj!=='object'||!obj.children||!obj.boards)throw 0;
-  ['images','children','boards'].forEach(function(coll){
-    var src=obj[coll]||{};
-    Object.keys(src).forEach(function(id){
-      var v=NORM[coll](id,src[id]);
-      if(coll==='images'&&!v.data)return;
-      data[coll][id]=v;persist(coll,id);n++;
-    });
+  var imgs={};
+  Object.keys(obj.images||{}).forEach(function(id){var v=normImage(id,obj.images[id]);if(v.data){v.childId='';imgs[id]=v}});
+  var kids=[],boards=[],newImgs={};
+  Object.keys(obj.children).forEach(function(id){
+    var v=normKid(id,obj.children[id]),old=data.children[id];
+    if(old){v.ownerUid=old.ownerUid;v.members=old.members}
+    else{v.ownerUid=cloud.on?cloud.user.uid:'';v.members=[]}
+    data.children[id]=v;kids.push(id);n++;
   });
+  Object.keys(obj.boards).forEach(function(id){
+    var v=normBoard(id,obj.boards[id]);
+    v.cells.forEach(function(c){c.img=remapImg(imgs,c.img,v.childId,function(i){newImgs[i]=1})});
+    data.boards[id]=v;boards.push(id);n++;
+  });
+  Object.keys(imgs).forEach(function(i){if(imgs[i].childId){data.images[i]=imgs[i];n++}});
+  kids.forEach(function(id){persist('children',id)});
+  boards.forEach(function(id){persist('boards',id)});
+  Object.keys(imgs).forEach(function(i){if(imgs[i].childId)persist('images',i)});
   return n;
 }
 function importFile(file){
@@ -914,7 +1023,7 @@ function applySnap(key,snap){
   });
   return changed;
 }
-function stopCloud(){presetRan=false;cloud.unsubs.forEach(function(u){try{u()}catch(e){}});cloud.unsubs=[];cloud.on=false;cloud.fromCache={};data={children:{},boards:{},images:{}};ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use'}
+function stopCloud(){presetRan=false;cloud.gen++;cloud.unsubs.forEach(function(u){try{u()}catch(e){}});Object.keys(cloud.kidSubs).forEach(function(id){var o=cloud.kidSubs[id];Object.keys(o).forEach(function(k){try{o[k]()}catch(e){}})});cloud.kidSubs={};cloud.seen={};cloud.kidP={};cloud.unsubs=[];cloud.on=false;cloud.fromCache={};data={children:{},boards:{},images:{}};ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use'}
 
 /* ---------- ילדים ולוחות מוכנים מראש: נוצרים פעם אחת בפתיחה ---------- */
 var PRESETS=[{id:'ats-v3',prev:['ats-v1','ats-v2'],kid:'ע"צ',home:'לוח של ע"צ',sub:'אני רוצה',
@@ -953,7 +1062,7 @@ function fillPreset(p){
       function next(){
         if(i>=pc[4].length)return;
         var q=pc[4][i++];
-        return arFind(q).then(function(pid){if(!pid)return next();return arImage(pid).then(function(ref){
+        return arFind(q).then(function(pid){if(!pid)return next();return arImage(pid,k.id).then(function(ref){
           var c=b.cells.filter(function(x){return x.label===pc[0]})[0];
           if(c&&!c.img){c.img=ref;persist('boards',b.id);renderGrid()}
         })},function(){return next()});
@@ -1002,24 +1111,101 @@ function runPresets(){
     if(changed){saveMarker(done);reconcile();render()}
   });
 }
+/* מעבר חד-פעמי: מהמבנה הישן (users/uid) למבנה המשותף (kids/ילד) */
+function migrateOld(user,cb){
+  var db=cloud.fs,uidv=user.uid,meta=db.collection('users').doc(uidv).collection('meta').doc('migration');
+  meta.get({source:'server'}).then(function(d){
+    if(d.exists&&d.data().done){cb(true);return}
+    var out={children:{},boards:{},images:{}};
+    return Promise.all(['children','boards','images'].map(function(k){
+      return db.collection('users').doc(uidv).collection(k).get({source:'server'}).then(function(sn){sn.forEach(function(x){out[k][x.id]=NORM[k](x.id,x.data())})});
+    })).then(function(){
+      var ids=Object.keys(out.children);
+      Object.keys(out.boards).forEach(function(id){var b=out.boards[id];b.cells.forEach(function(c){c.img=remapImg(out.images,c.img,b.childId)})});
+      var kept=Object.keys(out.images).filter(function(i){return out.images[i].childId&&out.children[out.images[i].childId]});
+      function chunked(items,fn){
+        var p=Promise.resolve();
+        for(var i=0;i<items.length;i+=40){(function(part){p=p.then(function(){var bt=db.batch();part.forEach(function(x){fn(bt,x)});return bt.commit()})})(items.slice(i,i+40))}
+        return p;
+      }
+      return chunked(ids,function(bt,id){var k=out.children[id];k.ownerUid=uidv;k.members=[];bt.set(db.collection('kids').doc(id),JSON.parse(JSON.stringify(k)))})
+        .then(function(){return chunked(Object.keys(out.boards),function(bt,id){var b=out.boards[id];if(!out.children[b.childId])return;bt.set(db.collection('kids').doc(b.childId).collection('boards').doc(id),JSON.parse(JSON.stringify(b)))})})
+        .then(function(){return chunked(kept,function(bt,id){var im=out.images[id];bt.set(db.collection('kids').doc(im.childId).collection('images').doc(id),JSON.parse(JSON.stringify(im)))})})
+        .then(function(){return meta.set({done:true,at:Date.now()})});
+    }).then(function(){cb(true)});
+  }).catch(function(err){
+    ui.loading=false;ui.slow=false;render();
+    toast(err&&err.code==='permission-denied'?'אין הרשאה לנתונים. צריך לפרסם את כללי האבטחה החדשים בפיירבייס.':'המעבר לשיתוף נכשל. בדוק חיבור ונסה שוב.');
+    cb(false);
+  });
+}
 function startCloud(user){
   stopCloud();
   cloud.on=true;cloud.user=user;ui.auth='in';ui.loading=true;ui.slow=false;ui.offline=false;render();
-  var got={children:false,boards:false,images:false};
+  var gen=cloud.gen,db=cloud.fs;
   var slowT=setTimeout(function(){if(ui.loading){ui.slow=true;render()}},10000);
-  ['children','boards','images'].forEach(function(key){
-    var un=cloud.fs.collection('users').doc(user.uid).collection(key).onSnapshot({includeMetadataChanges:true},function(snap){
-      applySnap(key,snap);got[key]=true;cloud.fromCache[key]=snap.metadata.fromCache;
-      ui.offline=Object.keys(cloud.fromCache).some(function(k){return cloud.fromCache[k]});
-      if(got.children&&got.boards&&got.images){ui.loading=false;clearTimeout(slowT)}
-      reconcile();render();
-      if(got.children&&got.boards&&got.images&&!ui.offline)runPresets();
-    },function(err){
-      clearTimeout(slowT);ui.loading=false;
-      toast(err&&err.code==='permission-denied'?'אין הרשאה לנתונים. בדוק את כללי האבטחה.':'החיבור לנתונים נפסק. טען את הדף מחדש.');render();
+  migrateOld(user,function(ok){if(!ok||gen!==cloud.gen)return;attachCloud(user,gen,slowT)});
+}
+function attachCloud(user,gen,slowT){
+  var db=cloud.fs,src={owned:null,shared:null},kidState={};
+  function setCache(key,fc){cloud.fromCache[key]=fc;ui.offline=Object.keys(cloud.fromCache).some(function(k){return cloud.fromCache[k]})}
+  function ready(){
+    if(!ui.loading||src.owned===null||src.shared===null)return;
+    var pend=Object.keys(kidState).some(function(id){return !kidState[id].b||!kidState[id].i});
+    if(!pend){ui.loading=false;clearTimeout(slowT)}
+  }
+  function after(){
+    if(gen!==cloud.gen)return;
+    ready();reconcile();render();
+    if(!ui.loading&&!ui.offline&&window.AAC_OWNER&&user.uid===window.AAC_OWNER)runPresets();
+  }
+  function purgeKid(id){
+    var o=cloud.kidSubs[id]||{};Object.keys(o).forEach(function(k){try{o[k]()}catch(e){}});delete cloud.kidSubs[id];delete kidState[id];
+    delete data.children[id];delete cloud.seen[id];delete cloud.kidP[id];
+    Object.keys(data.boards).forEach(function(b){if(data.boards[b].childId===id)delete data.boards[b]});
+    Object.keys(data.images).forEach(function(i){if(data.images[i].childId===id)delete data.images[i]});
+    Object.keys(cloud.fromCache).forEach(function(k){if(k==='b:'+id||k==='i:'+id)delete cloud.fromCache[k]});
+  }
+  function attachKid(id){
+    if(cloud.kidSubs[id])return;
+    cloud.kidSubs[id]={};kidState[id]={b:false,i:false};
+    [['boards','b'],['images','i']].forEach(function(pair){
+      var coll=pair[0],key=pair[1];
+      cloud.kidSubs[id][key]=db.collection('kids').doc(id).collection(coll).onSnapshot({includeMetadataChanges:true},function(snap){
+        if(gen!==cloud.gen)return;
+        applySnap(coll,snap);if(kidState[id])kidState[id][key]=true;setCache(key+':'+id,snap.metadata.fromCache);after();
+      },function(err){
+        if(gen!==cloud.gen)return;
+        if(err&&err.code==='permission-denied'){purgeKid(id)}else{toast('החיבור לנתונים נפסק. טען את הדף מחדש.')}
+        after();
+      });
     });
-    cloud.unsubs.push(un);
-  });
+  }
+  function syncKids(){
+    var ids={};['owned','shared'].forEach(function(n){var m=src[n]||{};Object.keys(m).forEach(function(id){ids[id]=m[id]})});
+    Object.keys(ids).forEach(function(id){
+      cloud.seen[id]=1;
+      var d=ids[id];if(!(d.metadata.hasPendingWrites&&data.children[id]))data.children[id]=normKid(id,d.data());
+    });
+    Object.keys(cloud.seen).forEach(function(id){if(!ids[id])purgeKid(id)});
+    Object.keys(ids).forEach(attachKid);
+  }
+  function onKids(name){
+    return function(snap){
+      if(gen!==cloud.gen)return;
+      var m={};snap.docs.forEach(function(d){m[d.id]=d});
+      src[name]=m;setCache('k:'+name,snap.metadata.fromCache);syncKids();after();
+    };
+  }
+  cloud.unsubs.push(db.collection('kids').where('ownerUid','==',user.uid).onSnapshot({includeMetadataChanges:true},onKids('owned'),function(err){
+    if(gen!==cloud.gen)return;clearTimeout(slowT);ui.loading=false;
+    toast(err&&err.code==='permission-denied'?'אין הרשאה לנתונים. בדוק את כללי האבטחה.':'החיבור לנתונים נפסק. טען את הדף מחדש.');render();
+  }));
+  if(user.email){
+    cloud.unsubs.push(db.collection('kids').where('members','array-contains',user.email.toLowerCase()).onSnapshot({includeMetadataChanges:true},onKids('shared'),function(){
+      if(gen!==cloud.gen)return;src.shared={};after();
+    }));
+  }else{src.shared={};}
 }
 function startApp(){
   var cfg=window.AAC_FIREBASE;
