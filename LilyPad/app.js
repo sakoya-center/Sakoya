@@ -204,7 +204,8 @@ function renderLogin(msg){
     '<label for="lgMail">כתובת מייל</label><input type="email" id="lgMail" name="email" autocomplete="username" inputmode="email" dir="ltr" required>'+
     '<label for="lgPass">סיסמה</label><input type="password" id="lgPass" name="password" autocomplete="current-password" dir="ltr" required>'+
     '<p class="err" id="lgErr" role="alert">'+esc(msg||'')+'</p>'+
-    '<button class="btn primary" type="submit" id="lgGo">כניסה</button></form>';
+    '<button class="btn primary" type="submit" id="lgGo">כניסה</button>'+
+    '<p class="help" style="margin-top:10px">מספיק להיכנס פעם אחת בכל מכשיר. אחר כך המכשיר נשאר מחובר עד שלוחצים על "התנתק" בהגדרות.</p></form>';
   $('#loginForm').onsubmit=function(e){
     e.preventDefault();
     var b=$('#lgGo');b.disabled=true;$('#lgErr').textContent='';
@@ -1027,6 +1028,7 @@ function startApp(){
   try{
     firebase.initializeApp(cfg);
     cloud.auth=firebase.auth();cloud.fs=firebase.firestore();
+    try{cloud.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})}catch(e){}
     cloud.fs.enablePersistence({synchronizeTabs:true}).catch(function(){});
   }catch(e){startLocal();toast('חיבור הענן נכשל, עובד במצב מקומי');return}
   ui.auth='in';ui.loading=true;render();
