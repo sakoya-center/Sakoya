@@ -47,10 +47,10 @@ function saveDev(){try{localStorage.setItem(DEV_KEY,JSON.stringify(dev))}catch(e
 var clampCols=function(n){return Math.min(10,Math.max(2,Math.round(n)||4))};
 function safeImg(s){s=String(s||'');return (/^img:[a-z0-9]+$/.test(s)||/^data:image\/(png|jpeg|gif|webp);base64,/.test(s))?s:''}
 function imgSrc(s){if(!s)return '';if(s.indexOf('img:')===0){var r=data.images[s.slice(4)];return r?r.data:''}return s}
-function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||''),sf:x.sf?1:0,f:String(x.f||''),fs:String(x.fs||'')}}
+function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||''),sf:x.sf?1:0,f:String(x.f||''),fs:String(x.fs||''),aud:/^img:[a-z0-9]+$/.test(String(x.aud||''))?String(x.aud):''}}
 function normBoard(id,d){d=d||{};return {id:id,childId:String(d.childId||''),name:String(d.name||'ללא שם'),cols:clampCols(+d.cols||4),order:+d.order||0,cells:(Array.isArray(d.cells)?d.cells:[]).map(normCell)}}
 function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0,gender:d.gender==='f'||d.gender==='m'?d.gender:'',ownerUid:String(d.ownerUid||''),members:Array.isArray(d.members)?d.members.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean):[],viewers:Array.isArray(d.viewers)?d.viewers.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean):[]}}
-function normImage(id,d){d=d||{};var s=String(d.data||'');return {id:id,data:/^data:image\/(png|jpeg|gif|webp);base64,/.test(s)?s:'',source:String(d.source||''),pid:String(d.pid||''),childId:String(d.childId||'')}}
+function normImage(id,d){d=d||{};var s=String(d.data||'');return {id:id,data:(/^data:image\/(png|jpeg|gif|webp);base64,/.test(s)||/^data:audio\/[a-z0-9.+-]+(;[^,;]+)*;base64,/i.test(s))?s:'',source:String(d.source||''),pid:String(d.pid||''),childId:String(d.childId||'')}}
 var NORM={children:normKid,boards:normBoard,images:normImage};
 
 var kidList=function(){return Object.keys(data.children).map(function(k){return data.children[k]}).sort(function(a,b){return a.order-b.order})};
@@ -63,7 +63,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=15;
+var APP_VERSION=16;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -159,16 +159,38 @@ var L2H=(function(){
   return function(t){return String(t).replace(/[A-Za-z]+/g,word)};
 })();
 function latinToHeb(t){return L2H(t)}
-function speak(text){
-  if(!text)return;text=latinToHeb(text);
-  if(!('speechSynthesis' in window)){toast('הדפדפן הזה לא תומך בהקראה');return}
+function speak(text,done){
+  var fin=function(){var f=done;done=null;f&&f()};
+  if(!text){fin();return}text=latinToHeb(text);
+  if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}
+  if(!('speechSynthesis' in window)){toast('הדפדפן הזה לא תומך בהקראה');fin();return}
   try{
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text);u.lang='he-IL';
     var v=voices.filter(function(x){return x.voiceURI===dev.voice})[0]||voices[0];
     if(v)u.voice=v;u.rate=dev.rate;
+    if(done){u.onend=fin;u.onerror=fin}
     speechSynthesis.speak(u);
-  }catch(e){toast('ההקראה נכשלה')}
+  }catch(e){toast('ההקראה נכשלה');fin()}
+}
+/* הקלטות קול: תא עם הקלטה מנגן אותה במקום ההקראה של המכשיר */
+var curAudio=null;
+function audSrc(c){return c&&c.aud?imgSrc(c.aud):''}
+function playAud(src,done){
+  var fin=function(){var f=done;done=null;f&&f()};
+  try{
+    if(curAudio){try{curAudio.pause()}catch(e){}}
+    if('speechSynthesis' in window)speechSynthesis.cancel();
+    var a=new Audio(src);curAudio=a;
+    a.onended=function(){if(curAudio===a)curAudio=null;fin()};
+    a.onerror=function(){if(curAudio===a)curAudio=null;toast('ההקלטה לא מתנגנת במכשיר הזה');fin()};
+    var p=a.play();if(p&&p.catch)p.catch(function(){toast('ההקלטה לא מתנגנת במכשיר הזה');fin()});
+  }catch(e){fin()}
+}
+function sayCell(c){var s=audSrc(c);if(s)playAud(s);else speak(sayOf(c))}
+function saySentence(cells){
+  if(!cells.some(function(c){return audSrc(c)})){speak(cells.map(sayOf).join(' '));return}
+  var i=0;(function next(){if(i>=cells.length)return;var c=cells[i++],s=audSrc(c);if(s)playAud(s,next);else speak(sayOf(c),next)})();
 }
 var FEM={'אתה':'את','אוהב':'אוהבת','שמח':'שמחה','עצוב':'עצובה','כועס':'כועסת','מפחד':'מפחדת','עייף':'עייפה','מתרגש':'מתרגשת','רעב':'רעבה','צמא':'צמאה','תחזור שוב':'תחזרי שוב','חכה רגע':'חכי רגע','מוכן':'מוכנה','לבד':'לבד'};
 function isFem(){var k=ui.kid&&data.children[ui.kid];return !!(k&&k.gender==='f')}
@@ -361,11 +383,11 @@ $('#grid').addEventListener('click',function(e){
   var el=e.target.closest('[data-id]');if(!el||!board())return;
   var c=board().cells.filter(function(x){return x.id===el.dataset.id})[0];if(!c)return;
   if(edit()){openEditor(c.id);return}
-  if(c.link&&data.boards[c.link]){if(c.sf){ui.sentence.push(c);renderSentence();if(dev.speakOnTap)speak(sayOf(c))}go(c.link);return}
+  if(c.link&&data.boards[c.link]){if(c.sf){ui.sentence.push(c);renderSentence();if(dev.speakOnTap)sayCell(c)}go(c.link);return}
   ui.sentence.push(c);renderSentence();
-  if(dev.speakOnTap)speak(sayOf(c));
+  if(dev.speakOnTap)sayCell(c);
 });
-$('#btnSpeak').onclick=function(){speak(ui.sentence.map(sayOf).join(' '))};
+$('#btnSpeak').onclick=function(){saySentence(ui.sentence)};
 $('#btnDel').onclick=function(){ui.sentence.pop();renderSentence()};
 $('#btnClear').onclick=function(){ui.sentence=[];if('speechSynthesis' in window)speechSynthesis.cancel();renderSentence()};
 $('#btnBack').onclick=back;
@@ -528,7 +550,7 @@ function copyBoardTo(boardId,toKid){
   var src=data.boards[boardId];if(!src)return;
   var hadLinks=src.cells.some(function(c){return c.link});
   var b={id:uid(),childId:toKid,name:src.name,cols:src.cols,order:Date.now(),cells:src.cells.map(function(c){return {id:uid(),label:c.label,say:c.say,emoji:c.emoji,img:c.img,color:c.color,link:'',f:c.f||'',fs:c.fs||''}})};
-  b.cells.forEach(function(c){c.img=remapImg(data.images,c.img,toKid,function(i){persist('images',i)})});
+  b.cells.forEach(function(c){c.img=remapImg(data.images,c.img,toKid,function(i){persist('images',i)});c.aud=remapImg(data.images,c.aud,toKid,function(i){persist('images',i)})});
   data.boards[b.id]=b;persist('boards',b.id);
   var k=data.children[toKid];if(k&&!k.home){k.home=b.id;persist('children',toKid)}
   toast('הלוח הועתק אל '+(k?k.name:'')+(hadLinks?'. קישורים לתיקיות לא הועתקו.':''));
@@ -792,6 +814,7 @@ function openEditor(cellId){
     '<div class="col"><label for="fSay">מה להקריא <span style="color:var(--muted);font-weight:500">(אם שונה מהכיתוב)</span></label><div class="row"><input type="text" id="fSay" maxlength="80" placeholder="למשל: אני רוצה לשתות, או באותיות לטיניות: rotse" style="flex:1 1 160px;width:auto"><button class="btn" id="fHear" type="button">השמע</button></div><p class="help">אם ההגייה לא נכונה, כתוב כאן את המילה כפי שהיא צריכה להישמע. אפשר באותיות עבריות עם ניקוד, או באותיות לטיניות (למשל rotse) והאפליקציה תמיר לעברית עם ניקוד.</p><div class="help" id="fSayPv" hidden></div></div>'+
     '<div class="col"><label for="fFem">בלשון נקבה <span style="color:var(--muted);font-weight:500">(אם שונה, למשל: אוהבת)</span></label><input type="text" id="fFem" maxlength="80" placeholder="'+esc(FEM[d.label]||'ריק = אותו דבר')+'"><p class="help">אצל ילדה (לפי ההגדרה בתפריט הילד) יוצג הנוסח הזה. אם ריק, וקיימת צורה מוכרת, היא תיבחר לבד.</p></div>'+
     '<div class="col"><label for="fFemSay">הגייה בנקבה <span style="color:var(--muted);font-weight:500">(אם שונה, למשל: rotsa)</span></label><div class="row"><input type="text" id="fFemSay" maxlength="80" placeholder="ריק = אותה הגייה" style="flex:1 1 160px;width:auto"><button class="btn" id="fHearF" type="button">השמע בנקבה</button></div><div class="help" id="fFemPv" hidden></div></div>'+
+    '<div class="col"><span class="fl">הקלטת קול <span style="color:var(--muted);font-weight:500">(מתנגנת במקום ההקראה, עד 10 שניות)</span></span><div class="row"><button class="btn" id="fRec" type="button">🎙 הקלט</button><button class="btn" id="fPlay" type="button" hidden>▶ השמע</button><button class="btn" id="fNoRec" type="button" hidden>מחק הקלטה</button></div><p class="help" id="fRecSt" aria-live="polite"></p></div>'+
     '<div class="col"><span class="fl">סימבול מארסאאק</span>'+
       '<div class="row"><input type="text" id="fSym" placeholder="מילה לחיפוש" style="flex:1 1 140px;width:auto"><button class="btn" id="fSymGo" type="button">חפש</button></div>'+
       '<div class="symres" id="fSymRes" hidden></div>'+
@@ -867,6 +890,45 @@ function openEditor(cellId){
     q('#fSym').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();symGo()}});
     q('#fSymRes').addEventListener('click',function(e){var s=e.target.closest('[data-p]');if(!s)return;
       arTake(s.dataset.p,function(ref){d.img=ref;d.emoji='';q('#fEmoji').value='';pv();toast('הסימבול נוסף')})});
+    /* הקלטה */
+    var newAud='',rec=null,recStream=null,recT=0;
+    function recUI(){
+      var has=!!(newAud||d.aud),on=!!(rec&&rec.state==='recording');
+      q('#fRec').textContent=on?'⏹ עצור':(has?'🎙 הקלט מחדש':'🎙 הקלט');
+      q('#fPlay').hidden=!has||on;q('#fNoRec').hidden=!has||on;
+      if(!on)q('#fRecSt').textContent=has?'יש הקלטה. בלחיצה על התא היא תתנגן במקום ההקראה.':'';
+    }
+    function recStop(){clearTimeout(recT);if(rec&&rec.state==='recording')rec.stop()}
+    q('#fRec').onclick=function(){
+      if(rec&&rec.state==='recording'){recStop();return}
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('המכשיר או הדפדפן לא תומכים בהקלטה');return}
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+        recStream=st;var types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+        var mt=types.filter(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)})[0];
+        var opts={audioBitsPerSecond:32000};if(mt)opts.mimeType=mt;
+        try{rec=new MediaRecorder(st,opts)}catch(e){rec=new MediaRecorder(st)}
+        var chunks=[];
+        rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+        rec.onstop=function(){
+          st.getTracks().forEach(function(t){t.stop()});recStream=null;
+          var blob=new Blob(chunks,{type:(rec.mimeType||mt||'audio/webm').split(';')[0]});
+          var fr=new FileReader();
+          fr.onload=function(){
+            var u=String(fr.result||'');
+            if(u.length>800000){toast('ההקלטה ארוכה מדי. נסה הקלטה קצרה יותר');recUI();return}
+            if(!/^data:audio\//.test(u)){u=u.replace(/^data:[^;,]*/,'data:'+(blob.type||'audio/webm'))}
+            newAud=u;recUI();
+          };
+          fr.readAsDataURL(blob);
+        };
+        rec.start();q('#fRecSt').textContent='מקליט... לחץ "עצור" בסיום';recUI();
+        recT=setTimeout(recStop,10000);
+      },function(){toast('אין גישה למיקרופון. צריך לאשר הקלטה בדפדפן')});
+    };
+    q('#fPlay').onclick=function(){var s=newAud||imgSrc(d.aud);if(s)playAud(s)};
+    q('#fNoRec').onclick=function(){newAud='';d.aud='';recUI()};
+    recUI();
+    var close0=close;close=function(){recStop();if(recStream)recStream.getTracks().forEach(function(t){t.stop()});close0()};
     q('#fCancel').onclick=close;
     if(orig){
       q('#fDel').onclick=function(){
@@ -883,6 +945,7 @@ function openEditor(cellId){
       d.label=label;d.say=q('#fSay').value.trim();d.f=q('#fFem').value.trim();d.fs=q('#fFemSay').value.trim();d.emoji=q('#fEmoji').value.trim();
       d.link=type==='link'?q('#fLink').value:'';
       if(type==='link'&&!d.link){toast('אין עדיין לוח אחר לפתוח. צור לוח נוסף קודם.');return}
+      if(newAud)storeImage(newAud,{source:'rec',childId:b.childId},function(ref){d.aud=ref});
       if(orig){var i=b.cells.findIndex(function(c){return c.id===orig.id});if(i>=0)b.cells[i]=d}else b.cells.push(d);
       saveBoard();renderGrid();close();
     };
@@ -969,7 +1032,7 @@ function mergeImport(obj){
   });
   Object.keys(obj.boards).forEach(function(id){
     var v=normBoard(id,obj.boards[id]);
-    v.cells.forEach(function(c){c.img=remapImg(imgs,c.img,v.childId,function(i){newImgs[i]=1})});
+    v.cells.forEach(function(c){c.img=remapImg(imgs,c.img,v.childId,function(i){newImgs[i]=1});c.aud=remapImg(imgs,c.aud,v.childId,function(i){newImgs[i]=1})});
     data.boards[id]=v;boards.push(id);n++;
   });
   Object.keys(imgs).forEach(function(i){if(imgs[i].childId){data.images[i]=imgs[i];n++}});
@@ -1177,7 +1240,7 @@ function migrateOld(user,cb){
       return db.collection('users').doc(uidv).collection(k).get({source:'server'}).then(function(sn){sn.forEach(function(x){out[k][x.id]=NORM[k](x.id,x.data())})});
     })).then(function(){
       var ids=Object.keys(out.children);
-      Object.keys(out.boards).forEach(function(id){var b=out.boards[id];b.cells.forEach(function(c){c.img=remapImg(out.images,c.img,b.childId)})});
+      Object.keys(out.boards).forEach(function(id){var b=out.boards[id];b.cells.forEach(function(c){c.img=remapImg(out.images,c.img,b.childId);if(c.aud)c.aud=remapImg(out.images,c.aud,b.childId)})});
       var kept=Object.keys(out.images).filter(function(i){return out.images[i].childId&&out.children[out.images[i].childId]});
       function chunked(items,fn){
         var p=Promise.resolve();
