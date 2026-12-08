@@ -89,6 +89,7 @@ var voices=[];
 function loadVoices(){if('speechSynthesis' in window){voices=speechSynthesis.getVoices().filter(function(v){return /^(he|iw)/i.test(v.lang)})}}
 loadVoices();
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=loadVoices;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installEv=e});
 /* תעתיק מאותיות לטיניות לעברית עם ניקוד, כדי שהקול העברי יקרא את ההגייה שנכתבה */
 var L2H=(function(){
   var C=[['tch','צ׳'],['sh','שׁ'],['ts','צ'],['tz','צ'],['ch','ח'],['kh','ח'],['zh','ז׳'],['b','בּ'],['v','ב'],['g','ג'],['d','ד'],['h','ה'],['z','ז'],['t','ת'],['y','י'],['k','כּ'],['l','ל'],['m','מ'],['n','נ'],['s','ס'],['p','פּ'],['f','פ'],['r','ר'],['q','ק'],['c','כּ'],['j','ג׳'],['x','קס'],['w','ו']];
@@ -852,6 +853,10 @@ function openSettings(){
     '<label class="switch"><span>נעילת עריכה <span class="help">(מונעת שינוי לוחות בטעות. כדי לערוך מחזיקים את כפתור העריכה)</span></span><input type="checkbox" id="sLock"></label>'+
     '<div class="col"><label for="sScale">גודל כיתוב</label><input type="range" id="sScale" min="0.8" max="1.5" step="0.1"></div>'+
     '<p class="help">ההגדרות האלה נשמרות במכשיר הזה בלבד.</p>'+
+    '<div class="col"><span class="fl">התקנה כאפליקציה</span><p class="help">כתובת האפליקציה: <b dir="ltr">sakoya-center.com/LilyPad</b></p>'+
+      '<p class="help"><b>בטאבלט או בטלפון אנדרואיד (כרום):</b> פותחים את הכתובת, לוחצים על שלוש הנקודות בפינה, ובוחרים "התקן אפליקציה" או "הוסף למסך הבית".<br><b>באייפד או באייפון (ספארי):</b> לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה), ובוחרים "הוסף למסך הבית".<br><b>במחשב (כרום או אדג׳):</b> לוחצים על סמל ההתקנה בצד שורת הכתובת.</p>'+
+      '<p class="help">אחרי ההתקנה האפליקציה נפתחת במסך מלא ועובדת גם בלי אינטרנט. הנתונים מסתנכרנים כשיש חיבור.</p>'+
+      '<div class="row"><button class="btn" id="sInstall" hidden>התקן עכשיו</button><button class="btn" id="sCopyUrl">העתק כתובת</button></div></div>'+
     '<div class="col"><span class="fl">גיבוי לקובץ</span><p class="help">הקובץ כולל את כל הילדים, הלוחות והתמונות. מומלץ לשמור גיבוי מדי פעם, גם כשהנתונים בענן.</p>'+
       '<div class="row"><button class="btn" id="sExport">שמור גיבוי לקובץ</button><label class="btn" for="sImpFile" style="cursor:pointer">הוסף מקובץ גיבוי</label><input type="file" id="sImpFile" accept=".json,application/json" hidden></div></div>'+
     (cloud.on?'<div class="col"><span class="fl">חשבון</span><p class="help" id="sUser"></p><div class="row"><button class="btn" id="sOut">התנתק</button></div></div>':'')+
@@ -875,6 +880,8 @@ function openSettings(){
     q('#sVoiceHelp').textContent=!('speechSynthesis' in window)?'הדפדפן לא תומך בהקראה.':voices.length?'':'לא נמצא קול בעברית במכשיר. אפשר להוסיף קול עברי בהגדרות המכשיר (דיבור או נגישות).';
     q('#sTest').onclick=function(){speak('שלום, אני מדבר בעברית')};
     q('#sExport').onclick=exportData;
+    q('#sCopyUrl').onclick=function(){var u='https://sakoya-center.com/LilyPad/';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast('הכתובת הועתקה')},function(){toast(u)})}else toast(u)};
+    if(window.__installEv){var ib=q('#sInstall');ib.hidden=false;ib.onclick=function(){var ev=window.__installEv;window.__installEv=null;ib.hidden=true;ev.prompt()}}
     q('#sImpFile').onchange=function(e){if(e.target.files[0]){importFile(e.target.files[0]);close()}};
     if(cloud.on){
       q('#sUser').textContent='מחובר כ-'+(cloud.user&&cloud.user.email||'');
