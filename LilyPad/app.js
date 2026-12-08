@@ -49,7 +49,7 @@ function safeImg(s){s=String(s||'');return (/^img:[a-z0-9]+$/.test(s)||/^data:im
 function imgSrc(s){if(!s)return '';if(s.indexOf('img:')===0){var r=data.images[s.slice(4)];return r?r.data:''}return s}
 function normCell(x,i){x=x||{};return {id:String(x.id||'c'+i),label:String(x.label||''),say:String(x.say||''),emoji:String(x.emoji||''),img:safeImg(x.img),color:COLORKEYS.indexOf(x.color)>=0?x.color:'gray',link:String(x.link||''),sf:x.sf?1:0,f:String(x.f||''),fs:String(x.fs||'')}}
 function normBoard(id,d){d=d||{};return {id:id,childId:String(d.childId||''),name:String(d.name||'ללא שם'),cols:clampCols(+d.cols||4),order:+d.order||0,cells:(Array.isArray(d.cells)?d.cells:[]).map(normCell)}}
-function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0,gender:d.gender==='f'||d.gender==='m'?d.gender:'',ownerUid:String(d.ownerUid||''),members:Array.isArray(d.members)?d.members.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean):[]}}
+function normKid(id,d){d=d||{};return {id:id,name:String(d.name||'ללא שם'),home:String(d.home||''),order:+d.order||0,gender:d.gender==='f'||d.gender==='m'?d.gender:'',ownerUid:String(d.ownerUid||''),members:Array.isArray(d.members)?d.members.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean):[],viewers:Array.isArray(d.viewers)?d.viewers.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean):[]}}
 function normImage(id,d){d=d||{};var s=String(d.data||'');return {id:id,data:/^data:image\/(png|jpeg|gif|webp);base64,/.test(s)?s:'',source:String(d.source||''),pid:String(d.pid||''),childId:String(d.childId||'')}}
 var NORM={children:normKid,boards:normBoard,images:normImage};
 
@@ -57,7 +57,10 @@ var kidList=function(){return Object.keys(data.children).map(function(k){return 
 var kidBoards=function(cid){return Object.keys(data.boards).map(function(k){return data.boards[k]}).filter(function(b){return b.childId===cid}).sort(function(a,b){return a.order-b.order})};
 var board=function(){return ui.cur?data.boards[ui.cur]:null};
 var kid=function(){return ui.kid?data.children[ui.kid]:null};
-var edit=function(){return ui.mode==='edit'&&!!board()};
+/* מי ששותף איתו ילד בהרשאת צפייה בלבד */
+function myMail(){return cloud.on&&cloud.user&&cloud.user.email?cloud.user.email.toLowerCase():''}
+function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.uid&&(k.viewers||[]).indexOf(myMail())>=0)}
+var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -80,6 +83,7 @@ function persist(coll,id){
   var k=coll+'/'+id;clearTimeout(timers[k]);
   timers[k]=setTimeout(function(){
     var obj=data[coll][id];if(!obj)return;
+    if(readOnly(coll==='children'?obj:data.children[obj.childId]))return;
     if(coll==='children'&&!obj.ownerUid)obj.ownerUid=cloud.user.uid;
     var ref=docRef(coll,id);if(!ref)return;
     var go=function(){return ref.set(JSON.parse(JSON.stringify(obj)))};
@@ -88,6 +92,8 @@ function persist(coll,id){
   },300);
 }
 function removeDoc(coll,id){
+  var o0=data[coll][id];
+  if(o0&&readOnly(coll==='children'?o0:data.children[o0.childId])){toast('יש לך הרשאת צפייה בלבד');return}
   var ref=cloud.on?docRef(coll,id):null;
   delete data[coll][id];
   if(!cloud.on){lsSave();return}
@@ -218,7 +224,7 @@ function renderKids(){
   var ks=kidList(),h='';
   h+='<div class="kidgrid">'+ks.map(function(k){
     var n=kidBoards(k.id).length,ci=COLORKEYS[(k.name.charCodeAt(0)||0)%COLORKEYS.length];
-    return '<div class="kidwrap"><button class="kid" data-open="'+esc(k.id)+'"><span class="av c-'+ci+'">'+esc(Array.from(k.name)[0]||'?')+'</span><span class="nm">'+esc(k.name)+'</span><span class="ct">'+n+(n===1?' לוח':' לוחות')+(cloud.on&&((k.ownerUid&&k.ownerUid!==cloud.user.uid)||k.members.length)?' · משותף':'')+'</span></button>'+
+    return '<div class="kidwrap"><button class="kid" data-open="'+esc(k.id)+'"><span class="av c-'+ci+'">'+esc(Array.from(k.name)[0]||'?')+'</span><span class="nm">'+esc(k.name)+'</span><span class="ct">'+n+(n===1?' לוח':' לוחות')+(cloud.on&&((k.ownerUid&&k.ownerUid!==cloud.user.uid)||k.members.length)?(readOnly(k)?' · צפייה':' · משותף'):'')+'</span></button>'+
       '<button class="btn icon kmore" data-more="'+esc(k.id)+'" aria-label="אפשרויות של '+esc(k.name)+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>';
   }).join('')+'<button class="kid addkid" data-newkid="1"><span class="av plus">+</span><span class="nm">ילד חדש</span></button></div>';
   if(!ks.length)h+='<p class="help center">הוסף את הילד הראשון כדי להתחיל. מומלץ להשתמש בשם פרטי או בראשי תיבות בלבד.</p>';
@@ -301,6 +307,7 @@ function renderChrome(){
   $('#btnBack').hidden=inKids||!(ui.stack.length||(b&&k&&k.home&&b.id!==k.home));
   $('#modeUse').setAttribute('aria-pressed',String(!edit()));
   $('#modeEdit').setAttribute('aria-pressed',String(edit()));
+  $('#modeEdit').hidden=readOnly(k);
   if(edit()){
     var n=$('#bName');if(document.activeElement!==n)n.value=b.name;
     $('#colsVal').textContent=b.cols;
@@ -337,12 +344,13 @@ function openKid(id){
 function go(id){if(!data.boards[id])return;ui.stack.push(ui.cur);ui.cur=id;render();window.scrollTo(0,0)}
 function back(){var k=kid();ui.cur=ui.stack.length?ui.stack.pop():(k&&k.home);reconcile();render()}
 function pick(id){ui.stack=[];ui.cur=id;render()}
-function setMode(m){ui.mode=m;render()}
+function setMode(m){if(m==='edit'&&readOnly(kid())){toast('יש לך הרשאת צפייה בלבד');return}ui.mode=m;render()}
 
 /* ---------- grid interaction ---------- */
 var suppress=0;
 $('#grid').addEventListener('click',function(e){
   if(Date.now()-suppress<500)return;
+  if(e.target.closest('[data-kit],[data-newboard]')&&readOnly(kid())){toast('יש לך הרשאת צפייה בלבד');return}
   if(e.target.closest('[data-kit]')){addKit(ui.kid,true);return}
   if(e.target.closest('[data-newboard]')){openBoards();return}
   var add=e.target.closest('[data-add]');
@@ -393,7 +401,7 @@ $('#kids').addEventListener('click',function(e){
   if(e.target.closest('[data-newkid]')){openNewKid();return}
 });
 function addKid(name,withKit){
-  var id=uid(),k={id:id,name:name||'ילד חדש',home:'',order:Date.now(),ownerUid:cloud.on?cloud.user.uid:'',members:[]};
+  var id=uid(),k={id:id,name:name||'ילד חדש',home:'',order:Date.now(),ownerUid:cloud.on?cloud.user.uid:'',members:[],viewers:[]};
   data.children[id]=k;
   if(withKit){var map=makeKit(id);k.home=map.main}
   persist('children',id);return id;
@@ -416,7 +424,7 @@ function openKidMenu(id){
   modal('<h2>'+esc(k.name)+'</h2>'+
     '<div class="col"><label for="kmName">שם</label><input type="text" id="kmName" maxlength="40"></div>'+
     '<div class="col"><label for="kmGender">פנייה בלשון</label><select id="kmGender"><option value="">לא הוגדר (לשון זכר)</option><option value="m">זכר (ילד)</option><option value="f">נקבה (ילדה)</option></select></div>'+
-    (cloud.on?'<div class="col" id="kmShare"><span class="fl">שיתוף עם משפחה</span><p class="help" id="kmShareHelp"></p><div id="kmMembers"></div><div class="row" id="kmAddRow"><input type="email" id="kmMail" dir="ltr" inputmode="email" placeholder="מייל של ההורה" style="flex:1 1 180px;width:auto"><button class="btn" id="kmAdd" type="button">שתף</button></div></div>':'')+
+    (cloud.on?'<div class="col" id="kmShare"><span class="fl">שיתוף עם משפחה</span><p class="help" id="kmShareHelp"></p><div id="kmMembers"></div><div class="row" id="kmAddRow"><input type="email" id="kmMail" dir="ltr" inputmode="email" placeholder="מייל של ההורה" style="flex:1 1 180px;width:auto"><select id="kmRole" style="width:auto"><option value="edit">עריכה</option><option value="view">צפייה בלבד</option></select><button class="btn" id="kmAdd" type="button">שתף</button></div></div>':'')+
     '<div class="actions"><button class="btn danger" id="kmDel">מחק את הילד וכל הלוחות שלו</button><button class="btn" id="kmCancel">סגור</button><button class="btn primary grow" id="kmSave">שמור שם</button></div>',
   function(el,close){
     $('#kmName',el).value=k.name;$('#kmGender',el).value=k.gender||'';
@@ -424,24 +432,36 @@ function openKidMenu(id){
     if(cloud.on){
       var owner=!k.ownerUid||k.ownerUid===cloud.user.uid;
       var drawMembers=function(){
-        $('#kmMembers',el).innerHTML=(k.members||[]).map(function(m,i){return '<div class="row" style="align-items:center;justify-content:space-between"><span dir="ltr">'+esc(m)+'</span><button class="btn" type="button" data-rm="'+i+'">הסר</button></div>'}).join('');
+        k=data.children[id]||k;
+        $('#kmMembers',el).innerHTML=(k.members||[]).map(function(m,i){
+          var v=(k.viewers||[]).indexOf(m)>=0;
+          return '<div class="row" style="align-items:center;justify-content:space-between;gap:8px"><span dir="ltr" style="flex:1 1 140px;overflow-wrap:anywhere">'+esc(m)+'</span>'+
+            '<select data-role="'+i+'" style="width:auto" aria-label="הרשאה של '+esc(m)+'"><option value="edit"'+(v?'':' selected')+'>עריכה</option><option value="view"'+(v?' selected':'')+'>צפייה בלבד</option></select>'+
+            '<button class="btn" type="button" data-rm="'+i+'">הסר</button></div>';
+        }).join('')||'<p class="help">עדיין לא שותף עם אף אחד.</p>';
       };
+      var setRole=function(m,role){k.viewers=(k.viewers||[]).filter(function(x){return x!==m});if(role==='view')k.viewers.push(m)};
       if(owner){
-        $('#kmShareHelp',el).textContent='כל מי שתוסיף כאן רואה ועורך רק את הילד הזה, אחרי כניסה עם אותו מייל בדיוק (בקישור שנשלח למייל, או בחשבון גוגל). שינויים מופיעים אצל כולם. הסרה חותכת את הגישה.';
+        $('#kmShareHelp',el).textContent='כל מי שתוסיף כאן רואה רק את הילד הזה, אחרי כניסה עם אותו מייל בדיוק (בקישור שנשלח למייל, או בחשבון גוגל). "עריכה": יכול לשנות לוחות, ושינויים מופיעים אצל כולם. "צפייה בלבד": משתמש בלוחות ורואה כל עדכון שלך, אבל לא יכול לשנות כלום. הסרה חותכת את הגישה.';
         drawMembers();
-        $('#kmMembers',el).onclick=function(e){var t=e.target.closest('[data-rm]');if(!t)return;k.members.splice(+t.dataset.rm,1);persist('children',id);drawMembers();render()};
+        $('#kmMembers',el).onclick=function(e){var t=e.target.closest('[data-rm]');if(!t)return;k=data.children[id]||k;var m=k.members[+t.dataset.rm];k.members.splice(+t.dataset.rm,1);setRole(m,'');persist('children',id);drawMembers();render();toast('הגישה של '+m+' הוסרה')};
+        $('#kmMembers',el).onchange=function(e){var t=e.target.closest('[data-role]');if(!t)return;k=data.children[id]||k;var m=k.members[+t.dataset.role];setRole(m,t.value);persist('children',id);render();toast(t.value==='view'?m+': צפייה בלבד':m+': עריכה')};
         $('#kmAdd',el).onclick=function(){
+          k=data.children[id]||k;
           var m=$('#kmMail',el).value.trim().toLowerCase();
           if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){toast('כתוב כתובת מייל תקינה');return}
           if(k.members.indexOf(m)>=0){toast('המייל הזה כבר ברשימה');return}
-          k.members.push(m);persist('children',id);$('#kmMail',el).value='';drawMembers();render();toast('שותף עם '+m);
+          var role=$('#kmRole',el).value;
+          k.members.push(m);setRole(m,role);persist('children',id);$('#kmMail',el).value='';$('#kmRole',el).value='edit';drawMembers();render();toast('שותף עם '+m+(role==='view'?' (צפייה בלבד)':' (עריכה)'));
         };
       }else{
-        $('#kmShareHelp',el).textContent='הילד הזה משותף איתך. אפשר לערוך את הלוחות שלו. רק מי ששיתף אותו יכול לשנות את השיתוף או למחוק אותו.';
+        var ro=readOnly(k);
+        $('#kmShareHelp',el).textContent=ro?'הילד הזה משותף איתך לצפייה בלבד. אפשר להשתמש בלוחות, ועדכונים מופיעים אצלך אוטומטית, אבל אי אפשר לשנות אותם.':'הילד הזה משותף איתך לעריכה. שינויים שלך מופיעים אצל כולם. רק מי ששיתף אותו יכול לשנות את השיתוף או למחוק אותו.';
         $('#kmMembers',el).hidden=true;$('#kmAddRow',el).hidden=true;$('#kmDel',el).hidden=true;
+        if(ro){$('#kmName',el).disabled=true;$('#kmGender',el).disabled=true;$('#kmSave',el).hidden=true}
       }
     }
-    $('#kmSave',el).onclick=function(){var n=$('#kmName',el).value.trim();if(!n){toast('כתוב שם');return}k.name=n;k.gender=$('#kmGender',el).value;persist('children',id);close();render()};
+    $('#kmSave',el).onclick=function(){k=data.children[id]||k;var n=$('#kmName',el).value.trim();if(!n){toast('כתוב שם');return}k.name=n;k.gender=$('#kmGender',el).value;persist('children',id);close();render()};
     var d=$('#kmDel',el);
     d.onclick=function(){
       if(!d.classList.contains('armed')){d.classList.add('armed');d.textContent='לחץ שוב למחיקה סופית';return}
@@ -605,6 +625,7 @@ function openBoards(){
     (others.length&&board()?'<div class="col"><label for="cpTo">העתק את "'+esc(board().name)+'" לילד אחר</label><div class="row"><select id="cpTo" style="flex:1 1 160px;width:auto">'+others.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>'}).join('')+'</select><button class="btn" id="cpBtn">העתק</button></div></div>':'')+
     '<div class="actions"><button class="btn grow" id="x">סגור</button></div>',
   function(el,close){
+    if(readOnly(k))Array.prototype.forEach.call(el.querySelectorAll('.col'),function(c){c.hidden=true});
     function list(){
       var bs=kidBoards(k.id);
       $('#bl',el).innerHTML=bs.length?bs.map(function(b){
@@ -929,8 +950,8 @@ function mergeImport(obj){
   var kids=[],boards=[],newImgs={};
   Object.keys(obj.children).forEach(function(id){
     var v=normKid(id,obj.children[id]),old=data.children[id];
-    if(old){v.ownerUid=old.ownerUid;v.members=old.members}
-    else{v.ownerUid=cloud.on?cloud.user.uid:'';v.members=[]}
+    if(old){v.ownerUid=old.ownerUid;v.members=old.members;v.viewers=old.viewers}
+    else{v.ownerUid=cloud.on?cloud.user.uid:'';v.members=[];v.viewers=[]}
     data.children[id]=v;kids.push(id);n++;
   });
   Object.keys(obj.boards).forEach(function(id){
@@ -1039,6 +1060,8 @@ var PRESETS=[{id:'ats-v3',prev:['ats-v1','ats-v2'],kid:'ע"צ',home:'לוח של
   ['גדול','','🐘','blue',['גדול']],
   ['קטן','','🐜','blue',['קטן']]
 ]}];
+/* ילדים מוכנים מראש שנשמרו כקובץ גיבוי (עם תמונות) */
+var FILE_PRESETS=[{id:'ayin-v1',kid:'ע"ע',file:'presets/ayin.json'}];
 var PRESET_KEY='luchot-presets-v1',presetRan=false;
 function nm(s){return String(s||'').replace(/[״“”"]/g,'"').trim()}
 function presetMarker(cb){
@@ -1108,7 +1131,17 @@ function runPresets(){
       if(done.indexOf(p.id)<0){applyPreset(p,done);done.push(p.id);changed=true}
       ensureSpeak(p);fillPreset(p);
     });
-    if(changed){saveMarker(done);reconcile();render()}
+    var waits=FILE_PRESETS.filter(function(fp){return done.indexOf(fp.id)<0});
+    if(changed&&!waits.length){saveMarker(done);reconcile();render();return}
+    if(changed){reconcile();render()}
+    var left=waits.length;if(!left)return;
+    waits.forEach(function(fp){
+      var fin=function(ok){if(ok)done.push(fp.id);if(--left===0){saveMarker(done);reconcile();render()}};
+      if(findKidByName(fp.kid)){fin(true);return}
+      fetch(fp.file,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(obj){
+        mergeImport(obj);fin(true);toast('נוסף '+fp.kid);
+      }).catch(function(){fin(false)});
+    });
   });
 }
 /* מעבר חד-פעמי: מהמבנה הישן (users/uid) למבנה המשותף (kids/ילד) */
@@ -1128,7 +1161,7 @@ function migrateOld(user,cb){
         for(var i=0;i<items.length;i+=40){(function(part){p=p.then(function(){var bt=db.batch();part.forEach(function(x){fn(bt,x)});return bt.commit()})})(items.slice(i,i+40))}
         return p;
       }
-      return chunked(ids,function(bt,id){var k=out.children[id];k.ownerUid=uidv;k.members=[];bt.set(db.collection('kids').doc(id),JSON.parse(JSON.stringify(k)))})
+      return chunked(ids,function(bt,id){var k=out.children[id];k.ownerUid=uidv;k.members=[];k.viewers=[];bt.set(db.collection('kids').doc(id),JSON.parse(JSON.stringify(k)))})
         .then(function(){return chunked(Object.keys(out.boards),function(bt,id){var b=out.boards[id];if(!out.children[b.childId])return;bt.set(db.collection('kids').doc(b.childId).collection('boards').doc(id),JSON.parse(JSON.stringify(b)))})})
         .then(function(){return chunked(kept,function(bt,id){var im=out.images[id];bt.set(db.collection('kids').doc(im.childId).collection('images').doc(id),JSON.parse(JSON.stringify(im)))})})
         .then(function(){return meta.set({done:true,at:Date.now()})});

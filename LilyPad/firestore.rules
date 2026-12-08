@@ -13,22 +13,29 @@ service cloud.firestore {
       return verifiedEmail() &&
         request.auth.token.email in get(/databases/$(database)/documents/kids/$(kid)).data.members;
     }
+    // חבר ברשימה שמוגדר לצפייה בלבד
+    function isViewer(kid) {
+      return request.auth.token.email in get(/databases/$(database)/documents/kids/$(kid)).data.get('viewers', []);
+    }
 
     match /kids/{kid} {
       allow read: if signedIn() &&
         (resource.data.ownerUid == request.auth.uid ||
          (request.auth.token.email_verified == true && request.auth.token.email in resource.data.members));
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
-      // הבעלים משנה הכול חוץ מהבעלות. חבר רשימה משנה שם, לשון והלוח הראשי, אבל לא את הרשימה ולא את הבעלות.
+      // הבעלים משנה הכול חוץ מהבעלות. עורך משנה שם, לשון והלוח הראשי, אבל לא את הרשימות ולא את הבעלות. צופה לא משנה כלום.
       allow update: if signedIn() && request.resource.data.ownerUid == resource.data.ownerUid &&
         (resource.data.ownerUid == request.auth.uid ||
          (request.auth.token.email_verified == true &&
           request.auth.token.email in resource.data.members &&
-          request.resource.data.members == resource.data.members));
+          !(request.auth.token.email in resource.data.get('viewers', [])) &&
+          request.resource.data.members == resource.data.members &&
+          request.resource.data.get('viewers', []) == resource.data.get('viewers', [])));
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
 
       match /{coll}/{doc} {
-        allow read, write: if isOwner(kid) || isMember(kid);
+        allow read: if isOwner(kid) || isMember(kid);
+        allow write: if isOwner(kid) || (isMember(kid) && !isViewer(kid));
       }
     }
 
