@@ -629,11 +629,21 @@ function openBoards(){
     function list(){
       var bs=kidBoards(k.id);
       $('#bl',el).innerHTML=bs.length?bs.map(function(b){
-        return '<button class="btn" data-b="'+esc(b.id)+'"'+(b.id===ui.cur?' aria-current="true"':'')+'><span>'+esc(b.name)+'</span>'+(b.id===k.home?'<span class="badge">ראשי</span>':'<span style="color:var(--muted);font-weight:500">'+b.cells.length+' תאים</span>')+'</button>';
+        var main='<button class="btn" style="flex:1 1 0;min-width:0;width:auto" data-b="'+esc(b.id)+'"'+(b.id===ui.cur?' aria-current="true"':'')+'><span>'+esc(b.name)+'</span>'+(b.id===k.home?'<span class="badge">ראשי</span>':'<span style="color:var(--muted);font-weight:500">'+b.cells.length+' תאים</span>')+'</button>';
+        return readOnly(k)?main:'<div style="display:flex;gap:6px;align-items:stretch">'+main+'<button class="btn danger" type="button" data-delb="'+esc(b.id)+'" aria-label="מחק את הלוח '+esc(b.name)+'" title="מחק לוח" style="flex:0 0 auto;width:auto;min-width:52px;padding:0 12px">🗑</button></div>';
       }).join(''):'<p class="help">אין עדיין לוחות.</p>';
     }
     list();
     el.addEventListener('click',function(e){
+      var db=e.target.closest('[data-delb]');
+      if(db){
+        var bb=data.boards[db.dataset.delb];if(!bb)return;
+        if(!db.classList.contains('armed')){
+          Array.prototype.forEach.call(el.querySelectorAll('[data-delb].armed'),function(x){x.classList.remove('armed');x.textContent='🗑'});
+          db.classList.add('armed');db.textContent='לחץ שוב למחיקה';return;
+        }
+        deleteBoard(bb.id);list();return;
+      }
       var b=e.target.closest('[data-b]');if(b){pick(b.dataset.b);close();return}
       var t=e.target.closest('[data-tpl]');
       if(t){
