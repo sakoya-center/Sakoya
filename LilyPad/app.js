@@ -62,6 +62,9 @@ function myMail(){return cloud.on&&cloud.user&&cloud.user.email?cloud.user.email
 function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.uid&&(k.viewers||[]).indexOf(myMail())>=0)}
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
+/* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
+var APP_VERSION=15;
+
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
 function lsSave(){clearTimeout(lsT);lsT=setTimeout(function(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(data))}catch(e){if(!warned){warned=true;toast('אין מקום לשמור בדפדפן. השינויים יאבדו בסגירה.')}}},200)}
@@ -1002,7 +1005,8 @@ function openSettings(){
       '<div class="row"><button class="btn" id="sExport">שמור גיבוי לקובץ</button><label class="btn" for="sImpFile" style="cursor:pointer">הוסף מקובץ גיבוי</label><input type="file" id="sImpFile" accept=".json,application/json" hidden></div></div>'+
     (cloud.on?'<div class="col"><span class="fl">חשבון</span><p class="help" id="sUser"></p><div class="row"><button class="btn" id="sOut">התנתק</button></div></div>':'')+
     '<p class="credit">סימבולים מ-<a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (ממשלת אראגון, יוצר: Sergio Palao) ברישיון CC BY-NC-SA. מותר להשתמש בהם ללא מטרות רווח עם ציון המקור.</p>'+
-    '<div class="actions"><button class="btn primary grow" id="sClose">סגור</button></div>',
+    '<div class="actions"><button class="btn primary grow" id="sClose">סגור</button></div>'+
+    '<p class="help" style="text-align:center;margin-top:10px">גרסה '+APP_VERSION+'</p>',
   function(el,close){
     var q=function(s){return $(s,el)};
     q('#sTap').checked=!!dev.speakOnTap;
