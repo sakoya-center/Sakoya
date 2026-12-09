@@ -311,3 +311,4 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .verifybox{background:#fff4d6;border:2px solid #e0a800;color:#3d2f00;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
 .verifybox p{margin:0;line-height:1.5}
 @media (prefers-color-scheme:dark){.verifybox{background:#3a2d00;color:#ffe9a6}}
+.steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;line-height:1.5}

@@ -303,15 +303,54 @@ function syncLine(){
   return '<div class="syncline"><span class="dot'+(ui.offline?' off':'')+'"></span>'+(ui.offline?'אין חיבור כרגע. השינויים נשמרים במכשיר ויסונכרנו כשהחיבור יחזור':'הנתונים נשמרים בענן ומסונכרנים בין מכשירים')+'</div>'+
     (cloud.user&&cloud.user.email?'<div class="syncline">מחובר בתור <bdi dir="ltr">'+esc(cloud.user.email)+'</bdi></div>':'');
 }
+/* מייל לא מאומת, ואין ילדים בבעלות המשתמש: כנראה משפחה ששיתפו איתה ילד */
+function needVerify(){
+  if(!cloud.on||!cloud.user||!cloud.user.email||cloud.user.emailVerified)return false;
+  return !kidList().some(function(k){return k.ownerUid===cloud.user.uid});
+}
+function sendVerify(btn){
+  var u=cloud.auth&&cloud.auth.currentUser;if(!u)return;if(btn)btn.disabled=true;
+  u.sendEmailVerification({url:location.origin+location.pathname}).then(function(){
+    if(btn){btn.disabled=false;btn.textContent='נשלח! אפשר לשלוח שוב'}toast('נשלח מייל אישור ל־'+u.email+'. כדאי לבדוק גם בספאם');
+  },function(err){if(btn)btn.disabled=false;toast(err&&err.code==='auth/too-many-requests'?'כבר נשלח מייל. בדקו את תיבת הדואר, גם בספאם':'השליחה נכשלה. בדקו חיבור לאינטרנט')});
+}
+function checkVerify(quiet){
+  var u=cloud.auth&&cloud.auth.currentUser;if(!u)return Promise.resolve(false);
+  return u.reload().then(function(){
+    var cu=cloud.auth.currentUser;
+    if(cu&&cu.emailVerified){return cu.getIdToken(true).then(function(){stopVerifyPoll();closers.slice().forEach(function(c){c()});toast('המייל אושר. הלוחות נטענים');stopCloud();startCloud(cu);return true})}
+    if(!quiet)toast('המייל עדיין לא אושר. פתחו את הקישור שנשלח למייל, ואז נסו שוב');
+    return false;
+  },function(){if(!quiet)toast('הבדיקה נכשלה. בדקו חיבור לאינטרנט');return false});
+}
+var vPoll=0;
+function startVerifyPoll(){if(vPoll)return;vPoll=setInterval(function(){if(!needVerify()){stopVerifyPoll();return}if(document.visibilityState==='visible')checkVerify(true)},8000)}
+function stopVerifyPoll(){clearInterval(vPoll);vPoll=0}
+function openVerify(){
+  if(!needVerify())return;
+  var m=cloud.user.email;
+  modal('<h2>צריך לאשר את כתובת המייל</h2>'+
+    '<p>כדי לראות את הלוחות של הילד שלכם, צריך לאשר פעם אחת שהמייל <bdi dir="ltr"><b>'+esc(m)+'</b></bdi> שייך לכם.</p>'+
+    '<ol class="steps"><li>לחצו על "שלחו לי מייל אישור".</li><li>פתחו את המייל שיגיע (אם הוא לא מופיע, בדקו בתיקיית הספאם) ולחצו על הקישור שבו.</li><li>חזרו לכאן. הלוחות ייטענו מעצמם תוך כמה שניות.</li></ol>'+
+    '<p class="help">דרך קצרה יותר: להתנתק ולהיכנס שוב עם "קישור כניסה למייל" או עם חשבון גוגל של אותו מייל. ככה המייל מאושר מעצמו.</p>'+
+    '<div class="actions"><button class="btn" id="vfOut">להתנתק ולהיכנס אחרת</button><button class="btn" id="vfChk">אישרתי</button><button class="btn primary grow" id="vfSend">שלחו לי מייל אישור</button></div>',
+  function(el,close){
+    $('#vfSend',el).onclick=function(){sendVerify(this)};
+    $('#vfChk',el).onclick=function(){checkVerify(false)};
+    $('#vfOut',el).onclick=function(){close();cloud.auth.signOut()};
+  });
+}
 function renderKids(){
   var el=$('#kids');
   if(ui.loading){el.innerHTML='<div class="emptyboard">'+(ui.slow?'ההתחברות לנתונים לוקחת זמן. בודק חיבור לאינטרנט...':'טוען...')+'</div>';return}
   var ks=kidList(),h='';
   /* מי שנכנס עם סיסמה ולא אימת את המייל לא רואה ילדים ששותפו איתו (כך נקבע בכללי האבטחה) */
-  if(cloud.on&&cloud.user&&cloud.user.email&&!cloud.user.emailVerified){
-    h+='<div class="verifybox" role="status"><b>המייל שלך עדיין לא אומת, ולכן ילדים ששותפו איתך לא מופיעים כאן.</b>'+
-      '<p>לחץ על "שלח לי מייל אימות", פתח את המייל ולחץ על הקישור, ואז חזור לכאן ולחץ "אימתתי". אפשרות קלה יותר: להתנתק ולהיכנס עם גוגל או עם "קישור למייל", ואז המייל מאומת מעצמו.</p>'+
-      '<div class="row"><button class="btn primary" data-verify="send">שלח לי מייל אימות</button><button class="btn" data-verify="check">אימתתי, בדוק שוב</button><button class="btn" data-verify="out">התנתק</button></div></div>';
+  if(needVerify()){
+    if(!ui.verifyAsked){ui.verifyAsked=true;setTimeout(openVerify,250)}
+    startVerifyPoll();
+    h+='<div class="verifybox" role="status"><b>כדי לראות את הלוחות של הילד שלכם, צריך לאשר את כתובת המייל.</b>'+
+      '<p>לחצו על "שלחו לי מייל אישור", פתחו את המייל (בדקו גם בספאם) ולחצו על הקישור. אחרי זה הלוחות ייטענו כאן מעצמם.</p>'+
+      '<div class="row"><button class="btn primary" data-verify="send">שלחו לי מייל אישור</button><button class="btn" data-verify="check">אישרתי</button><button class="btn" data-verify="out">התנתקות</button></div></div>';
   }
   h+='<div class="kidgrid">'+ks.map(function(k){
     var n=kidBoards(k.id).length,ci=COLORKEYS[(k.name.charCodeAt(0)||0)%COLORKEYS.length];
@@ -1062,14 +1101,8 @@ $('#kids').addEventListener('click',function(e){
   if(vf){
     var u=cloud.auth&&cloud.auth.currentUser;if(!u)return;var act=vf.dataset.verify;
     if(act==='out'){cloud.auth.signOut();return}
-    if(act==='send'){vf.disabled=true;u.sendEmailVerification({url:location.origin+location.pathname}).then(function(){toast('נשלח מייל אימות ל־'+u.email+'. כדאי לבדוק גם בספאם');vf.disabled=false},function(err){vf.disabled=false;toast(err&&err.code==='auth/too-many-requests'?'כבר נשלח מייל. נסה שוב בעוד כמה דקות':'השליחה נכשלה')});return}
-    vf.disabled=true;
-    u.reload().then(function(){return u.getIdToken(true)}).then(function(){
-      var cu=cloud.auth.currentUser;vf.disabled=false;
-      if(cu&&cu.emailVerified){toast('המייל אומת');stopCloud();startCloud(cu)}
-      else toast('עדיין לא אומת. פתח את הקישור שנשלח למייל, ואז נסה שוב');
-    },function(){vf.disabled=false;toast('הבדיקה נכשלה. בדוק חיבור לאינטרנט')});
-    return;
+    if(act==='send'){sendVerify(vf);return}
+    checkVerify(false);return;
   }
   var t;
   if((t=e.target.closest('[data-open]'))){openKid(t.dataset.open);return}
