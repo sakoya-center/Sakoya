@@ -35,7 +35,8 @@ service cloud.firestore {
 
       match /{coll}/{doc} {
         allow read: if isOwner(kid) || isMember(kid);
-        allow write: if isOwner(kid) || (isMember(kid) && !isViewer(kid));
+        // יומן שימוש ומצב דוגמה: גם מי שבצפייה בלבד רושם לחיצות ומדגים
+        allow write: if isOwner(kid) || (isMember(kid) && (!isViewer(kid) || coll in ['logs', 'live']));
       }
     }
 
