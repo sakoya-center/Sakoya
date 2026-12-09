@@ -89,6 +89,11 @@ footer{text-align:center;color:var(--soft);font-size:14px;margin-top:34px}
 .row input[type=checkbox]{width:24px;height:24px;accent-color:var(--rose);flex:none}
 .row .nm{flex:1;cursor:pointer}
 .row.unsel .nm{color:var(--soft)}
+.qbox{display:flex;align-items:center;gap:2px;flex:none}
+.step{border:1.5px solid var(--line);background:#fff;border-radius:10px;width:32px;height:36px;font-size:18px;line-height:1;cursor:pointer;color:var(--plum);padding:0}
+.step:active{background:#fff0f4}
+@media (max-width:600px){.qty{width:72px!important;font-size:15px!important;padding:6px 4px!important}.row{gap:6px 8px;padding-inline:10px}.row{padding-block:7px}.row .nm{flex:1 1 calc(100% - 40px)}.row .qbox{margin-inline-start:30px;order:3}.row .tag{order:4}.row .notebtn{order:5;margin-inline-start:auto}.row .del{order:5;margin-inline-start:auto}.row .noteinp{order:6}.step{width:34px;height:34px}}
+.send{white-space:nowrap}
 .qty{width:92px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;font-size:16px;text-align:center;background:#fffdfb}
 .tag{border:0;border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer;min-height:32px;white-space:nowrap}
 .tag.k{background:#dff3ec;color:#1f6e5a}
@@ -424,13 +429,13 @@ function renderCats(){
         <input type="checkbox" ${st.sel[nm]?"checked":""} aria-label="${esc(nm)}">
         <span class="nm">${esc(nm)}${it.note?`<small class="inote">${esc(it.note)}</small>`:""}${note&&!open?`<small class="mynote">✎ ${esc(note)}</small>`:""}</span>
         <button class="notebtn ${open||note?"on":""}" title="להוסיף הסבר לעוזר הקניות" aria-label="הסבר">✎</button>
-        <input class="qty" value="${esc(st.qty[nm]??it.qty)}" aria-label="כמות">
+        <span class="qbox"><button class="step" data-d="-1" aria-label="פחות">−</button><input class="qty" value="${esc(st.qty[nm]??it.qty)}" aria-label="כמות"><button class="step" data-d="1" aria-label="יותר">+</button></span>
         <button class="tag ${tagCls(f)} ${ch?"changed":""}" title="לחיצה משנה את התדירות">${f==="מאגר"?"מהמאגר":f}</button>
         ${open?`<input class="noteinp" data-n="${esc(nm)}" value="${esc(note)}" placeholder="הסבר לעוזר הקניות: מותג, גודל, ריח, למי זה...">`:""}</div>`};
     const crow=c=>`<div class="row custom ${c.sel?"":"unsel"}" data-id="${c.id}">
         <input type="checkbox" ${c.sel?"checked":""} aria-label="${esc(c.name)}">
         <span class="nm">${esc(c.name)}${c.note?`<small class="mynote">${esc(c.note)}</small>`:""}</span>
-        <input class="qty" value="${esc(c.qty)}" aria-label="כמות">
+        <span class="qbox"><button class="step" data-d="-1" aria-label="פחות">−</button><input class="qty" value="${esc(c.qty)}" aria-label="כמות"><button class="step" data-d="1" aria-label="יותר">+</button></span>
         <button class="del" title="להסיר" aria-label="להסיר">×</button></div>`;
     const addOpen=st.addOpen===cat;
     return `<section class="cat ${off?"off":""}" data-c="${esc(cat)}">
@@ -490,6 +495,17 @@ function updateBar(){
 }
 
 $("#stores").addEventListener("click",e=>{const b=e.target.closest(".store");if(!b)return;st.store=b.dataset.s;renderStores();updateBar()});
+/* כמות בפלוס ומינוס: מזהה את המספר שבתחילת הכמות. בק"ג עד 2 קופצים בחצאים */
+function bump(v,d){
+  v=String(v||"").trim();const r=v.match(/^\d+(?:\.\d+)?\s*[–-]\s*(\d+(?:\.\d+)?)(.*)$/); // טווח כמו 1–1.5: ממשיכים מהגבוה
+  const m=r?[v,r[1],r[2]]:v.match(/^(\d+(?:\.\d+)?)(.*)$/);
+  if(!m)return d>0?(v?"2 × "+v:"2"):v;
+  const n=parseFloat(m[1]),rest=m[2],kg=/ק"ג|קילו/.test(rest),stp=kg&&(d>0?n<2:n<=2)?.5:1;
+  const nn=Math.round((n+d*stp)*10)/10;
+  if(nn<=0)return v;
+  if(nn===1&&/^ × /.test(rest))return rest.slice(3);
+  return nn+rest;
+}
 function catCount(cat){const c=cat.dataset.c;return items.filter(x=>x.cat===c&&st.sel[x.name]).length+st.custom.filter(x=>x.cat===c&&x.sel).length}
 $("#cats").addEventListener("click",e=>{
   const cat=e.target.closest(".cat");if(!cat)return;const c=cat.dataset.c;
@@ -505,6 +521,10 @@ $("#cats").addEventListener("click",e=>{
     const r=[...document.querySelectorAll(".row.custom")].pop();if(r)Ann.visit(r,"מוצר חדש! אני חייבת לרחרח אותו.");return}
   if(e.target.closest(".addform"))return;
   const crow=e.target.closest(".row.custom");
+  const stp=e.target.closest(".step");
+  if(stp){const r=stp.closest(".row"),inp=r.querySelector(".qty"),nv=bump(inp.value,+stp.dataset.d);if(nv===inp.value)return;inp.value=nv;
+    if(r.classList.contains("custom")){const x=st.custom.find(y=>y.id===r.dataset.id);if(x)x.qty=nv}else st.qty[r.dataset.n]=nv;
+    updateBar();return}
   if(crow){const x=st.custom.find(y=>y.id===crow.dataset.id);if(!x)return;
     if(e.target.closest(".del")){st.custom=st.custom.filter(y=>y!==x);renderCats();return}
     if(e.target.classList.contains("qty"))return;
