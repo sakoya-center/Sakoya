@@ -161,7 +161,24 @@ footer .annToggle{margin-top:10px}
 .bar .sum{color:var(--soft);font-size:15px}
 @media (max-width:600px){.bar{padding:10px 12px;padding-left:72px;gap:8px}.bar .sum{font-size:13px;line-height:1.3}.bar .send{padding:12px 16px;font-size:16px}}
 .send{border:0;border-radius:16px;padding:14px 22px;background:linear-gradient(135deg,var(--rose),var(--plum));color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;min-height:50px;display:inline-flex;align-items:center}
-.send[aria-disabled=true]{opacity:.45;pointer-events:none}
+.send[aria-disabled=true]{opacity:.45}
+button.send{border:0}
+.sheet{position:fixed;inset:0;background:rgba(43,29,46,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet-in{background:#fff;width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 0;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px)}}
+.sheet-in h2{margin:0 0 4px;font-size:26px}
+.rv-top{color:var(--soft);margin-bottom:10px}
+.rv-sec{border-top:1px solid var(--line);padding:10px 0}
+.rv-sec h3{margin:0 0 6px;font-size:16px;color:var(--plum)}
+.rv-sec ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.rv-sec li{display:flex;justify-content:space-between;gap:12px}
+.rv-sec li span:last-child{color:var(--soft);white-space:nowrap}
+.rv-sec li.chg span:last-child{color:var(--gold);font-weight:700}
+.rv-sec small{display:block;color:var(--plum);font-size:13px}
+.rv-sec p{margin:0;white-space:pre-wrap}
+.sheet-acts{position:sticky;bottom:0;background:#fff;display:flex;gap:10px;align-items:center;padding:12px 0 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.sheet-acts .send{flex:1 1 220px;justify-content:center}
 .done{text-align:center;padding:40px 10px}
 .done h2{font-size:30px;margin:6px 0}
 .done p{color:var(--soft);max-width:480px;margin:8px auto}
@@ -236,7 +253,17 @@ footer .annToggle{margin-top:10px}
 
 <div class="bar hidden" id="bar">
   <span class="sum" id="sum"></span>
-  <a class="send" id="sendBtn" target="_blank" rel="noopener">שלחי לעוזר הקניות 💗</a>
+  <button class="send" id="reviewBtn">לסקירה ושליחה 💗</button>
+</div>
+<div class="sheet hidden" id="review" role="dialog" aria-modal="true" aria-labelledby="revTitle">
+  <div class="sheet-in">
+    <h2 class="serif" id="revTitle">רגע לפני ששולחים</h2>
+    <div id="revBody"></div>
+    <div class="sheet-acts">
+      <a class="send" id="sendBtn" target="_blank" rel="noopener">שלחי לעוזר הקניות 💗</a>
+      <button class="back" id="revBack">חזרה לעריכה</button>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <div id="ann" class="idle" role="button" aria-label="אן, הכלבה שלנו. לחיצה מלטפת אותה" tabindex="0"><div id="annBub" aria-live="polite"></div><div class="face"><img src="ann.webp" alt="אן" draggable="false"></div></div>
@@ -458,7 +485,7 @@ function updateBar(){
   const n=chosen().length+chosenCustom().length,pl=hasPlan(),ok=st.store&&(n||pl);
   const what=(st.onlyPlan?"רק הבקשה המיוחדת":`${n} מוצרים`)+(pl&&!st.onlyPlan?" + בקשה מיוחדת":"");
   $("#sum").textContent=st.store?`${what} · ${st.store}`:`${what} · עוד לא נבחרה רשת`;
-  const b=$("#sendBtn");b.setAttribute("aria-disabled",String(!ok));b.href=ok?url():"#";
+  $("#reviewBtn").setAttribute("aria-disabled",String(!ok));$("#sendBtn").href=ok?url():"#";
   save();
 }
 
@@ -512,8 +539,33 @@ $("#onlyPlan").addEventListener("change",e=>{st.onlyPlan=e.target.checked;$("#ca
 $("#allDefault").addEventListener("click",()=>{const k={store:st.store,extra:st.extra,plan:st.plan,onlyPlan:st.onlyPlan,custom:st.custom,deals:st.deals};st=freshState();Object.assign(st,k);renderCats();toast("חזרנו לברירת המחדל")});
 $("#clearAll").addEventListener("click",()=>{items.forEach(it=>st.sel[it.name]=false);st.custom.forEach(c=>c.sel=false);renderCats()});
 
+/* ---- סקירה לפני שליחה ---- */
+function canSend(){return st.store&&(chosen().length||chosenCustom().length||hasPlan())}
+function renderReview(){
+  const c=chosen(),cc=chosenCustom(),sec=(h,inner)=>`<div class="rv-sec"><h3>${h}</h3>${inner}</div>`;
+  let o=`<div class="rv-top">${esc(st.store)} · ${c.length+cc.length} מוצרים · מבצעים: ${st.deals==="ask"?"רק להתריע":"לבחור לבד את המשתלם"}</div>`;
+  ORDER_CATS.forEach(cat=>{const l=c.filter(it=>it.cat===cat);if(!l.length)return;
+    o+=sec(`${esc(cat)} (${l.length})`,"<ul>"+l.map(it=>{const q=st.qty[it.name]??it.qty,n=(st.note[it.name]||"").trim();
+      return `<li class="${q!==it.qty?"chg":""}"><span>${esc(it.name)}${n?`<small>✎ ${esc(n)}</small>`:""}</span><span>${esc(q)}</span></li>`}).join("")+"</ul>")});
+  if(cc.length)o+=sec("✨ חדשים שהוספתי","<ul>"+cc.map(x=>`<li><span>${esc(x.name)} · ${esc(x.cat)}${x.note.trim()?`<small>${esc(x.note.trim())}</small>`:""}</span><span>${esc(x.qty||"1")}</span></li>`).join("")+"</ul>");
+  if(hasPlan())o+=sec("🍳 בקשה מיוחדת",`<p>${esc(st.plan.trim())}</p>`);
+  if(st.extra.trim())o+=sec("עוד משהו",`<p>${esc(st.extra.trim())}</p>`);
+  if(st.skip.length&&!st.onlyPlan)o+=sec("מדלגים הפעם",`<p>${st.skip.map(esc).join(", ")}</p>`);
+  const fc=items.filter(it=>st.freq[it.name]&&st.freq[it.name]!==it.freq);
+  if(fc.length)o+=sec("משנים תדירות ברשימה","<ul>"+fc.map(it=>`<li><span>${esc(it.name)}</span><span>${esc(st.freq[it.name])}</span></li>`).join("")+"</ul>");
+  $("#revBody").innerHTML=o;
+}
+function closeReview(){$("#review").classList.add("hidden");$("#reviewBtn").focus()}
+$("#reviewBtn").addEventListener("click",()=>{
+  if(!canSend()){toast(st.onlyPlan?"בחרי רשת וכתבי מה מתכננים":"בחרי רשת וסמני לפחות מוצר אחד");return}
+  renderReview();$("#review").classList.remove("hidden");$("#review .sheet-in").scrollTop=0;$("#sendBtn").focus();
+});
+$("#revBack").addEventListener("click",closeReview);
+$("#review").addEventListener("click",e=>{if(e.target.id==="review")closeReview()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#review").classList.contains("hidden"))closeReview()});
 $("#sendBtn").addEventListener("click",e=>{
-  if(!st.store||!(chosen().length||chosenCustom().length||hasPlan())){e.preventDefault();toast(st.onlyPlan?"בחרי רשת וכתבי מה מתכננים":"בחרי רשת וסמני לפחות מוצר אחד");return}
+  if(!canSend()){e.preventDefault();return}
+  $("#review").classList.add("hidden");
   const p=buildPrompt();let copied=false;try{navigator.clipboard.writeText(p).then(()=>{copied=true}).catch(()=>{})}catch(_){}
   const long=tooLong();
   $("#doneLong").classList.toggle("hidden",!long);$("#doneNormal").classList.toggle("hidden",long);
