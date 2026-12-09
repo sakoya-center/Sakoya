@@ -67,7 +67,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=17;
+var APP_VERSION=18;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -1320,7 +1320,8 @@ function resizeFile(file,meta,cb){
 /* ---------- ARASAAC ---------- */
 var AR_API='https://api.arasaac.org/v1/pictograms/he/search/',AR_IMG='https://static.arasaac.org/pictograms/';
 function arSearch(q,cb,fail){
-  fetch(AR_API+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){cb(Array.isArray(j)?j.slice(0,24):[])},function(){fail()});
+  /* כשאין תוצאות, ארסאאק מחזיר שגיאה 404. זו לא בעיית אינטרנט אלא פשוט "לא נמצא" */
+  fetch(AR_API+encodeURIComponent(q)).then(function(r){if(r.status===404)return [];if(!r.ok)throw 0;return r.json()}).then(function(j){cb(Array.isArray(j)?j.slice(0,24):[])},function(){fail()});
 }
 function arTake(pid,cb){
   fetch(AR_IMG+pid+'/'+pid+'_300.png').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
@@ -1329,7 +1330,7 @@ function arTake(pid,cb){
 }
 
 function arFind(word){
-  return fetch(AR_API+encodeURIComponent(word)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return Array.isArray(j)&&j[0]?String(j[0]._id):''});
+  return fetch(AR_API+encodeURIComponent(word)).then(function(r){if(r.status===404)return [];if(!r.ok)throw 0;return r.json()}).then(function(j){return Array.isArray(j)&&j[0]?String(j[0]._id):''});
 }
 var arCache={};
 function arData(pid){
