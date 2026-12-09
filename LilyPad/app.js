@@ -67,7 +67,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=18;
+var APP_VERSION=19;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -328,6 +328,7 @@ function renderLogin(msg){
     '<label for="lgPass">סיסמה</label><input type="password" id="lgPass" name="password" autocomplete="current-password" dir="ltr">'+
     '<p class="err" id="lgErr" role="alert">'+esc(msg||'')+'</p>'+
     '<button class="btn primary" type="submit" id="lgGo">כניסה עם סיסמה</button>'+
+    '<button class="btn" type="button" id="lgForgot" style="border:0;background:none;color:var(--accent);min-height:36px;align-self:flex-start;padding:0">שכחתי את הסיסמה</button>'+
     '<p class="help" style="margin:14px 0 6px">אין סיסמה? אפשר להיכנס בלי:</p>'+
     '<button class="btn" type="button" id="lgLink">שלח לי קישור כניסה למייל</button>'+
     '<button class="btn" type="button" id="lgGoogle" style="margin-top:8px">כניסה עם חשבון גוגל</button>'+
@@ -353,6 +354,17 @@ function renderLogin(msg){
     },function(err){
       b.disabled=false;var c=err&&err.code||'';
       errBox(c==='auth/operation-not-allowed'?'כניסה בקישור עדיין לא מופעלת בפיירבייס.':c==='auth/unauthorized-continue-uri'?'הכתובת הזאת לא מאושרת בפיירבייס (Authorized domains).':c==='auth/network-request-failed'?'אין חיבור לאינטרנט.':'שליחת הקישור נכשלה.');
+    });
+  };
+  $('#lgForgot').onclick=function(){
+    var mail=$('#lgMail').value.trim();
+    if(!mail||mail.indexOf('@')<1){errBox('כתוב קודם את כתובת המייל שלך, ואז לחץ שוב על "שכחתי את הסיסמה".');$('#lgMail').focus();return}
+    var b=$('#lgForgot');b.disabled=true;errBox('');
+    cloud.auth.sendPasswordResetEmail(mail,{url:location.origin+location.pathname}).then(function(){
+      b.disabled=false;$('#lgErr').style.color='var(--ok,#1a7f37)';errBox('אם יש חשבון עם המייל הזה, נשלח אליו קישור לבחירת סיסמה חדשה. כדאי לבדוק גם בספאם.');
+    },function(err){
+      b.disabled=false;var c=err&&err.code||'';
+      errBox(c==='auth/invalid-email'?'כתובת המייל לא תקינה.':c==='auth/network-request-failed'?'אין חיבור לאינטרנט.':c==='auth/too-many-requests'?'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.':'שליחת הקישור נכשלה.');
     });
   };
   $('#lgGoogle').onclick=function(){
@@ -566,9 +578,16 @@ function guard(fn){
 function pinPad(ok){
   modal('<h2>קוד נעילה</h2><p class="help">כתוב את הקוד כדי להמשיך.</p><div class="pindots" id="pd"><i></i><i></i><i></i><i></i></div>'+
     '<div class="pinpad" id="pp">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(n){return n===''?'<span></span>':'<button class="btn" type="button" data-n="'+n+'">'+n+'</button>'}).join('')+'</div>'+
-    '<div class="actions"><button class="btn grow" id="pX">ביטול</button></div>',
+    '<div class="actions"><button class="btn" id="pForgot">שכחתי את הקוד</button><button class="btn grow" id="pX">ביטול</button></div>',
   function(el,close){
     var v='';
+    $('#pForgot',el).onclick=function(){
+      if(cloud.on){
+        var f=$('#pForgot',el);
+        if(!f.classList.contains('armed')){f.classList.add('armed');f.textContent='הקוד יבוטל ותצטרך להתחבר מחדש. לחץ שוב';return}
+        dev.pin='';saveDev();close();cloud.auth.signOut();toast('הקוד בוטל. התחבר מחדש כדי להמשיך');
+      }else toast('במצב מקומי אי אפשר לאפס את הקוד');
+    };
     function draw(){each(el.querySelectorAll('#pd i'),function(x,i){x.classList.toggle('on',i<v.length)})}
     $('#pX',el).onclick=close;
     $('#pp',el).onclick=function(e){
@@ -1683,7 +1702,7 @@ function openSettings(){
       '<div class="row"><button class="btn" id="sInstall" hidden>התקן עכשיו</button><button class="btn" id="sCopyUrl">העתק כתובת</button></div></div>'+
     '<div class="col"><span class="fl">גיבוי לקובץ</span><p class="help">הקובץ כולל את כל הילדים, הלוחות והתמונות. מומלץ לשמור גיבוי מדי פעם, גם כשהנתונים בענן.</p>'+
       '<div class="row"><button class="btn" id="sExport">שמור גיבוי לקובץ</button><label class="btn" for="sImpFile" style="cursor:pointer">הוסף מקובץ גיבוי</label><input type="file" id="sImpFile" accept=".json,application/json" hidden></div></div>'+
-    (cloud.on?'<div class="col"><span class="fl">חשבון</span><p class="help" id="sUser"></p><div class="row"><button class="btn" id="sOut">התנתק</button></div></div>':'')+
+    (cloud.on?'<div class="col"><span class="fl">חשבון</span><p class="help" id="sUser"></p><div class="row"><button class="btn" id="sReset">שלח לי קישור לסיסמה חדשה</button><button class="btn" id="sOut">התנתק</button></div></div>':'')+
     '<p class="credit">סימבולים מ-<a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (ממשלת אראגון, יוצר: Sergio Palao) ברישיון CC BY-NC-SA. מותר להשתמש בהם ללא מטרות רווח עם ציון המקור.</p>'+
     '<div class="actions"><button class="btn primary grow" id="sClose">סגור</button></div>'+
     '<p class="help" style="text-align:center;margin-top:10px">גרסה '+APP_VERSION+'</p>',
@@ -1715,6 +1734,7 @@ function openSettings(){
     if(cloud.on){
       q('#sUser').textContent='מחובר כ-'+(cloud.user&&cloud.user.email||'');
       q('#sOut').onclick=function(){close();cloud.auth.signOut()};
+      q('#sReset').onclick=function(){var m=cloud.user&&cloud.user.email;if(!m)return;cloud.auth.sendPasswordResetEmail(m,{url:location.origin+location.pathname}).then(function(){toast('נשלח קישור ל־'+m+'. כדאי לבדוק גם בספאם')},function(){toast('שליחת הקישור נכשלה')})};
     }
     q('#sClose').onclick=close;
   });
