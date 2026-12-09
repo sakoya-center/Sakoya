@@ -24,7 +24,15 @@ TPL.daily={name:'שגרת יום',cols:3,c:[['לקום','⏰','green'],['לצח�
 TPL.clothes={name:'בגדים',cols:3,c:[['חולצה','👕','orange'],['מכנסיים','👖','orange'],['שמלה','👗','orange'],['נעליים','👟','orange'],['גרביים','🧦','orange'],['כובע','🧢','orange'],['מעיל','🧥','orange'],['משקפיים','👓','orange'],['בגד ים','🩱','orange']]};
 TPL.body={name:'גוף',cols:3,c:[['ראש','🧑','yellow'],['עיניים','👁️','yellow'],['אוזניים','👂','yellow'],['אף','👃','yellow'],['פה','👄','yellow'],['שיניים','🦷','yellow'],['יד','✋','yellow'],['רגל','🦶','yellow']]};
 TPL.play={name:'משחקים',cols:3,c:[['כדור','⚽','orange'],['מכונית','🚗','orange'],['קוביות','🧱','orange'],['פאזל','🧩','orange'],['בלון','🎈','orange'],['לצייר','🎨','green'],['לשיר','🎵','green'],['לקרוא ספר','📖','green'],['טאבלט','📱','orange']]};
-TPL.animals={name:'חיות',cols:3,c:[['כלב','🐶','orange'],['חתול','🐱','orange'],['דג','🐟','orange'],['ציפור','🐦','orange'],['סוס','🐴','orange'],['פרה','🐄','orange'],['ארנב','🐰','orange'],['פיל','🐘','orange'],['אריה','🦁','orange'],['קוף','🐵','orange']]};
+TPL.a_pets={name:'חיות בית',cols:4,c:[['כלב','🐶','orange'],['חתול','🐱','orange'],['ארנב','🐰','orange'],['אוגר','🐹','orange'],['עכבר','🐭','orange'],['דג זהב','🐠','orange'],['תוכי','🦜','orange'],['צב','🐢','orange'],['גור כלבים','🐕','orange'],['חתלתול','🐈','orange']]};
+TPL.a_farm={name:'חיות משק',cols:4,c:[['פרה','🐄','orange'],['סוס','🐴','orange'],['חמור','🫏','orange'],['כבשה','🐑','orange'],['עז','🐐','orange'],['חזיר','🐖','orange'],['תרנגול','🐓','orange'],['תרנגולת','🐔','orange'],['אפרוח','🐥','orange'],['ברווז','🦆','orange'],['הודו','🦃','orange'],['ביצה','🥚','orange']]};
+TPL.a_wild={name:'ספארי וג׳ונגל',cols:4,c:[['אריה','🦁','orange'],['נמר','🐯','orange'],['פיל','🐘','orange'],['ג׳ירפה','🦒','orange'],['זברה','🦓','orange'],['קוף','🐵','orange'],['גורילה','🦍','orange'],['היפופוטם','🦛','orange'],['קרנף','🦏','orange'],['תנין','🐊','orange'],['גמל','🐪','orange'],['קנגורו','🦘','orange']]};
+TPL.a_forest={name:'יער',cols:4,c:[['דוב','🐻','orange'],['שועל','🦊','orange'],['זאב','🐺','orange'],['צבי','🦌','orange'],['קיפוד','🦔','orange'],['סנאי','🐿️','orange'],['בונה','🦫','orange'],['עטלף','🦇','orange'],['ינשוף','🦉','orange'],['פנדה','🐼','orange'],['דביבון','🦝','orange'],['בואש','🦨','orange']]};
+TPL.a_sea={name:'חיות ים',cols:4,c:[['דג','🐟','orange'],['כריש','🦈','orange'],['לווייתן','🐳','orange'],['דולפין','🐬','orange'],['תמנון','🐙','orange'],['סרטן','🦀','orange'],['מדוזה','🪼','orange'],['כלב ים','🦭','orange'],['פינגווין','🐧','orange'],['שרימפס','🦐','orange'],['צדפה','🐚','orange'],['צפרדע','🐸','orange']]};
+TPL.a_birds={name:'ציפורים',cols:4,c:[['ציפור','🐦','orange'],['יונה','🕊️','orange'],['תוכי','🦜','orange'],['ינשוף','🦉','orange'],['נשר','🦅','orange'],['טווס','🦚','orange'],['פלמינגו','🦩','orange'],['ברבור','🦢','orange'],['פינגווין','🐧','orange'],['אפרוח','🐥','orange'],['ברווז','🦆','orange'],['קן','🪺','orange']]};
+TPL.a_bugs={name:'חרקים וזוחלים',cols:4,c:[['פרפר','🦋','orange'],['דבורה','🐝','orange'],['נמלה','🐜','orange'],['חיפושית','🪲','orange'],['פרת משה רבנו','🐞','orange'],['זבוב','🪰','orange'],['יתוש','🦟','orange'],['עכביש','🕷️','orange'],['שבלול','🐌','orange'],['תולעת','🪱','orange'],['נחש','🐍','orange'],['לטאה','🦎','orange']]};
+TPL.a_dino={name:'דינוזאורים',cols:4,c:[['דינוזאור','🦖','orange'],['טירנוזאורוס','🦖','orange'],['ברכיוזאורוס','🦕','orange'],['ביצת דינוזאור','🥚','orange'],['עצם','🦴','orange'],['הר געש','🌋','orange']]};
+TPL.animals={name:'חיות',cols:4,sub:['a_pets','a_farm','a_wild','a_forest','a_sea','a_birds','a_bugs','a_dino'],c:[['חיות בית','🏠','orange','@a_pets'],['חיות משק','🚜','orange','@a_farm'],['ספארי וג׳ונגל','🌴','orange','@a_wild'],['יער','🌲','orange','@a_forest'],['חיות ים','🌊','orange','@a_sea'],['ציפורים','🐦','orange','@a_birds'],['חרקים וזוחלים','🐞','orange','@a_bugs'],['דינוזאורים','🦖','orange','@a_dino']]};
 TPL.colors={name:'צבעים',cols:3,c:[['אדום','🔴','red'],['כחול','🔵','blue'],['צהוב','🟡','yellow'],['ירוק','🟢','green'],['כתום','🟠','orange'],['סגול','🟣','purple'],['חום','🟤','gray'],['שחור','⚫','gray'],['לבן','⚪','gray']]};
 TPL.numbers={name:'מספרים',cols:5,c:[['אחד','1️⃣','blue'],['שניים','2️⃣','blue'],['שלושה','3️⃣','blue'],['ארבעה','4️⃣','blue'],['חמישה','5️⃣','blue'],['שישה','6️⃣','blue'],['שבעה','7️⃣','blue'],['שמונה','8️⃣','blue'],['תשעה','9️⃣','blue'],['עשרה','🔟','blue']]};
 TPL.questions={name:'שאלות',cols:3,c:[['מה','❓','purple'],['איפה','📍','purple'],['מי','👤','purple'],['מתי','⏰','purple'],['למה','🤔','purple'],['כמה','🔢','purple'],['אפשר','🙏','purple'],['איך','❔','purple']]};
@@ -67,7 +75,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=19;
+var APP_VERSION=20;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -254,6 +262,10 @@ function renderCore(){
   if(!core.length){el.hidden=false;el.style.setProperty('--cols',1);el.innerHTML='<button class="btn coreadd" data-coresetup="1">＋ הוספת שורת ליבה: מילים שמופיעות בכל הלוחות באותו מקום בדיוק</button>';return}
   var cols=k.coreCols||Math.min(8,Math.max(4,core.length));
   el.style.setProperty('--cols',cols);
+  /* מעט מילים בשורה: התאים בגודל של תאי הלוח, ולא מתמתחים לכל הרוחב */
+  var bc=b&&b.kind!=='scene'?b.cols:0;
+  el.style.maxWidth='';el.style.marginInline='';
+  if(bc&&cols<bc){var gw=$('#grid').clientWidth||el.parentNode.clientWidth;el.style.maxWidth=Math.round(gw*cols/bc+16)+'px';el.style.marginInline='0 auto'}
   var h=(ed?'<div class="corehead"><span>שורת ליבה: מופיעה בכל הלוחות של '+esc(k.name)+' באותו מקום</span><button class="btn" data-coresetup="1">הגדרות שורת ליבה</button></div>':'')+core.map(function(c){return cellHTML(c,true)}).join('');
   if(ed&&core.length<16)h+='<div class="cw"><button class="cell add" data-coreadd="1" aria-label="הוסף מילה לשורת הליבה"><span class="sym">+</span><span class="lbl">הוסף</span></button></div>';
   el.innerHTML=h;el.hidden=false;
@@ -489,6 +501,7 @@ function onCellClick(e){
   tapCell(hit.c,el,hit.core);
 }
 ['#grid','#coreTop','#coreBot'].forEach(function(s){$(s).addEventListener('click',onCellClick)});
+var rzT=0;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){if(kid())renderCore()},150)});
 /* לחיצה ארוכה במצב שימוש: חלון נטיות (זכר, נקבה, רבים, רבות) */
 (function(){
   var tm=0,sx=0,sy=0;
@@ -850,7 +863,7 @@ function openCoreSetup(){
     '<span class="fl">אילו מילים?</span><div class="corepick" id="cpk">'+CORE_SUG.map(function(s,i){var on=has?!!have[s[0]]:i<8;return '<label class="cpi c-'+s[2]+'"><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+'><span>'+s[1]+'</span>'+esc(s[0])+'</label>'}).join('')+'</div>'+
     (has?'<p class="help">מילים שהוספת בעצמך לשורה נשארות. מילה מהרשימה שתבטל תוסר.</p>':'')+
     '<div class="row"><div class="col" style="flex:1"><label for="cpPos">מיקום</label><select id="cpPos"><option value="top">מעל הלוח</option><option value="bottom">מתחת ללוח</option></select></div>'+
-    '<div class="col" style="flex:1"><label for="cpCols">מילים בשורה</label><select id="cpCols"><option value="0">אוטומטי</option>'+[4,5,6,7,8,9,10].map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join('')+'</select></div></div>'+
+    '<div class="col" style="flex:1"><label for="cpCols">מילים בשורה</label><select id="cpCols"><option value="0">אוטומטי</option>'+[2,3,4,5,6,7,8,9,10].map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join('')+'</select></div></div>'+
     '<label class="switch"><span>להחליף לסימבולים מארסאאק <span class="help">(דורש אינטרנט)</span></span><input type="checkbox" id="cpAr" checked></label>'+
     '<label class="switch"><span>להסתיר את המילים האלה בתוך הלוחות עצמם <span class="help">(כדי שיופיעו רק במקום הקבוע. אפשר להחזיר בכל רגע)</span></span><input type="checkbox" id="cpHide"></label>'+
     '<div class="actions">'+(has?'<button class="btn danger" id="cpDel">הסר את שורת הליבה</button>':'')+'<button class="btn" id="cpX">ביטול</button><button class="btn primary grow" id="cpGo">שמור</button></div>',
@@ -1141,7 +1154,7 @@ function addExtras(childId,linkHome){
   var made=[],base=Date.now();
   EXTRA.forEach(function(key,i){
     if(have[TPL[key].name])return;
-    var b=instantiate(key,childId,{},base+i);b.cells.forEach(function(c){c.link=''});
+    var b=instTree(key,childId,base+i*20);
     data.boards[b.id]=b;persist('boards',b.id);made.push({key:key,b:b});
   });
   if(!k.home||!data.boards[k.home]){
@@ -1161,8 +1174,18 @@ function addExtras(childId,linkHome){
   }
   return made.length;
 }
+/* לוח עם תת-לוחות (למשל חיות לפי קטגוריות): יוצרים קודם את התת-לוחות ומקשרים אליהם */
+function subMap(key,childId,base){
+  var map={},t=TPL[key];
+  (t.sub||[]).forEach(function(s,i){var sb=instantiate(s,childId,{},base+1+i);data.boards[sb.id]=sb;persist('boards',sb.id);map[s]=sb.id});
+  return map;
+}
+function instTree(key,childId,order){
+  var map=subMap(key,childId,order),b=instantiate(key,childId,map,order);
+  b.cells.forEach(function(c){if(!c.link||!data.boards[c.link])c.link=''});return b;
+}
 function addTemplate(key,childId){
-  var b=instantiate(key,childId,{},Date.now());b.cells.forEach(function(c){c.link=''});
+  var b=instTree(key,childId,Date.now());
   data.boards[b.id]=b;persist('boards',b.id);
   var k=data.children[childId];if(k&&!k.home){k.home=b.id;persist('children',childId)}
   return b.id;
@@ -1275,13 +1298,23 @@ function openBoards(){
     if(readOnly(k))Array.prototype.forEach.call(el.querySelectorAll('.col'),function(c){c.hidden=true});
     function list(){
       var bs=kidBoards(k.id);
-      $('#bl',el).innerHTML=bs.length?bs.map(function(b){
+      $('#bl',el).innerHTML=bs.length?bs.map(function(b,i){
         var main='<button class="btn" style="flex:1 1 0;min-width:0;width:auto" data-b="'+esc(b.id)+'"'+(b.id===ui.cur?' aria-current="true"':'')+'><span>'+esc(b.name)+'</span>'+(b.id===k.home?'<span class="badge">ראשי</span>':'<span style="color:var(--muted);font-weight:500">'+({schedule:'סדר יום · ',firstthen:'קודם ואחר כך · ',scene:'סצנה · '}[b.kind]||'')+b.cells.length+(b.kind==='scene'?' אזורים':' תאים')+'</span>')+'</button>';
-        return readOnly(k)?main:'<div style="display:flex;gap:6px;align-items:stretch">'+main+'<button class="btn danger" type="button" data-delb="'+esc(b.id)+'" aria-label="מחק את הלוח '+esc(b.name)+'" title="מחק לוח" style="flex:0 0 auto;width:auto;min-width:52px;padding:0 12px">🗑</button></div>';
+        var mv='<button class="btn" type="button" data-mvb="'+esc(b.id)+'" data-dir="-1" aria-label="להעלות את '+esc(b.name)+'" title="למעלה" style="flex:0 0 auto;width:auto;min-width:44px;padding:0 8px"'+(i===0?' disabled':'')+'>▲</button><button class="btn" type="button" data-mvb="'+esc(b.id)+'" data-dir="1" aria-label="להוריד את '+esc(b.name)+'" title="למטה" style="flex:0 0 auto;width:auto;min-width:44px;padding:0 8px"'+(i===bs.length-1?' disabled':'')+'>▼</button>';
+        return readOnly(k)?main:'<div style="display:flex;gap:6px;align-items:stretch">'+main+mv+'<button class="btn danger" type="button" data-delb="'+esc(b.id)+'" aria-label="מחק את הלוח '+esc(b.name)+'" title="מחק לוח" style="flex:0 0 auto;width:auto;min-width:52px;padding:0 12px">🗑</button></div>';
       }).join(''):'<p class="help">אין עדיין לוחות.</p>';
     }
     list();
     el.addEventListener('click',function(e){
+      var mvb=e.target.closest('[data-mvb]');
+      if(mvb){
+        var bs=kidBoards(k.id),i=bs.findIndex(function(x){return x.id===mvb.dataset.mvb}),j=i+(+mvb.dataset.dir);
+        if(i<0||j<0||j>=bs.length)return;
+        var t=bs[i];bs[i]=bs[j];bs[j]=t;
+        var base=Date.now();bs.forEach(function(x,n){var o=base+n;if(x.order!==o){x.order=o;persist('boards',x.id)}});
+        list();var f=el.querySelector('[data-mvb="'+CSS.escape(mvb.dataset.mvb)+'"][data-dir="'+mvb.dataset.dir+'"]');if(f&&!f.disabled)f.focus();
+        return;
+      }
       var db=e.target.closest('[data-delb]');
       if(db){
         var bb=data.boards[db.dataset.delb];if(!bb)return;
@@ -1840,8 +1873,22 @@ function ensureSpeak(p){
     if(c&&!c.sf){c.sf=1;persist('boards',b.id)}
   });
 }
+/* לוח החיות הישן (10 חיות בלי שינויים) מוחלף בלוח החדש לפי קטגוריות */
+var OLD_ANIMALS='כלב,חתול,דג,ציפור,סוס,פרה,ארנב,פיל,אריה,קוף';
+function upgradeAnimals(){
+  Object.keys(data.children).forEach(function(kidId){
+    var k=data.children[kidId];if(readOnly(k))return;
+    kidBoards(kidId).forEach(function(b){
+      if(b.name!=='חיות'||b.kind||b.cells.some(function(c){return c.link||c.img||c.aud}))return;
+      if(b.cells.map(function(c){return c.label}).join(',')!==OLD_ANIMALS)return;
+      var nb=instTree('animals',kidId,(b.order||Date.now()));
+      b.cells=nb.cells;b.cols=nb.cols;persist('boards',b.id);
+    });
+  });
+}
 function runPresets(){
   if(presetRan)return;presetRan=true;
+  setTimeout(function(){try{upgradeAnimals();reconcile();render()}catch(e){}},1500);
   presetMarker(function(done){
     if(done===null){presetRan=false;return}
     var changed=false;
