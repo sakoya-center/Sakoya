@@ -121,9 +121,12 @@ textarea{width:100%;min-height:80px;border:1.5px solid var(--line);border-radius
 .addform .ok{border:0;border-radius:10px;padding:9px 16px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer;min-height:42px}
 .addform .cancel{border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;background:#fff;cursor:pointer;min-height:42px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.seg button{flex:1 1 180px;border:2px solid var(--line);background:#fffdfb;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px;text-align:start}
+.seg button{flex:1 1 140px;border:2px solid var(--line);background:#fffdfb;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px;text-align:start}
 .seg button small{display:block;color:var(--soft);font-size:13px;font-weight:400}
 .seg button[aria-pressed=true]{border-color:var(--mint);background:#effaf6;font-weight:700}
+.seg button:not([aria-pressed=true]) small{display:none}
+.planOpen{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:start;font:inherit}
+.planOpen span{color:var(--rose);font-weight:700;white-space:nowrap}
 /* ---- אן ---- */
 #ann{position:fixed;left:0;top:0;width:76px;z-index:7;cursor:pointer;will-change:transform;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #ann .face{transition:transform .2s}
@@ -179,7 +182,8 @@ footer .annToggle{margin-top:10px}
     <div class="stores" id="stores"></div>
   </div>
 
-  <div class="box">
+  <button class="box planOpen" id="planOpen"><b class="serif">מבשלים, אופים או חוגגים משהו?</b><span>+ להוסיף</span></button>
+  <div class="box hidden" id="planBox">
     <b class="serif">מבשלים, אופים או חוגגים משהו?</b>
     <div class="hint">כתבי מה מתכננים, ועוזר הקניות יכין עגלה עם כל מה שצריך בשבילו, בכמויות המתאימות.</div>
     <textarea id="plan" placeholder="למשל: אני אופה עוגת שוקולד גדולה · קדרת בקר ביין ל־6 סועדים · מסיבת יום הולדת ל־34 איש, חצי ילדים"></textarea>
@@ -194,7 +198,7 @@ footer .annToggle{margin-top:10px}
 
   <div class="box">
     <b class="serif">חוסכים בכסף 💸</b>
-    <div class="hint">בזמן מילוי העגלה עוזר הקניות בודק מבצעים, ומשווה כל מחיר למה ששילמנו בפעם הקודמת. התייקרויות מופיעות תמיד בסיכום.</div>
+    <div class="hint">כשיש מבצע על מוצר מקביל, מה לעשות? התייקרויות מופיעות תמיד בסיכום.</div>
     <div class="seg" id="deals">
       <button data-v="auto">לבחור לבד את המשתלם<small>מחליף למבצע באותו גודל ובאותה רמה, ומפרט כמה נחסך</small></button>
       <button data-v="ask">רק להתריע לי<small>מכניס את הרגיל, ומרכז בסיכום את המבצעים ששווה לשקול</small></button>
@@ -263,9 +267,11 @@ function freqOf(it){return st.freq[it.name]||it.freq}
 function fix(o){const d=freshState();for(const k in d)if(o[k]===undefined)o[k]=d[k];items.forEach(it=>{if(o.sel[it.name]===undefined)o.sel[it.name]=d.sel[it.name]});return o}
 function nextFreq(it){const cyc=it.freq==="מאגר"?["מאגר","לפעמים","קבוע"]:["קבוע","לפעמים"];const i=cyc.indexOf(freqOf(it));return cyc[(i+1)%cyc.length]}
 const tagCls=f=>f==="קבוע"?"k":f==="לפעמים"?"l":"p";
+function dealsPref(){try{return localStorage.getItem("nini-deals"+SFX)||"auto"}catch(_){return "auto"}}
+function planShown(v){$("#planBox").classList.toggle("hidden",!v);$("#planOpen").classList.toggle("hidden",v)}
 function freshState(){
   const sel={};items.forEach(it=>sel[it.name]=it.freq==="קבוע");
-  return {store:null,sel,qty:{},freq:{},skip:[],extra:"",plan:"",onlyPlan:false,note:{},custom:[],deals:"auto",poolOpen:[],addOpen:null,noteOpen:null};
+  return {store:null,sel,qty:{},freq:{},skip:[],extra:"",plan:"",onlyPlan:false,note:{},custom:[],deals:dealsPref(),poolOpen:[],addOpen:null,noteOpen:null};
 }
 
 
@@ -495,11 +501,12 @@ $("#cats").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&e.target.classList.contains("noteinp")){st.noteOpen=null;renderCats()}
   if(e.key==="Enter"&&(e.target.classList.contains("a-name")||e.target.classList.contains("a-qty"))){e.preventDefault();e.target.closest(".addform").querySelector(".ok").click()}
 });
-$("#deals").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.deals=b.dataset.v;renderDeals();updateBar();Ann.say(st.deals==="auto"?"חוסכות ביחד! 💸":"אני אשים עין על המחירים.")});
+$("#deals").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.deals=b.dataset.v;try{localStorage.setItem("nini-deals"+SFX,st.deals)}catch(_){}renderDeals();updateBar();Ann.say(st.deals==="auto"?"חוסכות ביחד! 💸":"אני אשים עין על המחירים.")});
 function renderDeals(){document.querySelectorAll("#deals button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.deals)))}
 $("#search").addEventListener("input",renderCats);
 $("#extra").addEventListener("input",e=>{st.extra=e.target.value;updateBar()});
 $("#plan").addEventListener("input",e=>{st.plan=e.target.value;updateBar()});
+$("#planOpen").addEventListener("click",()=>{planShown(true);$("#plan").focus()});
 $("#planChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st.plan=b.dataset.t;$("#plan").value=st.plan;$("#plan").focus();updateBar()});
 $("#onlyPlan").addEventListener("change",e=>{st.onlyPlan=e.target.checked;$("#cats").style.opacity=st.onlyPlan?".35":"";updateBar()});
 $("#allDefault").addEventListener("click",()=>{const k={store:st.store,extra:st.extra,plan:st.plan,onlyPlan:st.onlyPlan,custom:st.custom,deals:st.deals};st=freshState();Object.assign(st,k);renderCats();toast("חזרנו לברירת המחדל")});
@@ -519,7 +526,7 @@ $("#sendBtn").addEventListener("click",e=>{
 function openOrder(resume){
   st=fix((resume&&load())||freshState());st.addOpen=null;st.noteOpen=null;
   $("#orderTitle").textContent=`הזמנה חדשה, ${NAMES[Math.floor(Math.random()*NAMES.length)]}`;
-  $("#extra").value=st.extra||"";$("#plan").value=st.plan||"";$("#onlyPlan").checked=!!st.onlyPlan;$("#cats").style.opacity=st.onlyPlan?".35":"";$("#search").value="";
+  $("#extra").value=st.extra||"";$("#plan").value=st.plan||"";planShown(!!(st.plan||st.onlyPlan));$("#onlyPlan").checked=!!st.onlyPlan;$("#cats").style.opacity=st.onlyPlan?".35":"";$("#search").value="";
   renderStores();renderDeals();renderCats();show("order");
 }
 $("#startBtn").addEventListener("click",()=>openOrder(false));
