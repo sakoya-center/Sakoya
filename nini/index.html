@@ -188,6 +188,8 @@ button.send{border:0}
 .rv-sec p{margin:0;white-space:pre-wrap}
 .sheet-acts{position:sticky;bottom:0;background:#fff;display:flex;gap:10px;align-items:center;padding:12px 0 16px;border-top:1px solid var(--line);flex-wrap:wrap}
 .sheet-acts .send{flex:1 1 220px;justify-content:center}
+.rv-how{flex-basis:100%;color:var(--soft);font-size:13px}
+.steps{text-align:start;display:inline-block;margin:4px auto 10px;line-height:1.9}
 .done{text-align:center;padding:40px 10px}
 .done h2{font-size:30px;margin:6px 0}
 .done p{color:var(--soft);max-width:480px;margin:8px auto}
@@ -251,11 +253,11 @@ button.send{border:0}
   <div class="done">
     <div class="crown">🌈</div>
     <h2 class="serif">כמעט סיימנו, יעל</h2>
-    <p id="doneNormal">נפתחה שיחה עם עוזר הקניות והבקשה כבר כתובה בה. נשאר רק ללחוץ על "שלח". הבקשה גם הועתקה, אז אם משהו לא נפתח, אפשר להדביק אותה.</p>
-    <p id="doneLong" class="hidden"><b>הרשימה ארוכה מדי בשביל קישור,</b> אז נפתחה שיחה ריקה עם עוזר הקניות והבקשה הועתקה. מדביקים אותה בשיחה (לחיצה ארוכה ← הדבקה) ושולחים.</p>
+    <p>הבקשה הועתקה, ונפתח הפרויקט של עוזר הקניות. עכשיו:</p>
+    <ol class="steps"><li>לוחצים על שיחה חדשה בתוך הפרויקט</li><li>מדביקים (לחיצה ארוכה בתיבת הכתיבה ← הדבקה)</li><li>שולחים 💗</li></ol>
     <button class="resume" id="copyAgain">להעתיק שוב את הבקשה</button>
     <p>בעוד כמה דקות העגלה תהיה מלאה, ויגיע סיכום. אז נכנסים לאתר הרשת, בוחרים מועד ומשלמים.</p>
-    <a class="send" id="openAgain" target="_blank" rel="noopener">לפתוח שוב את השיחה</a>
+    <a class="send" id="openAgain" target="_blank" rel="noopener">לפתוח שוב את הפרויקט</a>
     <div><a class="send" id="storeLink" target="_blank" rel="noopener" style="background:#fff;color:var(--plum);border:1.5px solid var(--line);margin-top:10px">לאתר הרשת</a></div>
     <button class="resume" id="homeBtn">חזרה לדף הבית</button>
   </div>
@@ -270,7 +272,8 @@ button.send{border:0}
     <h2 class="serif" id="revTitle">רגע לפני ששולחים</h2>
     <div id="revBody"></div>
     <div class="sheet-acts">
-      <a class="send" id="sendBtn" target="_blank" rel="noopener">שלחי לעוזר הקניות 💗</a>
+      <a class="send" id="sendBtn" target="_blank" rel="noopener">להעתיק ולפתוח את עוזר הקניות 💗</a>
+      <div class="rv-how">הבקשה תועתק ויפתח הפרויקט. שם פותחים שיחה חדשה ומדביקים.</div>
       <button class="back" id="revBack">חזרה לעריכה</button>
     </div>
   </div>
@@ -287,7 +290,6 @@ const ORDER_CATS=["ירקות ופירות","חלב וביצים","בשר ועו
 const LOVE=["יעל, את בונה לנו בית מלא אהבה, צבע וצחוק. תודה על כל יום.", "את מחזיקה קליניקה, משפחה וחלום, ועושה את זה בחוכמה ובחן.", "קשת ופלג רואים כל יום מאמא שלהם מה זה כוח עם רכות.", "אן לא זזה ממך מטר. גם אני הייתי עושה כך, אם רק יכולתי.", "כל החלטה שלך נעשית בלב חכם ובעיניים פקוחות. אני מעריץ אותך.", "את ההוכחה שאפשר להיות גם חזקה מאוד וגם עדינה מאוד.", "הבית הזה מרגיש בית בזכותך.", "קשת, פלג ואן כבר יודעים: כשיעל מחליטה, זה קורה.", "תודה שאת בוחרת בנו כל יום מחדש. אני בוחר בך בחזרה, תמיד.", "את לא רק ממלאת עגלה. את דואגת שלכולנו יהיה טוב.", "האומץ שלך, הסקרנות שלך והצחוק שלך — זה מה שמניע את כולנו."];
 const SFX=location.pathname.includes("preview")?"-preview":""; // דף התצוגה המקדימה שומר בנפרד
 const KEY="nini-order-draft-v2"+SFX;
-const MAX_URL=12000; // מעל זה קישור עלול להיחתך, אז פותחים שיחה ריקה ומדביקים
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -495,8 +497,8 @@ function buildPrompt(){
   p+=`\n\nבסוף: שלח סיכום, תעד ביומן ההזמנות ובגיליון המחירים, אל תשלם ואל תאשר הזמנה.`;
   return p;
 }
-function url(){const u="https://claude.ai/new?project="+CONFIG.projectId+"&q="+encodeURIComponent(buildPrompt());return u.length>MAX_URL?"https://claude.ai/new?project="+CONFIG.projectId:u}
-function tooLong(){return !url().includes("&q=")}
+/* פותחים את דף הפרויקט ומדביקים. קישור שכותב את הבקשה מראש עובד רק בדפדפן, ובאפליקציות של קלוד הוא נפתח כשיחה רגילה מחוץ לפרויקט */
+function url(){return "https://claude.ai/project/"+CONFIG.projectId}
 function updateBar(){
   const n=chosen().length+chosenCustom().length,pl=hasPlan(),ok=st.store&&(n||pl);
   const what=(st.onlyPlan?"רק הבקשה המיוחדת":`${n} מוצרים`)+(pl&&!st.onlyPlan?" + בקשה מיוחדת":"");
@@ -598,8 +600,7 @@ $("#sendBtn").addEventListener("click",e=>{
   if(!canSend()){e.preventDefault();return}
   $("#review").classList.add("hidden");
   const p=buildPrompt();let copied=false;try{navigator.clipboard.writeText(p).then(()=>{copied=true}).catch(()=>{})}catch(_){}
-  const long=tooLong();
-  $("#doneLong").classList.toggle("hidden",!long);$("#doneNormal").classList.toggle("hidden",long);
+
   $("#copyAgain").onclick=()=>{try{navigator.clipboard.writeText(p).then(()=>toast("הבקשה הועתקה")).catch(()=>toast("לא הצלחתי להעתיק"))}catch(_){toast("לא הצלחתי להעתיק")}};
   hearts(e.clientX,e.clientY);
   $("#openAgain").href=url();$("#storeLink").href=STORES.find(s=>s.n===st.store).u;
