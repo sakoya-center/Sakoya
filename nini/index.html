@@ -217,7 +217,9 @@ input,textarea{cursor:text}
   <div class="done">
     <div class="crown">🌈</div>
     <h2 class="serif">כמעט סיימנו, יעל</h2>
-    <p>נפתחה שיחה עם עוזר הקניות והבקשה כבר כתובה בה. נשאר רק ללחוץ על "שלח". הבקשה גם הועתקה, אז אם משהו לא נפתח, אפשר להדביק אותה.</p>
+    <p id="doneNormal">נפתחה שיחה עם עוזר הקניות והבקשה כבר כתובה בה. נשאר רק ללחוץ על "שלח". הבקשה גם הועתקה, אז אם משהו לא נפתח, אפשר להדביק אותה.</p>
+    <p id="doneLong" class="hidden"><b>הרשימה ארוכה מדי בשביל קישור,</b> אז נפתחה שיחה ריקה עם עוזר הקניות והבקשה הועתקה. מדביקים אותה בשיחה (לחיצה ארוכה ← הדבקה) ושולחים.</p>
+    <button class="resume" id="copyAgain">להעתיק שוב את הבקשה</button>
     <p>בעוד כמה דקות העגלה תהיה מלאה, ויגיע סיכום. אז נכנסים לאתר הרשת, בוחרים מועד ומשלמים.</p>
     <a class="send" id="openAgain" target="_blank" rel="noopener">לפתוח שוב את השיחה</a>
     <div><a class="send" id="storeLink" target="_blank" rel="noopener" style="background:#fff;color:var(--plum);border:1.5px solid var(--line);margin-top:10px">לאתר הרשת</a></div>
@@ -240,7 +242,9 @@ const NAMES=["יעל","ניני","אהובה שלי","הלב של הבית","א�
 const STORES=[{n:"ויקטורי",u:"https://www.victoryonline.co.il"},{n:"קשת טעמים",u:"https://www.keshet-teamim.co.il"}];
 const ORDER_CATS=["ירקות ופירות","חלב וביצים","בשר ועוף","קפואים","מצונן","מזווה","לחם","משקאות","חטיפים","נייר וניקיון","תינוקות","פארם","חיות מחמד"];
 const LOVE=["יעל, את בונה לנו בית מלא אהבה, צבע וצחוק. תודה על כל יום.", "את מחזיקה קליניקה, משפחה וחלום, ועושה את זה בחוכמה ובחן.", "קשת ופלג רואים כל יום מאמא שלהם מה זה כוח עם רכות.", "אן לא זזה ממך מטר. גם אני הייתי עושה כך, אם רק יכולתי.", "כל החלטה שלך נעשית בלב חכם ובעיניים פקוחות. אני מעריץ אותך.", "את ההוכחה שאפשר להיות גם חזקה מאוד וגם עדינה מאוד.", "הבית הזה מרגיש בית בזכותך.", "קשת, פלג ואן כבר יודעים: כשיעל מחליטה, זה קורה.", "תודה שאת בוחרת בנו כל יום מחדש. אני בוחר בך בחזרה, תמיד.", "את לא רק ממלאת עגלה. את דואגת שלכולנו יהיה טוב.", "האומץ שלך, הסקרנות שלך והצחוק שלך — זה מה שמניע את כולנו."];
-const KEY="nini-order-draft-v2";
+const SFX=location.pathname.includes("preview")?"-preview":""; // דף התצוגה המקדימה שומר בנפרד
+const KEY="nini-order-draft-v2"+SFX;
+const MAX_URL=12000; // מעל זה קישור עלול להיחתך, אז פותחים שיחה ריקה ומדביקים
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -254,7 +258,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_
 function clearDraft(){try{localStorage.removeItem(KEY)}catch(_){}}
 
 function freqOf(it){return st.freq[it.name]||it.freq}
-function fix(o){const d=freshState();for(const k in d)if(o[k]===undefined)o[k]=d[k];return o}
+function fix(o){const d=freshState();for(const k in d)if(o[k]===undefined)o[k]=d[k];items.forEach(it=>{if(o.sel[it.name]===undefined)o.sel[it.name]=d.sel[it.name]});return o}
 function nextFreq(it){const cyc=it.freq==="מאגר"?["מאגר","לפעמים","קבוע"]:["קבוע","לפעמים"];const i=cyc.indexOf(freqOf(it));return cyc[(i+1)%cyc.length]}
 const tagCls=f=>f==="קבוע"?"k":f==="לפעמים"?"l":"p";
 function freshState(){
@@ -437,7 +441,8 @@ function buildPrompt(){
   p+=`\n\nבסוף: שלח סיכום, תעד ביומן ההזמנות ובגיליון המחירים, אל תשלם ואל תאשר הזמנה.`;
   return p;
 }
-function url(){return "https://claude.ai/new?project="+CONFIG.projectId+"&q="+encodeURIComponent(buildPrompt())}
+function url(){const u="https://claude.ai/new?project="+CONFIG.projectId+"&q="+encodeURIComponent(buildPrompt());return u.length>MAX_URL?"https://claude.ai/new?project="+CONFIG.projectId:u}
+function tooLong(){return !url().includes("&q=")}
 function updateBar(){
   const n=chosen().length+chosenCustom().length,pl=hasPlan(),ok=st.store&&(n||pl);
   const what=(st.onlyPlan?"רק הבקשה המיוחדת":`${n} מוצרים`)+(pl&&!st.onlyPlan?" + בקשה מיוחדת":"");
@@ -497,7 +502,10 @@ $("#clearAll").addEventListener("click",()=>{items.forEach(it=>st.sel[it.name]=f
 
 $("#sendBtn").addEventListener("click",e=>{
   if(!st.store||!(chosen().length||chosenCustom().length||hasPlan())){e.preventDefault();toast(st.onlyPlan?"בחרי רשת וכתבי מה מתכננים":"בחרי רשת וסמני לפחות מוצר אחד");return}
-  const p=buildPrompt();try{navigator.clipboard.writeText(p).catch(()=>{})}catch(_){}
+  const p=buildPrompt();let copied=false;try{navigator.clipboard.writeText(p).then(()=>{copied=true}).catch(()=>{})}catch(_){}
+  const long=tooLong();
+  $("#doneLong").classList.toggle("hidden",!long);$("#doneNormal").classList.toggle("hidden",long);
+  $("#copyAgain").onclick=()=>{try{navigator.clipboard.writeText(p).then(()=>toast("הבקשה הועתקה")).catch(()=>toast("לא הצלחתי להעתיק"))}catch(_){toast("לא הצלחתי להעתיק")}};
   hearts(e.clientX,e.clientY);
   $("#openAgain").href=url();$("#storeLink").href=STORES.find(s=>s.n===st.store).u;
   clearDraft();show("done");Ann.celebrate();
