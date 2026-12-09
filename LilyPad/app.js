@@ -75,7 +75,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=20;
+var APP_VERSION=21;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -300,12 +300,19 @@ function renderSentence(){
 }
 function syncLine(){
   if(!cloud.on)return '<div class="syncline"><span class="dot off"></span>מצב מקומי: הנתונים נשמרים בדפדפן הזה בלבד</div>';
-  return '<div class="syncline"><span class="dot'+(ui.offline?' off':'')+'"></span>'+(ui.offline?'אין חיבור כרגע. השינויים נשמרים במכשיר ויסונכרנו כשהחיבור יחזור':'הנתונים נשמרים בענן ומסונכרנים בין מכשירים')+'</div>';
+  return '<div class="syncline"><span class="dot'+(ui.offline?' off':'')+'"></span>'+(ui.offline?'אין חיבור כרגע. השינויים נשמרים במכשיר ויסונכרנו כשהחיבור יחזור':'הנתונים נשמרים בענן ומסונכרנים בין מכשירים')+'</div>'+
+    (cloud.user&&cloud.user.email?'<div class="syncline">מחובר בתור <bdi dir="ltr">'+esc(cloud.user.email)+'</bdi></div>':'');
 }
 function renderKids(){
   var el=$('#kids');
   if(ui.loading){el.innerHTML='<div class="emptyboard">'+(ui.slow?'ההתחברות לנתונים לוקחת זמן. בודק חיבור לאינטרנט...':'טוען...')+'</div>';return}
   var ks=kidList(),h='';
+  /* מי שנכנס עם סיסמה ולא אימת את המייל לא רואה ילדים ששותפו איתו (כך נקבע בכללי האבטחה) */
+  if(cloud.on&&cloud.user&&cloud.user.email&&!cloud.user.emailVerified){
+    h+='<div class="verifybox" role="status"><b>המייל שלך עדיין לא אומת, ולכן ילדים ששותפו איתך לא מופיעים כאן.</b>'+
+      '<p>לחץ על "שלח לי מייל אימות", פתח את המייל ולחץ על הקישור, ואז חזור לכאן ולחץ "אימתתי". אפשרות קלה יותר: להתנתק ולהיכנס עם גוגל או עם "קישור למייל", ואז המייל מאומת מעצמו.</p>'+
+      '<div class="row"><button class="btn primary" data-verify="send">שלח לי מייל אימות</button><button class="btn" data-verify="check">אימתתי, בדוק שוב</button><button class="btn" data-verify="out">התנתק</button></div></div>';
+  }
   h+='<div class="kidgrid">'+ks.map(function(k){
     var n=kidBoards(k.id).length,ci=COLORKEYS[(k.name.charCodeAt(0)||0)%COLORKEYS.length];
     return '<div class="kidwrap"><button class="kid" data-open="'+esc(k.id)+'"><span class="av c-'+ci+'">'+esc(Array.from(k.name)[0]||'?')+'</span><span class="nm">'+esc(k.name)+'</span><span class="ct">'+n+(n===1?' לוח':' לוחות')+(cloud.on&&((k.ownerUid&&k.ownerUid!==cloud.user.uid)||k.members.length)?(readOnly(k)?' · צפייה':' · משותף'):'')+'</span></button>'+
@@ -1051,6 +1058,19 @@ function pickSceneBg(cam){
 
 /* ---------- kids list ---------- */
 $('#kids').addEventListener('click',function(e){
+  var vf=e.target.closest('[data-verify]');
+  if(vf){
+    var u=cloud.auth&&cloud.auth.currentUser;if(!u)return;var act=vf.dataset.verify;
+    if(act==='out'){cloud.auth.signOut();return}
+    if(act==='send'){vf.disabled=true;u.sendEmailVerification({url:location.origin+location.pathname}).then(function(){toast('נשלח מייל אימות ל־'+u.email+'. כדאי לבדוק גם בספאם');vf.disabled=false},function(err){vf.disabled=false;toast(err&&err.code==='auth/too-many-requests'?'כבר נשלח מייל. נסה שוב בעוד כמה דקות':'השליחה נכשלה')});return}
+    vf.disabled=true;
+    u.reload().then(function(){return u.getIdToken(true)}).then(function(){
+      var cu=cloud.auth.currentUser;vf.disabled=false;
+      if(cu&&cu.emailVerified){toast('המייל אומת');stopCloud();startCloud(cu)}
+      else toast('עדיין לא אומת. פתח את הקישור שנשלח למייל, ואז נסה שוב');
+    },function(){vf.disabled=false;toast('הבדיקה נכשלה. בדוק חיבור לאינטרנט')});
+    return;
+  }
   var t;
   if((t=e.target.closest('[data-open]'))){openKid(t.dataset.open);return}
   if((t=e.target.closest('[data-more]'))){openKidMenu(t.dataset.more);return}
