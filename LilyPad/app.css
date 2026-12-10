@@ -207,6 +207,11 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .pingcard{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:0;margin-inline:auto;width:max-content;max-width:90vw;z-index:40;display:flex;align-items:center;gap:12px;background:var(--surface);border:3px solid #e0b100;border-radius:18px;padding:10px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:var(--font-cell);font-weight:700;font-size:1.6rem}
 .pingcard .sym{font-size:2.4rem;line-height:1;display:flex}.pingcard .sym img{width:56px;height:56px;object-fit:contain}
 .pingcard.show{animation:pop .3s ease-out}
+.cell.pingkid,.hot.pingkid{animation:pingkid 2.5s ease-out;z-index:3}
+@keyframes pingkid{0%,100%{box-shadow:var(--shadow)}10%,50%{box-shadow:0 0 0 6px #4da3ff,0 0 0 14px rgba(77,163,255,.45)}}
+.pingcard.kid{border-color:#2f7fd8}
+.adultbar{background:#e6f0ff;color:#123a6b;border:2px solid #4da3ff;border-radius:12px;padding:4px 12px;font-weight:600;font-size:.9rem;text-align:center}
+@media (prefers-color-scheme:dark){.adultbar{background:#10284a;color:#cfe3ff}}
 @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 /* סגנון צבע: מסגרת */
 .cs-border .cell:not(.add):not(.ghost){background:var(--surface);border-width:2.6cqw;border-bottom-width:3.6cqw}
@@ -306,8 +311,8 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .draw{position:absolute;border:3px dashed var(--accent);background:rgba(43,82,214,.18);border-radius:10px;pointer-events:none}
 .scenetools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .scenetools .help{flex:1 1 260px;color:var(--muted);margin:0;font-size:.9rem}
-@media (prefers-reduced-motion:reduce){.cell.now,.cell.tapped,.cell.ping,.pingcard.show{animation:none}}
-@media print{#coreTop,#coreBot,.infobar,.schedbar,.pingcard,.modelbar{display:none!important}.heatv{display:none}}
+@media (prefers-reduced-motion:reduce){.cell.now,.cell.tapped,.cell.ping,.cell.pingkid,.pingcard.show{animation:none}}
+@media print{#coreTop,#coreBot,.infobar,.schedbar,.pingcard,.modelbar,.adultbar{display:none!important}.heatv{display:none}}
 .verifybox{background:#fff4d6;border:2px solid #e0a800;color:#3d2f00;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
 .verifybox p{margin:0;line-height:1.5}
 @media (prefers-color-scheme:dark){.verifybox{background:#3a2d00;color:#ffe9a6}}
