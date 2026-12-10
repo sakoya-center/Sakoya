@@ -50,8 +50,15 @@ var data={children:{},boards:{},images:{}};
 var ui={mode:'use',kid:null,cur:null,stack:[],sentence:[],loading:true,slow:false,auth:'local',offline:false};
 var cloud={on:false,fs:null,auth:null,user:null,unsubs:[],fromCache:{},gen:0,kidSubs:{},seen:{},kidP:{}};
 var dev=(function(){var d={rate:0.9,voice:'',speakOnTap:true,lockEdit:false,labelScale:1,infl:true,remoteSpeak:true,pin:'',role:''};try{var r=JSON.parse(localStorage.getItem(DEV_KEY)||'null');if(r&&typeof r==='object')for(var k in d)if(k in r)d[k]=r[k]}catch(e){}return d})();
-/* תפקיד המכשיר: מכשיר של מבוגר מדגים, וכל השאר נחשבים מכשיר של הילד */
+/* תפקיד המכשיר: 'adult' שותף שיח, 'child' הדובר, ריק כשעוד לא נבחר (מתנהג כמכשיר של ילד) */
 function isAdult(){return dev.role==='adult'}
+function roleName(){return dev.role==='adult'?'שותף שיח':dev.role==='child'?'דובר':''}
+function setRole(r){dev.role=r;saveDev();ui.model=false;render();if(r==='adult'&&!cloud.on)toast('עבודה בכמה מכשירים דורשת חיבור לחשבון')}
+function openRolePick(){
+  modal('<h2>של מי המכשיר הזה?</h2><p class="help">הבחירה נשמרת במכשיר הזה. הלחיצות נרשמות בסטטיסטיקה לפי מי שלחץ: לחיצות במכשיר של שותף שיח נספרות כדוגמה, ולא כלחיצות של הדובר.</p>'+
+    '<div class="rolepick" id="rpk"><button data-r="child" aria-pressed="'+(dev.role==='child')+'"><b>🗣️</b>דובר<small>הדמות הראשית, שמשתמשת בלוח כדי לדבר</small></button><button data-r="adult" aria-pressed="'+(dev.role==='adult')+'"><b>🤝</b>שותף שיח<small>מדגים, שואל ומשוחח עם הדובר</small></button></div>',
+  function(el,close){$('#rpk',el).onclick=function(e){var t=e.target.closest('[data-r]');if(!t)return;setRole(t.dataset.r);close();toast('המכשיר הזה: '+roleName())}});
+}
 function saveDev(){try{localStorage.setItem(DEV_KEY,JSON.stringify(dev))}catch(e){}}
 
 var clampCols=function(n){return Math.min(10,Math.max(2,Math.round(n)||4))};
@@ -450,7 +457,9 @@ function renderChrome(){
   $('#btnModel').setAttribute('aria-pressed',String(!!ui.model));
   $('#btnModel').hidden=isAdult();
   $('#modelbar').hidden=inKids||!ui.model||edit()||isAdult();
-  $('#adultbar').hidden=inKids||edit()||!isAdult();
+  var rb=$('#btnRole');rb.hidden=inKids;rb.className='btn rolebadge r-'+(dev.role||'none');
+  rb.innerHTML=(dev.role==='adult'?'🤝':dev.role==='child'?'🗣️':'❔')+'<span class="rt"> '+(roleName()||'של מי?')+'</span>';
+  rb.setAttribute('aria-label','המכשיר הזה: '+(roleName()||'לא נבחר')+'. לחץ לשינוי');
   $('#btnHide').setAttribute('aria-pressed',String(!!ui.hideMode));
   $('#btnHeat').setAttribute('aria-pressed',String(!!ui.heat));
   var k=kid();
@@ -494,6 +503,8 @@ function openKid(id){
   if(!data.children[id])return;
   ui.kid=id;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use';ui.heat=null;ui.model=false;ui.hideMode=false;reconcile();render();window.scrollTo(0,0);
   liveSub(id);
+  /* פעם ראשונה במכשיר: לבחור אם הוא של הדובר או של שותף שיח */
+  if(!dev.role)setTimeout(function(){if(kid()&&!dev.role&&!document.querySelector('.scrim'))openRolePick()},300);
 }
 function leaveKid(){flushLogs();liveSub(null);ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use';ui.heat=null;ui.model=false;ui.hideMode=false;render()}
 function go(id){if(!data.boards[id])return;ui.stack.push(ui.cur);ui.cur=id;render();window.scrollTo(0,0)}
@@ -607,6 +618,7 @@ $('#modeUse').onclick=function(){setMode('use')};
 })();
 $('#btnBoards').onclick=function(){guard(openBoards)};
 $('#btnSettings').onclick=function(){guard(openSettings)};
+$('#btnRole').onclick=function(){guard(openRolePick)};
 $('#btnTimer').onclick=function(){openTimer()};
 function setModel(on){ui.model=!!on;if(on&&!cloud.on)toast('מצב דוגמה: הלחיצות לא נרשמות ביומן');render()}
 $('#btnModel').onclick=function(){setModel(!ui.model)};
@@ -754,9 +766,9 @@ function cleanKey(s){s=String(s).replace(/^__|__$/g,'_').slice(0,60);return s||'
 function logTap(c,core,baseId){
   if(ui.model||edit())return;var k=kid();if(!k||k.log===false)return;
   var e=logEntry(k.id);
-  /* לחיצה במכשיר של מבוגר: נרשמת בנפרד, כדוגמה */
+  /* לחיצה במכשיר של שותף שיח: נרשמת בנפרד, כדוגמה */
   if(isAdult()){e.ta++;bump(e.wa,cleanKey(lblOf(c)));clearTimeout(logT);logT=setTimeout(flushLogs,8000);return}
-  /* תגובה של הילד לדוגמה שהגיעה ממכשיר של מבוגר ב־20 השניות האחרונות */
+  /* תגובה של הדובר לדוגמה שהגיעה ממכשיר של שותף שיח ב־20 השניות האחרונות */
   var la=live.lastA;if(la&&!la.done&&Date.now()-la.t<20000){la.done=true;e.r++;e.rt+=Math.round((Date.now()-la.t)/100)/10;if(la.l===lblOf(c))e.rs++}
   e.taps++;bump(e.w,cleanKey(lblOf(c)));bump(e.c,cleanKey((core?'core':ui.cur)+'~'+(baseId||c.id)));
   clearTimeout(logT);logT=setTimeout(flushLogs,8000);
@@ -825,7 +837,7 @@ function openStats(kidId){
   modal('<h2>נתוני שימוש: '+esc(k.name)+'</h2>'+
     '<div class="seg" id="stRange" role="group" style="align-self:flex-start"><button data-d="7">שבוע</button><button data-d="30" aria-pressed="true">חודש</button><button data-d="90">3 חודשים</button></div>'+
     '<div id="stBody"><p class="help">טוען...</p></div>'+
-    (canEdit?'<label class="switch"><span>רישום שימוש לילד הזה <span class="help">(נרשם רק מה נלחץ ומתי, בלי הקלטה. לחיצות ממכשיר של מבוגר נרשמות בנפרד)</span></span><input type="checkbox" id="stOn"></label>':'')+
+    (canEdit?'<label class="switch"><span>רישום שימוש לילד הזה <span class="help">(נרשם רק מה נלחץ ומתי, בלי הקלטה. לחיצות ממכשיר של שותף שיח נרשמות בנפרד)</span></span><input type="checkbox" id="stOn"></label>':'')+
     '<div class="actions">'+(owner?'<button class="btn danger" id="stWipe">מחק את כל הנתונים</button>':'')+'<button class="btn" id="stPrint">הדפס דוח</button><button class="btn" id="stHeat">הצג על הלוח</button><button class="btn primary grow" id="stX">סגור</button></div>',
   function(el,close){
     var days=30,A=null;
@@ -863,16 +875,16 @@ function openStats(kidId){
 function pairHTML(A){
   if(!A.ta&&!A.r)return '';
   var top=Object.keys(A.wa).sort(function(a,b){return A.wa[b]-A.wa[a]}).slice(0,10),mx=top.length?A.wa[top[0]]:1;
-  return '<span class="fl">עבודה בשני מכשירים</span><p class="help">לחיצות במכשיר של מבוגר, ומה הילד לחץ אצלו בתוך 20 שניות אחרי כל דוגמה.</p>'+
-    '<div class="tiles"><div class="tile"><b>'+A.ta+'</b><span>לחיצות של מבוגר</span></div><div class="tile"><b>'+A.r+'</b><span>תגובות של הילד</span></div><div class="tile"><b>'+A.rs+'</b><span>תגובות באותה מילה</span></div><div class="tile"><b>'+(A.r?(A.rt/A.r).toFixed(1):'—')+'</b><span>שניות עד תגובה (ממוצע)</span></div></div>'+
-    (top.length?'<span class="fl">המילים שהמבוגר הדגים הכי הרבה</span><div class="hbars">'+top.map(function(w){return '<div class="hb"><span class="hw">'+esc(w)+'</span><span class="ht"><i style="width:'+Math.max(4,Math.round(A.wa[w]/mx*100))+'%"></i></span><b>'+A.wa[w]+'</b></div>'}).join('')+'</div>':'');
+  return '<span class="fl">דובר ושותפי שיח</span><p class="help">לחיצות במכשירים של שותפי שיח, ומה הדובר לחץ אצלו בתוך 20 שניות אחרי כל דוגמה.</p>'+
+    '<div class="tiles"><div class="tile"><b>'+A.ta+'</b><span>לחיצות של שותפי שיח</span></div><div class="tile"><b>'+A.r+'</b><span>תגובות של הדובר</span></div><div class="tile"><b>'+A.rs+'</b><span>תגובות באותה מילה</span></div><div class="tile"><b>'+(A.r?(A.rt/A.r).toFixed(1):'—')+'</b><span>שניות עד תגובה (ממוצע)</span></div></div>'+
+    (top.length?'<span class="fl">המילים ששותפי השיח הדגימו הכי הרבה</span><div class="hbars">'+top.map(function(w){return '<div class="hb"><span class="hw">'+esc(w)+'</span><span class="ht"><i style="width:'+Math.max(4,Math.round(A.wa[w]/mx*100))+'%"></i></span><b>'+A.wa[w]+'</b></div>'}).join('')+'</div>':'');
 }
 function printReport(k,A,days){
   var top=Object.keys(A.w).sort(function(a,b){return A.w[b]-A.w[a]}).slice(0,30);
   var html='<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דוח שימוש</title><style>body{font-family:Heebo,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#555}table{border-collapse:collapse;width:100%;margin-bottom:18px}td,th{border:1px solid #ccc;padding:5px 8px;text-align:right;font-size:13px}th{background:#f0f0f0}.k{display:flex;gap:12px;margin-bottom:16px}.k div{border:1px solid #ccc;border-radius:8px;padding:8px 12px}.k b{display:block;font-size:20px}</style></head><body>'+
     '<h1>דוח שימוש בלוחות התקשורת: '+esc(k.name)+'</h1><p>'+days+' הימים האחרונים, עד '+dayKey()+'. הופק מליליפד, מרכז סקויה.</p>'+
     '<div class="k"><div><b>'+A.taps+'</b>לחיצות</div><div><b>'+A.distinct+'</b>מילים שונות</div><div><b>'+(A.mlu?A.mlu.toFixed(1):'—')+'</b>מילים במשפט בממוצע</div><div><b>'+A.active+'</b>ימי שימוש</div></div>'+
-    (A.ta||A.r?'<p>עבודה בשני מכשירים: '+A.ta+' לחיצות של מבוגר, '+A.r+' תגובות של הילד ('+A.rs+' באותה מילה)'+(A.r?', זמן תגובה ממוצע '+(A.rt/A.r).toFixed(1)+' שניות':'')+'.</p>':'')+
+    (A.ta||A.r?'<p>דובר ושותפי שיח: '+A.ta+' לחיצות של שותפי שיח, '+A.r+' תגובות של הדובר ('+A.rs+' באותה מילה)'+(A.r?', זמן תגובה ממוצע '+(A.rt/A.r).toFixed(1)+' שניות':'')+'.</p>':'')+
     '<table><tr><th>מילה</th><th>מספר לחיצות</th></tr>'+top.map(function(w){return '<tr><td>'+esc(w)+'</td><td>'+A.w[w]+'</td></tr>'}).join('')+'</table>'+
     '<table><tr><th>תאריך</th><th>לחיצות</th></tr>'+A.days.filter(function(x){return x[1]}).map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>'}).join('')+'</table></body></html>';
   var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.appendChild(f);
@@ -882,7 +894,7 @@ function printReport(k,A,days){
 
 /* ---------- מצב דוגמה מרחוק ---------- */
 var live={unsub:null,kid:null,seen:{},adultAt:0,lastA:null},pingT=0;
-/* מכשיר של הילד משדר את הלחיצות שלו רק כשמכשיר של מבוגר פעיל על אותו ילד ב־10 הדקות האחרונות */
+/* מכשיר של הדובר משדר את הלחיצות שלו רק כשמכשיר של שותף שיח פעיל על אותו ילד ב־10 הדקות האחרונות */
 function kidBroadcast(){return !isAdult()&&!!live.adultAt&&Date.now()-live.adultAt<600000}
 function sendPing(c,core){
   if(!cloud.on||!ui.kid)return;
@@ -924,7 +936,7 @@ function showPing(d){
     pc.hidden=false;pc.classList.remove('show');void pc.offsetWidth;pc.classList.add('show');
     clearTimeout(pingT);pingT=setTimeout(function(){pc.hidden=true},3200);
   }
-  /* עם מכשיר של מבוגר, הקול נשמע רק במכשיר שבו לחצו */
+  /* עם מכשיר של שותף שיח, הקול נשמע רק במכשיר שבו לחצו */
   if(d.r)return;
   if(dev.remoteSpeak!==false&&!edit()){if(c)sayCell(c);else speak(d.l)}
 }
@@ -1805,8 +1817,8 @@ function importFile(file){
 /* ---------- settings ---------- */
 function openSettings(){
   modal('<h2>הגדרות</h2>'+
-    '<div class="col"><span class="fl">של מי המכשיר הזה?</span><div class="seg" id="sRole" role="group" style="align-self:flex-start"><button data-r="">של הילד</button><button data-r="adult">של מבוגר</button></div>'+
-      '<p class="help">כשפותחים את אותו ילד בשני מכשירים מחוברים, לחיצה במכשיר של מבוגר נשמעת בו ומהבהבת בצהוב במכשיר של הילד, והתשובה של הילד מהבהבת בכחול אצל המבוגר. הסטטיסטיקה נשמרת לפי מי שלחץ.</p></div>'+
+    '<div class="col"><span class="fl">של מי המכשיר הזה?</span><div class="seg" id="sRole" role="group" style="align-self:flex-start"><button data-r="child">🗣️ דובר</button><button data-r="adult">🤝 שותף שיח</button></div>'+
+      '<p class="help">הדובר הוא הדמות הראשית, שמשתמשת בלוח. כשפותחים את אותו ילד בכמה מכשירים מחוברים, לחיצה במכשיר של שותף שיח נשמעת בו ומהבהבת בצהוב אצל הדובר, והתשובה של הדובר מהבהבת בכחול אצל שותפי השיח. הסטטיסטיקה נשמרת לפי מי שלחץ.</p></div>'+
     '<label class="switch"><span>להקריא מילה בכל לחיצה</span><input type="checkbox" id="sTap"></label>'+
     '<div class="col"><label for="sRate">מהירות דיבור</label><input type="range" id="sRate" min="0.5" max="1.5" step="0.1"></div>'+
     '<div class="col" id="sVoiceBox"><label for="sVoice">קול</label><select id="sVoice"></select><p class="help" id="sVoiceHelp"></p></div>'+
@@ -1814,7 +1826,7 @@ function openSettings(){
     '<label class="switch"><span>נעילת עריכה <span class="help">(מונעת שינוי לוחות בטעות. כדי לערוך מחזיקים את כפתור העריכה)</span></span><input type="checkbox" id="sLock"></label>'+
     '<div class="col"><label for="sPin">קוד נעילה <span class="help">(4 ספרות. כשיש קוד, צריך אותו כדי לערוך, לפתוח הגדרות, להחליף לוח מהרשימה או לצאת לרשימת הילדים. הילד נשאר בתוך הלוחות שלו)</span></label><div class="row"><input type="password" id="sPin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="'+(dev.pin?'יש קוד. כתוב קוד חדש כדי להחליף':'אין קוד')+'" style="flex:1 1 150px;width:auto;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)"><button class="btn" id="sPinSet" type="button">שמור קוד</button>'+(dev.pin?'<button class="btn danger" id="sPinOff" type="button">בטל קוד</button>':'')+'</div></div>'+
     '<label class="switch"><span>לחיצה ארוכה על מילה פותחת את הצורות שלה <span class="help">(זכר, נקבה, רבים, רבות)</span></span><input type="checkbox" id="sInfl"></label>'+
-    '<label class="switch"><span>להקריא מילים שמבוגר מדגים ממכשיר אחר <span class="help">(רק בכפתור מצב דוגמה. ממכשיר שמוגדר כשל מבוגר הקול נשמע תמיד אצל המבוגר)</span></span><input type="checkbox" id="sRemote"></label>'+
+    '<label class="switch"><span>להקריא מילים שמדגימים ממכשיר אחר <span class="help">(רק בכפתור מצב דוגמה. ממכשיר של שותף שיח הקול נשמע תמיד אצל שותף השיח)</span></span><input type="checkbox" id="sRemote"></label>'+
     '<div class="col"><label for="sScale">גודל כיתוב</label><input type="range" id="sScale" min="0.8" max="1.5" step="0.1"></div>'+
     '<p class="help">ההגדרות האלה נשמרות במכשיר הזה בלבד.</p>'+
     '<div class="col"><span class="fl">התקנה כאפליקציה</span><p class="help">כתובת האפליקציה: <b dir="ltr">sakoya-center.com/LilyPad</b></p>'+
@@ -1829,8 +1841,8 @@ function openSettings(){
     '<p class="help" style="text-align:center;margin-top:10px">גרסה '+APP_VERSION+'</p>',
   function(el,close){
     var q=function(s){return $(s,el)};
-    var rb=q('#sRole');function rd(){each(rb.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',String(x.dataset.r===(dev.role||'')))})}rd();
-    rb.onclick=function(e){var t=e.target.closest('[data-r]');if(!t)return;dev.role=t.dataset.r;saveDev();ui.model=false;rd();render();if(isAdult()&&!cloud.on)toast('עבודה בשני מכשירים דורשת חיבור לחשבון')};
+    var rb=q('#sRole');function rd(){each(rb.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',String(x.dataset.r===dev.role))})}rd();
+    rb.onclick=function(e){var t=e.target.closest('[data-r]');if(!t)return;setRole(t.dataset.r);rd()};
     q('#sTap').checked=!!dev.speakOnTap;
     q('#sTap').onchange=function(e){dev.speakOnTap=e.target.checked;saveDev()};
     q('#sLock').checked=!!dev.lockEdit;
