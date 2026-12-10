@@ -202,8 +202,15 @@ input[type=range]{accent-color:var(--accent);width:100%}
 /* הקשה, דוגמה מרחוק */
 .cell.tapped{animation:tap .45s ease-out}
 @keyframes tap{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
-.cell.ping,.hot.ping{animation:ping 2.5s ease-out;z-index:3}
-@keyframes ping{0%,100%{box-shadow:var(--shadow)}10%,50%{box-shadow:0 0 0 6px #ffd84d,0 0 0 14px rgba(255,216,77,.45)}}
+/* דוגמה משותף שיח: הכפתור גדל וקטן שלוש פעמים, עם הילה צהובה */
+.cell.ping,.hot.ping{animation:ping 2.6s ease-in-out;z-index:5}
+@keyframes ping{
+0%{transform:scale(1);box-shadow:var(--shadow)}
+12%,45%,78%{transform:scale(1.22);box-shadow:0 0 0 6px #ffd84d,0 0 0 16px rgba(255,216,77,.5),0 12px 30px rgba(0,0,0,.3)}
+28%,61%{transform:scale(.96);box-shadow:0 0 0 6px #ffd84d,0 0 0 10px rgba(255,216,77,.35)}
+94%{transform:scale(1);box-shadow:0 0 0 4px #ffd84d}
+100%{transform:scale(1);box-shadow:var(--shadow)}}
+@keyframes pingstill{0%,85%{box-shadow:0 0 0 6px #ffd84d,0 0 0 16px rgba(255,216,77,.5)}100%{box-shadow:var(--shadow)}}
 .pingcard{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:0;margin-inline:auto;width:max-content;max-width:90vw;z-index:40;display:flex;align-items:center;gap:12px;background:var(--surface);border:3px solid #e0b100;border-radius:18px;padding:10px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:var(--font-cell);font-weight:700;font-size:1.6rem}
 .pingcard .sym{font-size:2.4rem;line-height:1;display:flex}.pingcard .sym img{width:56px;height:56px;object-fit:contain}
 .pingcard.show{animation:pop .3s ease-out}
@@ -321,7 +328,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .draw{position:absolute;border:3px dashed var(--accent);background:rgba(43,82,214,.18);border-radius:10px;pointer-events:none}
 .scenetools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .scenetools .help{flex:1 1 260px;color:var(--muted);margin:0;font-size:.9rem}
-@media (prefers-reduced-motion:reduce){.cell.now,.cell.tapped,.cell.ping,.cell.pingkid,.pingcard.show{animation:none}}
+@media (prefers-reduced-motion:reduce){.cell.now,.cell.tapped,.cell.pingkid,.pingcard.show{animation:none}.cell.ping,.hot.ping{animation:pingstill 2.6s linear}}
 @media print{#coreTop,#coreBot,.infobar,.schedbar,.pingcard,.modelbar,.rolebadge{display:none!important}.heatv{display:none}}
 .verifybox{background:#fff4d6;border:2px solid #e0a800;color:#3d2f00;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
 .verifybox p{margin:0;line-height:1.5}

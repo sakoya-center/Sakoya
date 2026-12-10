@@ -1,5 +1,5 @@
 /* שירות ליד: שומר את קבצי האפליקציה כדי שתיפתח בלי חיבור. אין שמירה של בקשות לשירותים חיצוניים. */
-var V='lilypad-v22';
+var V='lilypad-v23';
 var FILES=['./','index.html','app.css','fonts.css','app.js','firebase-config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'].concat(
  ['heebo-hebrew-400','heebo-hebrew-500','heebo-hebrew-700','heebo-hebrew-800','heebo-latin-400','heebo-latin-500','heebo-latin-700','heebo-latin-800','rubik-hebrew-500','rubik-hebrew-600','rubik-hebrew-700','rubik-latin-500','rubik-latin-600','rubik-latin-700'].map(function(n){return 'fonts/'+n+'-normal.woff2'}));

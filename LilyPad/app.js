@@ -84,7 +84,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=22;
+var APP_VERSION=23;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -296,6 +296,15 @@ function renderGrid(){
   if(edit()&&!ui.hideMode)h+='<div class="cw"><button class="cell add" data-add="1" aria-label="הוסף תא"><span class="sym">+</span><span class="lbl">הוסף תא</span></button></div>';
   else if(!b.cells.length)h='<div class="emptyboard">הלוח ריק. עבור למצב עריכה כדי להוסיף תאים.</div>';
   g.innerHTML=pre+h;
+  reping();
+}
+/* אם הלוח מצטייר מחדש באמצע הבהוב של דוגמה, ממשיכים את ההבהוב מאותה נקודה */
+var pingOn=null;
+function reping(){
+  var p=pingOn;if(!p||Date.now()>p.end||p.b!==ui.cur)return;
+  var el=document.querySelector('#grid [data-id="'+CSS.escape(p.c)+'"]');if(!el||el.classList.contains(p.cls))return;
+  el.style.animationDelay='-'+(Date.now()-p.start)+'ms';el.classList.add(p.cls);
+  setTimeout(function(){el.classList.remove(p.cls);el.style.animationDelay=''},p.end-Date.now());
 }
 function renderSentence(){
   var s=$('#sentence');
@@ -928,7 +937,7 @@ function showPing(d){
   else{var b=data.boards[d.b];c=b&&b.cells.filter(function(x){return x.id===d.c})[0];if(d.b===ui.cur)el=document.querySelector('#grid [data-id="'+CSS.escape(d.c)+'"]')}
   var cls=d.r==='c'?'pingkid':'ping';
   if(d.r==='a'){live.adultAt=Date.now();live.lastA={l:c?lblOf(c):d.l,t:Date.now()}}
-  if(el)pulse(el,cls);
+  if(el){pulse(el,cls);if(d.b!=='core')pingOn={b:d.b,c:d.c,cls:cls,start:Date.now(),end:Date.now()+2600}}
   else{
     var pc=$('#pingcard');
     pc.innerHTML='<span class="sym">'+(c?symHTML(c):'')+'</span><span>'+esc(c?lblOf(c):d.l)+'</span>';
