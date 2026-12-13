@@ -84,7 +84,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=23;
+var APP_VERSION=24;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -1472,6 +1472,128 @@ function shrink(src,cb,fail,opt){
   im.onerror=function(){fail&&fail()};
   im.src=src;
 }
+
+/* ---------- עורך תמונה: חיתוך, סיבוב, בהירות, ניגודיות, חדות ---------- */
+function clamp255(v){return v<0?0:v>255?255:v}
+function adjustPixels(cx,w,h,o){
+  if(!w||!h)return;
+  var id=cx.getImageData(0,0,w,h),p=id.data,n=p.length,i;
+  var br=o.br*2.55,ct=(100+o.ct)/100,lo=o.lo||0,hi=o.hi||255,lv=255/Math.max(1,hi-lo);
+  if(br||o.ct||lo||hi!==255){
+    var lut=new Uint8ClampedArray(256);
+    for(i=0;i<256;i++){var v=(i-lo)*lv;v=(v-128)*ct+128+br;lut[i]=clamp255(v)}
+    for(i=0;i<n;i+=4){p[i]=lut[p[i]];p[i+1]=lut[p[i+1]];p[i+2]=lut[p[i+2]]}
+  }
+  if(o.sh>0){
+    /* מסכת חידוד: מקור + כמות × (מקור − טשטוש) */
+    var amt=o.sh/100*1.6,src=new Uint8ClampedArray(p),x,y,c,k;
+    for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){
+      k=(y*w+x)*4;
+      for(c=0;c<3;c++){
+        var b=(src[k-w*4-4+c]+src[k-w*4+c]+src[k-w*4+4+c]+src[k-4+c]+src[k+c]+src[k+4+c]+src[k+w*4-4+c]+src[k+w*4+c]+src[k+w*4+4+c])/9;
+        p[k+c]=clamp255(src[k+c]+amt*(src[k+c]-b));
+      }
+    }
+  }
+  cx.putImageData(id,0,0);
+}
+function autoLevels(cv){
+  var w=cv.width,h=cv.height,p=cv.getContext('2d').getImageData(0,0,w,h).data,hist=new Uint32Array(256),n=0,i;
+  for(i=0;i<p.length;i+=16){hist[(p[i]*299+p[i+1]*587+p[i+2]*114)/1000|0]++;n++}
+  var lo=0,hi=255,acc=0;
+  for(i=0;i<256;i++){acc+=hist[i];if(acc>n*0.01){lo=i;break}}
+  acc=0;for(i=255;i>=0;i--){acc+=hist[i];if(acc>n*0.01){hi=i;break}}
+  if(hi-lo<40){lo=0;hi=255}
+  return {lo:lo,hi:hi};
+}
+function openPhotoEditor(src,onDone){
+  var im=new Image();
+  im.onload=function(){
+    var MAX=1600,k=Math.min(1,MAX/Math.max(im.width,im.height));
+    var work=document.createElement('canvas');work.width=Math.round(im.width*k);work.height=Math.round(im.height*k);
+    var wx=work.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,work.width,work.height);wx.drawImage(im,0,0,work.width,work.height);
+    var o={br:0,ct:0,sh:0,lo:0,hi:255},crop={x:0,y:0,w:1,h:1},square=false;
+    modal(
+      '<h2>עריכת תמונה</h2>'+
+      '<p class="help">גרור את המסגרת או את העיגולים בפינות כדי לחתוך.</p>'+
+      '<div class="pe-stage" id="peStage"><canvas id="peCv"></canvas><div class="pe-crop" id="peCrop"><span class="pe-h" data-h="nw"></span><span class="pe-h" data-h="ne"></span><span class="pe-h" data-h="sw"></span><span class="pe-h" data-h="se"></span></div></div>'+
+      '<div class="row"><button class="btn" type="button" id="peRot">↻ סובב</button><button class="btn" type="button" id="peSq" aria-pressed="false">חיתוך ריבועי</button><button class="btn" type="button" id="peFull">בלי חיתוך</button><button class="btn" type="button" id="peAuto">✨ שיפור אוטומטי</button></div>'+
+      '<div class="pe-sl"><label for="peSh">חדות</label><input type="range" id="peSh" min="0" max="100" value="0"></div>'+
+      '<div class="pe-sl"><label for="peBr">בהירות</label><input type="range" id="peBr" min="-50" max="50" value="0"></div>'+
+      '<div class="pe-sl"><label for="peCt">ניגודיות</label><input type="range" id="peCt" min="-50" max="60" value="0"></div>'+
+      '<div class="actions"><button class="btn" type="button" id="peReset">איפוס</button><button class="btn" type="button" id="peCancel">ביטול</button><button class="btn primary grow" type="button" id="peOk">השתמש בתמונה</button></div>',
+    function(el,close){
+      var q=function(x){return $(x,el)},cv=q('#peCv'),box=q('#peCrop'),raf=0;
+      function draw(){
+        raf=0;
+        var DW=720,kk=Math.min(1,DW/Math.max(work.width,work.height));
+        cv.width=Math.round(work.width*kk);cv.height=Math.round(work.height*kk);
+        var cx=cv.getContext('2d');cx.drawImage(work,0,0,cv.width,cv.height);
+        adjustPixels(cx,cv.width,cv.height,{br:o.br,ct:o.ct,sh:o.sh*0.6,lo:o.lo,hi:o.hi});
+        placeBox();
+      }
+      function redraw(){if(!raf)raf=requestAnimationFrame(draw)}
+      function placeBox(){box.style.left=(crop.x*100)+'%';box.style.top=(crop.y*100)+'%';box.style.width=(crop.w*100)+'%';box.style.height=(crop.h*100)+'%'}
+      function ratio(){return work.width/work.height}
+      function fixSquare(){
+        if(!square)return;
+        var r=ratio(),side=Math.min(crop.w*r,crop.h);/* בצלעות של גובה */
+        var nw=side/r,nh=side,cxm=crop.x+crop.w/2,cym=crop.y+crop.h/2;
+        crop.w=nw;crop.h=nh;crop.x=Math.min(Math.max(0,cxm-nw/2),1-nw);crop.y=Math.min(Math.max(0,cym-nh/2),1-nh);
+      }
+      /* גרירה */
+      var drag=null;
+      function pt(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
+      box.addEventListener('pointerdown',function(e){
+        e.preventDefault();var h=e.target.dataset&&e.target.dataset.h;
+        drag={h:h||'move',p:pt(e),c:{x:crop.x,y:crop.y,w:crop.w,h:crop.h}};
+        try{box.setPointerCapture(e.pointerId)}catch(_){}
+      });
+      box.addEventListener('pointermove',function(e){
+        if(!drag)return;e.preventDefault();
+        var p=pt(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y,c=drag.c,MIN=0.08,x1=c.x,y1=c.y,x2=c.x+c.w,y2=c.y+c.h;
+        if(drag.h==='move'){
+          crop.x=Math.min(Math.max(0,c.x+dx),1-c.w);crop.y=Math.min(Math.max(0,c.y+dy),1-c.h);placeBox();return;
+        }
+        if(drag.h.indexOf('w')>=0)x1=Math.min(Math.max(0,c.x+dx),x2-MIN);
+        if(drag.h.indexOf('e')>=0)x2=Math.max(Math.min(1,x2+dx),x1+MIN);
+        if(drag.h.indexOf('n')>=0)y1=Math.min(Math.max(0,c.y+dy),y2-MIN);
+        if(drag.h.indexOf('s')>=0)y2=Math.max(Math.min(1,y2+dy),y1+MIN);
+        if(square){
+          var r=ratio(),side=Math.min((x2-x1)*r,y2-y1);
+          if(drag.h.indexOf('w')>=0)x1=x2-side/r;else x2=x1+side/r;
+          if(drag.h.indexOf('n')>=0)y1=y2-side;else y2=y1+side;
+        }
+        crop.x=x1;crop.y=y1;crop.w=x2-x1;crop.h=y2-y1;placeBox();
+      });
+      var end=function(){drag=null};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+      q('#peRot').onclick=function(){
+        var t=document.createElement('canvas');t.width=work.height;t.height=work.width;
+        var tx=t.getContext('2d');tx.translate(t.width,0);tx.rotate(Math.PI/2);tx.drawImage(work,0,0);
+        work=t;crop={x:0,y:0,w:1,h:1};fixSquare();redraw();
+      };
+      q('#peSq').onclick=function(){square=!square;q('#peSq').setAttribute('aria-pressed',String(square));if(square)fixSquare();placeBox()};
+      q('#peFull').onclick=function(){square=false;q('#peSq').setAttribute('aria-pressed','false');crop={x:0,y:0,w:1,h:1};placeBox()};
+      function sync(){q('#peSh').value=o.sh;q('#peBr').value=o.br;q('#peCt').value=o.ct}
+      ['Sh','Br','Ct'].forEach(function(n){q('#pe'+n).addEventListener('input',function(e){o[n.toLowerCase()]=+e.target.value;redraw()})});
+      q('#peAuto').onclick=function(){var l=autoLevels(work);o.lo=l.lo;o.hi=l.hi;o.sh=Math.max(o.sh,45);o.ct=Math.max(o.ct,8);sync();redraw();toast('שופר אוטומטית. אפשר לכוונן עם הסרגלים')};
+      q('#peReset').onclick=function(){o={br:0,ct:0,sh:0,lo:0,hi:255};sync();redraw()};
+      q('#peCancel').onclick=close;
+      q('#peOk').onclick=function(){
+        var sx=Math.round(crop.x*work.width),sy=Math.round(crop.y*work.height),sw=Math.max(1,Math.round(crop.w*work.width)),sh=Math.max(1,Math.round(crop.h*work.height));
+        var OUT=480,kk=Math.min(1,OUT/Math.max(sw,sh)),out=document.createElement('canvas');
+        out.width=Math.max(1,Math.round(sw*kk));out.height=Math.max(1,Math.round(sh*kk));
+        var ox=out.getContext('2d');ox.imageSmoothingQuality='high';ox.fillStyle='#fff';ox.fillRect(0,0,out.width,out.height);ox.drawImage(work,sx,sy,sw,sh,0,0,out.width,out.height);
+        adjustPixels(ox,out.width,out.height,o);
+        var u;try{u=out.toDataURL('image/jpeg',0.85)}catch(e){toast('לא ניתן לשמור את התמונה');return}
+        close();onDone(u);
+      };
+      draw();
+    });
+  };
+  im.onerror=function(){toast('לא ניתן לקרוא את התמונה')};
+  im.src=src;
+}
 function resizeFile(file,meta,cb){
   blobToDataURL(file,function(src){shrink(src,function(u){storeImage(u,meta,cb)},function(){toast('לא ניתן לקרוא את התמונה')},{max:420,jpeg:!/png|gif/.test(file.type)})});
 }
@@ -1591,7 +1713,7 @@ function openEditor(cellId,opts){
       '<div class="row"><input type="text" id="fEmoji" aria-label="אימוג׳י" placeholder="אימוג׳י" maxlength="8" style="width:96px;font-size:1.4rem;text-align:center">'+
       '<label class="btn" for="fFile" style="cursor:pointer">העלה תמונה</label><input type="file" id="fFile" accept="image/*" hidden>'+
       '<label class="btn" for="fCam" style="cursor:pointer">צלם</label><input type="file" id="fCam" accept="image/*" capture="environment" hidden>'+
-      '<button class="btn" id="fNoImg" hidden>הסר תמונה</button></div>'+
+      '<button class="btn" id="fEditImg" type="button" hidden>✂ ערוך תמונה</button><button class="btn" id="fNoImg" hidden>הסר תמונה</button></div>'+
       '<div class="paste" id="fPaste" contenteditable="true" role="textbox" aria-label="אזור הדבקת תמונה" inputmode="none" spellcheck="false">הדבק כאן תמונה (Ctrl+V, או לחיצה ארוכה והדבק), או גרור קובץ לכאן</div>'+
       '<input type="text" id="fSearch" placeholder="חפש אימוג׳י: אוכל, שמח, בית..." aria-label="חיפוש אימוג׳י">'+
       '<div class="emojis" id="fEmojis"></div></div>'+
@@ -1611,7 +1733,7 @@ function openEditor(cellId,opts){
     function pv(){
       var tmp={label:q('#fLabel').value||'תצוגה',emoji:d.emoji,img:d.img};
       q('#pv').innerHTML='<div class="cell c-'+esc(d.color)+'" style="pointer-events:none"><span class="sym">'+symHTML(tmp)+'</span><span class="lbl">'+esc(tmp.label)+'</span>'+(type==='link'?ICON.folder:'')+'</div>';
-      q('#fNoImg').hidden=!d.img;
+      q('#fNoImg').hidden=!d.img;q('#fEditImg').hidden=!d.img;
       each(q('#fType').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',String(x.dataset.t===type))});
       q('#fLinkBox').hidden=type!=='link';
       each(q('#fColors').querySelectorAll('.sw'),function(x){x.setAttribute('aria-checked',String(x.dataset.c===d.color))});
@@ -1630,7 +1752,8 @@ function openEditor(cellId,opts){
     q('#fEmojis').addEventListener('click',function(e){var s=e.target.closest('[data-e]');if(!s)return;d.emoji=s.dataset.e;d.img='';q('#fEmoji').value=d.emoji;
       if(!q('#fLabel').value){var hit=EMOJIS.filter(function(x){return x[0]===d.emoji})[0];if(hit){q('#fLabel').value=hit[1].split(' ')[0]}}
       pv()});
-    function takeFile(f){if(f&&/^image\//.test(f.type))resizeFile(f,{source:'upload'},function(ref){d.img=ref;d.emoji='';q('#fEmoji').value='';pv();toast('התמונה נוספה')});else toast('לא נמצאה תמונה')}
+    function useEdited(u){storeImage(u,{source:'upload'},function(ref){d.img=ref;d.emoji='';q('#fEmoji').value='';pv();toast('התמונה נוספה')})}
+    function takeFile(f){if(f&&/^image\//.test(f.type))blobToDataURL(f,function(src){openPhotoEditor(src,useEdited)});else toast('לא נמצאה תמונה')}
     q('#fFile').addEventListener('change',function(e){takeFile(e.target.files[0]);e.target.value=''});
     q('#fCam').addEventListener('change',function(e){takeFile(e.target.files[0]);e.target.value=''});
     q('#fHear').onclick=function(){speak(q('#fSay').value.trim()||q('#fLabel').value.trim())};
@@ -1648,6 +1771,7 @@ function openEditor(cellId,opts){
     pz.addEventListener('dragleave',function(){pz.classList.remove('over')});
     pz.addEventListener('drop',function(e){e.preventDefault();pz.classList.remove('over');takeFile(e.dataTransfer&&e.dataTransfer.files[0])});
     q('#fNoImg').onclick=function(){d.img='';pv()};
+    q('#fEditImg').onclick=function(){var s0=imgSrc(d.img);if(s0)openPhotoEditor(s0,useEdited)};
     /* ארסאאק */
     function symGo(){
       var w=q('#fSym').value.trim();if(!w){toast('כתוב מילה לחיפוש');return}

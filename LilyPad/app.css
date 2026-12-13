@@ -334,3 +334,10 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .verifybox p{margin:0;line-height:1.5}
 @media (prefers-color-scheme:dark){.verifybox{background:#3a2d00;color:#ffe9a6}}
 .steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
+/* עורך תמונה: חיתוך וחדות */
+.pe-stage{position:relative;align-self:center;touch-action:none;user-select:none;-webkit-user-select:none;line-height:0;max-width:100%}
+.pe-stage canvas{max-width:100%;max-height:52dvh;display:block;border-radius:8px}
+.pe-crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.5);outline:1px solid rgba(0,0,0,.6);cursor:move;touch-action:none}
+.pe-h{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:2px solid var(--accent);touch-action:none}
+.pe-h[data-h=nw]{left:0;top:0}.pe-h[data-h=ne]{left:100%;top:0}.pe-h[data-h=sw]{left:0;top:100%}.pe-h[data-h=se]{left:100%;top:100%}
+.pe-sl{display:flex;align-items:center;gap:10px}.pe-sl label{min-width:72px;font-weight:600}.pe-sl input{flex:1}
