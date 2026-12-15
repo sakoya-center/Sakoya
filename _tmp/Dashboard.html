@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבט מהצמרת · הרשמות סקויה</title>
+<style>
+@font-face{font-family:"Karantina";src:url("https://sakoya-center.com/fonts/Karantina-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Carmelit";src:url("https://sakoya-center.com/fonts/Carmelit-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Carmelit";src:url("https://sakoya-center.com/fonts/Carmelit-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{
+  --brown:#331b0f;--amber:#c97c2a;--dkgreen:#1d3a1c;--green:#569a33;--salmon:#e3a399;--lav:#cbc8db;
+  --bg:#faf6f1;--card:#fff;--line:#ece3d8;--muted:#7a6a5f;--red:#b8442f;
+  --paid:#569a33;--pend:#c97c2a;--wait:#8a83b3;--cancel:#b8442f;--exp:#a89a8f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--brown);font-family:"Carmelit","Heebo","Assistant",Arial,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1,h2{font-family:"Karantina","Carmelit",sans-serif;font-weight:700;margin:0;letter-spacing:.3px}
+h1{font-size:40px;line-height:1}
+h2{font-size:30px;margin:30px 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--brown);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--amber)}
+.btn.primary{background:var(--dkgreen);color:#fff;border-color:var(--dkgreen)}
+.demo{background:var(--lav);border-radius:10px;padding:8px 12px;margin:12px 0;font-size:14px}
+.err{background:#f8dcd5;border-radius:10px;padding:10px 12px;margin:12px 0}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:13px}
+
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--amber);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.alert.hi{border-inline-start-color:var(--red)}
+.alert.info{border-inline-start-color:var(--green)}
+.alert a{color:var(--dkgreen);font-size:13px}
+.none{color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px}
+
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;transition:box-shadow .15s}
+.ev:hover{box-shadow:0 3px 14px rgba(51,27,15,.08)}
+.ev.past{opacity:.6}
+.ev .when{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.ev .name{font-weight:700;font-size:17px;margin:4px 0 8px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:#f3ece4;color:var(--brown);white-space:nowrap}
+.tag.soon{background:var(--salmon)}
+.tag.closed{background:#eee;color:#777}
+.tag.full{background:var(--dkgreen);color:#fff}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#f1ebe4;margin:6px 0}
+.bar span{display:block;height:100%}
+.bar .p{background:var(--paid)}.bar .q{background:var(--pend)}
+.ev .nums{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+.ev .money{margin-top:8px;font-size:13px;color:var(--muted)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--brown)}
+.chip.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+select,input[type=search]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);color:var(--brown)}
+input[type=search]{min-width:200px}
+label.tog{font-size:13px;display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th{font-weight:700;text-align:right;background:#f6efe7;padding:8px;font-size:13px;white-space:nowrap}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
+td a{color:var(--dkgreen);text-decoration:none}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;color:#fff;white-space:nowrap}
+.st.paid{background:var(--paid)}.st.pend{background:var(--pend)}.st.onsite{background:var(--amber);opacity:.85}
+.st.wait{background:var(--wait)}.st.cancel,.st.late{background:var(--cancel)}.st.exp{background:var(--exp)}
+.note{color:var(--muted);font-size:13px;max-width:260px}
+.small{font-size:12px;color:var(--muted)}
+.count{color:var(--muted);font-size:13px;margin:6px 2px}
+
+@media (max-width:760px){
+  h1{font-size:34px}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  table{border:none;background:none}
+  tr{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:8px 10px}
+  td{border:none;padding:2px 0}
+  td[data-l]:before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
+  .note{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>מבט מהצמרת</h1><div class="sub" style="margin-top:2px">כל ההרשמות של סקויה במקום אחד</div>
+      <div class="sub" id="updated">טוען נתונים…</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="refresh">רענון</button>
+      <a class="btn" id="sheetLink" target="_blank" rel="noopener">פתיחת הגיליון</a>
+    </div>
+  </div>
+  <div id="msg"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2>דורש תשומת לב</h2>
+  <div class="alerts" id="alerts"></div>
+
+  <h2 style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+    <span>פעילויות</span>
+    <label class="tog" style="font-family:inherit;font-size:14px;font-weight:400"><input type="checkbox" id="showPast"> להציג גם פעילויות שעברו</label>
+  </h2>
+  <div class="events" id="events"></div>
+
+  <h2>נרשמים</h2>
+  <div class="filters" id="chips"></div>
+  <div class="filters">
+    <select id="evSel"></select>
+    <input type="search" id="q" placeholder="חיפוש שם, טלפון, מייל או ילד">
+    <label class="tog"><input type="checkbox" id="onlyUpcoming" checked> רק פעילויות שעוד לא התקיימו</label>
+  </div>
+  <div class="count" id="count"></div>
+  <table>
+    <thead><tr><th>נרשמו</th><th>שם</th><th>טלפון</th><th>מייל</th><th>פעילות</th><th>גיל וילד</th><th>סטטוס</th><th>תשלום</th><th>הערות</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<script>
+/* ---------- מצב ---------- */
+var DATA = null, VIEW = {status:'all', ev:'', q:'', onlyUpcoming:true, showPast:false};
+var IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+
+/* ---------- עזרים ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pick(o, prefix){ if(!o) return ''; if(o[prefix]!=null) return o[prefix]; for(var k in o){ if(k.indexOf(prefix)===0) return o[k]; } return ''; }
+function num(x){var n=parseFloat(String(x).replace(/[^\d.\-]/g,''));return isNaN(n)?0:n;}
+function money(n){return '₪' + Math.round(n).toLocaleString('he-IL');}
+function parseDate(s, t){
+  s=String(s||'').trim(); if(!s) return null;
+  var y,m,d,m1=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/), m2=s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+  if(m1){y=+m1[1];m=+m1[2];d=+m1[3];} else if(m2){d=+m2[1];m=+m2[2];y=+m2[3];} else return null;
+  var tm=String(t||'').match(/(\d{1,2}):(\d{2})/) || s.match(/(\d{1,2}):(\d{2})/);
+  return new Date(y,m-1,d,tm?+tm[1]:0,tm?+tm[2]:0);
+}
+var DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function fmtDay(dt){return 'יום '+DAYS[dt.getDay()]+', '+dt.getDate()+'.'+(dt.getMonth()+1);}
+function fmtShort(dt){return dt? (dt.getDate()+'.'+(dt.getMonth()+1)+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')) : '';}
+function dayDiff(dt, now){var a=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()), b=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((a-b)/864e5);}
+function relDay(dt, now){var n=dayDiff(dt,now); if(n===0) return 'היום'; if(n===1) return 'מחר'; if(n===-1) return 'אתמול'; if(n>1) return 'בעוד '+n+' ימים'; return 'לפני '+(-n)+' ימים';}
+function phoneIntl(p){var d=String(p).replace(/\D/g,''); if(d.charAt(0)==='0') d='972'+d.slice(1); return d;}
+function sheetHref(gid,row){ if(!DATA||!DATA.sheetUrl) return '#'; return DATA.sheetUrl.replace(/\/edit.*$/,'') + '/edit#gid='+(gid||0)+(row?('&range=A'+row):''); }
+
+function statusKind(s){
+  s=String(s||'');
+  if(s.indexOf('בוטל')>-1) return s.indexOf('דמי')>-1 ? 'late' : 'cancel';
+  if(s.indexOf('המתנה')>-1) return 'wait';
+  if(s.indexOf('ממתינ')>-1) return 'pend';
+  if(s.indexOf('פג')>-1) return 'exp';
+  if(s.indexOf('שולם')>-1) return 'paid';
+  return 'other';
+}
+
+/* ---------- עיבוד ---------- */
+function build(raw){
+  var now = new Date();
+  var evMap = {};
+  var events = (raw.events||[]).map(function(e){
+    var id = pick(e,'מזהה'), name = pick(e,'שם הפעילות').trim(), cat = pick(e,'קטגוריה');
+    if(name.charAt(0)==='·') name = (cat||'') + ' ' + name;
+    var start = parseDate(pick(e,'תאריך'), pick(e,'שעת התחלה'));
+    var end = parseDate(pick(e,'תאריך'), pick(e,'שעת סיום')) || start;
+    var ev = {id:id, name:name, cat:cat, start:start, end:end,
+      timeTxt: '\u2066' + pick(e,'שעת התחלה') + (pick(e,'שעת סיום')?('–'+pick(e,'שעת סיום')):'') + '\u2069',
+      cap:num(pick(e,'מקומות')), price:num(pick(e,'מחיר')),
+      open: pick(e,'פתוח להרשמה').trim()==='כן', onsite: pick(e,'תשלום במקום').trim()==='כן',
+      row:e._row, regs:[], paid:0, pend:0, wait:0, cancel:0, income:0, expected:0};
+    ev.past = end ? end < now : false;
+    evMap[id]=ev; return ev;
+  });
+  var regs = (raw.regs||[]).map(function(r){
+    var evId = pick(r,'מזהה פעילות'), ev = evMap[evId];
+    var notes = pick(r,'הערות'), child = '', m = notes.match(/ילד או ילדה:\s*([^·]+)/);
+    if(m){ child = m[1].trim(); notes = notes.replace(m[0],'').replace(/^\s*·\s*/,'').trim(); }
+    var x = {id:pick(r,'מזהה'), order:pick(r,'הזמנה'), at:parseDate(pick(r,'נרשמ')), evId:evId, ev:ev,
+      evName: ev?ev.name:pick(r,'פעילות'), name:pick(r,'שם מלא'), phone:pick(r,'טלפון'), email:pick(r,'מייל'),
+      age:pick(r,'גיל'), pay:pick(r,'אמצעי תשלום'), price:num(pick(r,'מחיר')), status:pick(r,'סטטוס'),
+      kind:statusKind(pick(r,'סטטוס')), holdUntil:parseDate(pick(r,'שמור עד')), notes:notes, child:child,
+      updated:parseDate(pick(r,'עודכן')), row:r._row};
+    if(ev){
+      ev.regs.push(x);
+      if(x.kind==='paid'){ev.paid++; ev.income+=x.price; ev.expected+=x.price;}
+      else if(x.kind==='pend'){ev.pend++; ev.expected+=x.price;}
+      else if(x.kind==='wait') ev.wait++;
+      else if(x.kind==='cancel'||x.kind==='late') ev.cancel++;
+    }
+    return x;
+  });
+  events.sort(function(a,b){return (a.start||0)-(b.start||0);});
+  regs.sort(function(a,b){return (b.at||0)-(a.at||0);});
+  return {now:now, events:events, regs:regs, evMap:evMap};
+}
+
+/* ---------- ציור ---------- */
+function render(){
+  if(!DATA) return;
+  var M = DATA.model, now = M.now;
+  document.getElementById('updated').textContent = 'עודכן ב־' + fmtShort(now) + ' · מתרענן לבד כל 3 דקות';
+  document.getElementById('sheetLink').href = sheetHref(DATA.regsGid);
+
+  /* מדדים */
+  var up = M.events.filter(function(e){return !e.past;});
+  var act=0, pendT=0, waitT=0, free=0, paidAll=0, expectedUp=0, emails={}, week=0;
+  up.forEach(function(e){ act+=e.paid+e.pend; waitT+=e.wait; if(!e.onsite) pendT+=e.pend; if(e.open) free+=Math.max(0,e.cap-e.paid-e.pend); expectedUp+=e.expected; });
+  M.regs.forEach(function(r){ if(r.kind==='paid') paidAll+=r.price; if(r.email) emails[r.email.toLowerCase()]=1; if(r.at && (now-r.at)<7*864e5) week++; });
+  var k = [
+    [act,'רשומים לפעילויות הקרובות'],
+    [pendT,'ממתינים להעברת תשלום'],
+    [waitT,'ברשימת המתנה'],
+    [free,'מקומות פנויים בפתוחות'],
+    [week,'הרשמות חדשות ב־7 ימים'],
+    [Object.keys(emails).length,'אנשים שונים שנרשמו אי פעם'],
+    [money(paidAll),'סומן כשולם, מצטבר'],
+    [money(expectedUp),'צפי הכנסה מהקרובות']
+  ];
+  document.getElementById('kpis').innerHTML = k.map(function(x){return '<div class="kpi"><div class="v">'+esc(x[0])+'</div><div class="l">'+esc(x[1])+'</div></div>';}).join('');
+
+  /* התראות */
+  var al = [];
+  M.events.forEach(function(e){
+    if(e.past && e.open) al.push(['hi','<b>'+esc(e.name)+'</b> ('+fmtDay(e.start)+') כבר התקיימה ועדיין מסומנת "פתוח להרשמה = כן" בגיליון. כדאי לשנות ל"לא".', sheetHref(DATA.eventsGid,e.row),'לשורה בגיליון']);
+    if(!e.past && e.start && dayDiff(e.start,now)<=1) al.push(['info','<b>'+relDay(e.start,now)+' '+esc(e.timeTxt)+':</b> '+esc(e.name)+' · '+(e.paid+e.pend)+' רשומים מתוך '+e.cap+(e.wait?(' · '+e.wait+' בהמתנה'):''), null]);
+    if(!e.past && e.wait && e.open && (e.paid+e.pend)<e.cap) al.push(['', 'ב<b>'+esc(e.name)+'</b> יש מקום פנוי ועדיין '+e.wait+' ברשימת המתנה. כדאי לבדוק שהקידום האוטומטי עבד.', null]);
+  });
+  M.regs.forEach(function(r){
+    if(r.kind==='pend' && r.holdUntil && !(r.ev&&r.ev.onsite) && r.holdUntil>now && (r.holdUntil-now)<24*36e5)
+      al.push(['', 'שמירת המקום של <b>'+esc(r.name)+'</b> ל'+esc(r.evName)+' פגה '+relDay(r.holdUntil,now)+' ב־'+fmtShort(r.holdUntil).split(' ')[1]+'. עדיין לא סומן תשלום.', sheetHref(DATA.regsGid,r.row),'לשורה']);
+    var recent = r.updated && (now-r.updated)<14*864e5;
+    if(r.kind==='late' && recent) al.push(['hi','<b>'+esc(r.name)+'</b> ביטלה מאוחר ('+esc(r.evName)+'): להחזיר את הסכום פחות דמי הביטול, להפיק זיכוי וקבלה.', sheetHref(DATA.regsGid,r.row),'לשורה']);
+    if(r.kind==='cancel' && recent && !(r.ev&&r.ev.onsite)) al.push(['','<b>'+esc(r.name)+'</b> ביטלה ('+esc(r.evName)+'). אם כבר שילמה, צריך החזר מלא וזיכוי.', sheetHref(DATA.regsGid,r.row),'לשורה']);
+  });
+  document.getElementById('alerts').innerHTML = al.length ? al.map(function(a){
+    return '<div class="alert '+a[0]+'"><div>'+a[1]+'</div>'+(a[2]?'<a href="'+a[2]+'" target="_blank" rel="noopener">'+a[3]+' ←</a>':'')+'</div>';
+  }).join('') : '<div class="none">אין כרגע משהו שדורש טיפול.</div>';
+
+  /* כרטיסי פעילויות */
+  var evs = M.events.filter(function(e){return VIEW.showPast || !e.past;});
+  if(VIEW.showPast) evs = evs.slice().sort(function(a,b){ if(a.past!==b.past) return a.past?1:-1; return a.past?(b.start-a.start):(a.start-b.start); });
+  document.getElementById('events').innerHTML = evs.length ? evs.map(function(e){
+    var taken=e.paid+e.pend, cap=e.cap||1, pw=Math.min(100,e.paid/cap*100), qw=Math.min(100-pw,e.pend/cap*100);
+    var tags=[];
+    if(e.past) tags.push('<span class="tag closed">התקיימה</span>');
+    else if(dayDiff(e.start,now)<=7) tags.push('<span class="tag soon">'+relDay(e.start,now)+'</span>');
+    if(!e.past && !e.open) tags.push('<span class="tag closed">סגורה להרשמה</span>');
+    if(!e.past && taken>=e.cap && e.cap) tags.push('<span class="tag full">מלא</span>');
+    var nums = e.onsite
+      ? '<span><span class="dot" style="background:var(--pend)"></span>'+taken+' רשומים (תשלום במקום)</span>'
+      : '<span><span class="dot" style="background:var(--paid)"></span>'+e.paid+' שילמו</span><span><span class="dot" style="background:var(--pend)"></span>'+e.pend+' ממתינים לתשלום</span>';
+    nums += '<span>'+Math.max(0,e.cap-taken)+' פנויים מתוך '+e.cap+'</span>';
+    if(e.wait) nums += '<span><span class="dot" style="background:var(--wait)"></span>'+e.wait+' בהמתנה</span>';
+    if(e.cancel) nums += '<span><span class="dot" style="background:var(--cancel)"></span>'+e.cancel+' ביטלו</span>';
+    var moneyTxt = e.onsite ? ('צפי לגבייה במקום: '+money(e.expected)) : ('שולם '+money(e.income)+' · צפי '+money(e.expected));
+    return '<div class="ev'+(e.past?' past':'')+'" data-ev="'+esc(e.id)+'">'
+      +'<div class="when"><span>'+(e.start?fmtDay(e.start):'')+' · '+esc(e.timeTxt)+'</span><span>'+tags.join(' ')+'</span></div>'
+      +'<div class="name">'+esc(e.name)+'</div>'
+      +'<div class="bar"><span class="p" style="width:'+(e.onsite?0:pw)+'%"></span><span class="q" style="width:'+(e.onsite?Math.min(100,taken/cap*100):qw)+'%"></span></div>'
+      +'<div class="nums">'+nums+'</div>'
+      +'<div class="money">'+moneyTxt+' · '+esc(e.price)+' ש״ח למקום</div>'
+      +'</div>';
+  }).join('') : '<div class="none">אין פעילויות קרובות בגיליון.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('.ev'), function(el){
+    el.onclick=function(){ VIEW.ev=el.getAttribute('data-ev'); VIEW.onlyUpcoming=false; document.getElementById('onlyUpcoming').checked=false; renderTable(); document.getElementById('chips').scrollIntoView({behavior:'smooth'}); };
+  });
+
+  /* בחירת פעילות */
+  var sel = document.getElementById('evSel');
+  sel.innerHTML = '<option value="">כל הפעילויות</option>' + M.events.map(function(e){
+    return '<option value="'+esc(e.id)+'">'+(e.start?(e.start.getDate()+'.'+(e.start.getMonth()+1)+' · '):'')+esc(e.name)+(e.past?' (עברה)':'')+'</option>';
+  }).join('');
+  renderTable();
+}
+
+var CHIPS=[['all','הכול'],['active','פעילים'],['paid','שולם'],['pend','ממתינים לתשלום'],['wait','רשימת המתנה'],['cancel','בוטלו'],['exp','פג תוקף']];
+function renderTable(){
+  var M = DATA.model, now=M.now;
+  document.getElementById('chips').innerHTML = CHIPS.map(function(c){
+    return '<button class="chip'+(VIEW.status===c[0]?' on':'')+'" data-s="'+c[0]+'">'+c[1]+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(b){ b.onclick=function(){VIEW.status=b.getAttribute('data-s'); renderTable();}; });
+  document.getElementById('evSel').value = VIEW.ev;
+
+  var q = VIEW.q.trim().toLowerCase(), qd = q.replace(/\D/g,'');
+  var list = M.regs.filter(function(r){
+    if(VIEW.ev && r.evId!==VIEW.ev) return false;
+    if(VIEW.onlyUpcoming && r.ev && r.ev.past) return false;
+    var k=r.kind;
+    if(VIEW.status==='active' && !(k==='paid'||k==='pend'||k==='wait')) return false;
+    if(VIEW.status==='cancel' && !(k==='cancel'||k==='late')) return false;
+    if(['paid','pend','wait','exp'].indexOf(VIEW.status)>-1 && k!==VIEW.status) return false;
+    if(q){
+      var hay=(r.name+' '+r.email+' '+r.child+' '+r.notes+' '+r.evName).toLowerCase();
+      if(hay.indexOf(q)===-1 && !(qd.length>=3 && String(r.phone).replace(/\D/g,'').indexOf(qd)>-1)) return false;
+    }
+    return true;
+  });
+  document.getElementById('count').textContent = list.length + ' שורות';
+  document.getElementById('rows').innerHTML = list.length ? list.map(function(r){
+    var onsite = r.ev && r.ev.onsite, cls = r.kind, label = r.status;
+    if(r.kind==='pend' && onsite){cls='onsite'; label='תשלום במקום';}
+    var hold = (r.kind==='pend' && r.holdUntil && !onsite) ? '<div class="small">שמור עד '+fmtShort(r.holdUntil)+'</div>' : '';
+    return '<tr>'
+      +'<td class="n" data-l="נרשמו">'+(r.at?fmtShort(r.at):'')+'</td>'
+      +'<td data-l="שם"><a href="'+sheetHref(DATA.regsGid,r.row)+'" target="_blank" rel="noopener" title="לשורה בגיליון">'+esc(r.name)+'</a></td>'
+      +'<td class="n" data-l="טלפון"><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a> · <a href="https://wa.me/'+phoneIntl(r.phone)+'" target="_blank" rel="noopener">וואטסאפ</a></td>'
+      +'<td data-l="מייל"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></td>'
+      +'<td data-l="פעילות">'+esc(r.evName)+(r.ev&&r.ev.start?'<div class="small">'+fmtDay(r.ev.start)+'</div>':'')+'</td>'
+      +'<td data-l="גיל וילד">'+esc(r.age)+(r.child?'<div class="small">'+esc(r.child)+'</div>':'')+'</td>'
+      +'<td data-l="סטטוס"><span class="st '+cls+'">'+esc(label)+'</span>'+hold+'</td>'
+      +'<td data-l="תשלום">'+esc(r.pay)+'<div class="small">'+esc(r.price)+' ש״ח</div></td>'
+      +'<td class="note" data-l="הערות">'+esc(r.notes)+'</td>'
+      +'</tr>';
+  }).join('') : '<tr><td colspan="9" class="none">אין שורות שמתאימות לסינון.</td></tr>';
+}
+
+/* ---------- טעינה ---------- */
+function onData(json){
+  try{
+    var raw = typeof json==='string' ? JSON.parse(json) : json;
+    DATA = raw; DATA.model = build(raw);
+    document.getElementById('msg').innerHTML = IS_GAS ? '' : '<div class="demo">תצוגה לדוגמה עם נתונים מומצאים. הנתונים האמיתיים מוצגים רק בכתובת הפרטית בחשבון הגוגל של סקויה.</div>';
+    render();
+  }catch(e){ onErr(e); }
+}
+function onErr(e){ document.getElementById('msg').innerHTML='<div class="err">לא הצלחנו לטעון את הנתונים: '+esc(e && e.message || e)+'</div>'; }
+function load(){
+  document.getElementById('updated').textContent='טוען נתונים…';
+  if(IS_GAS) google.script.run.withSuccessHandler(onData).withFailureHandler(onErr).getData();
+  else onData(window.DEMO_DATA || {regs:[],events:[]});
+}
+document.getElementById('refresh').onclick=load;
+document.getElementById('evSel').onchange=function(){VIEW.ev=this.value; renderTable();};
+document.getElementById('q').oninput=function(){VIEW.q=this.value; renderTable();};
+document.getElementById('onlyUpcoming').onchange=function(){VIEW.onlyUpcoming=this.checked; renderTable();};
+document.getElementById('showPast').onchange=function(){VIEW.showPast=this.checked; render();};
+document.addEventListener('visibilitychange',function(){ if(!document.hidden && DATA && (new Date()-DATA.model.now)>60000) load(); });
+setInterval(function(){ if(!document.hidden) load(); }, 180000);
+load();
+</script>
+<!--DEMO-->
+</body>
+</html>
