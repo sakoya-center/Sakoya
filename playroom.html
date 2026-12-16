@@ -98,8 +98,8 @@ h2{font-family:var(--display);font-weight:700;color:var(--pine);font-size:clamp(
 
 /* גלריה */
 .gal{padding:64px 0 72px;background:#fff}
-.gal-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-.gal figure{margin:0;border-radius:18px;overflow:hidden;aspect-ratio:3/4;background:#e8dccb;box-shadow:0 6px 16px rgba(52,27,15,.08)}
+.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:860px}
+.gal figure{margin:0;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:#e8dccb;box-shadow:0 6px 16px rgba(52,27,15,.08)}
 .gal img{width:100%;height:100%;object-fit:cover}
 
 /* הרשמה */
@@ -153,7 +153,7 @@ footer a{color:var(--amber-200)}
 .qbar{display:none}
 
 @media(max-width:860px){
-.gal-grid{grid-template-columns:repeat(3,1fr)}
+.gal-grid{grid-template-columns:repeat(2,1fr)}
 .hero-grid,.reg-grid{grid-template-columns:1fr;gap:32px}
 .about-grid{grid-template-columns:1fr}
 .reg-grid .form-card,.reg-pics{grid-column:auto;grid-row:auto}
@@ -164,7 +164,7 @@ footer a{color:var(--amber-200)}
 .top img{height:104px}
 }
 @media(max-width:560px){
-.gal{padding:48px 0 52px}.gal-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -18px;padding:0 18px 6px}.gal figure{flex:0 0 62%;scroll-snap-align:start}
+.gal{padding:48px 0 52px}.gal-grid{gap:10px}
 body{font-size:17px}
 .wrap{padding:0 18px}
 .top img{height:88px}
@@ -204,7 +204,7 @@ body{padding-bottom:76px}
 </ul>
 <a class="btn" href="#register">להרשמה</a>
 </div>
-<div class="photo-wrap"><div class="photo"><img src="img/pw-room.jpg" alt="המשחקייה בסקויה: שולחן ילדים, עגלת בובות, מיטת בובה, מטבח משחק, כדור גדול ומנהרה רכה" width="1200" height="750"></div><div class="winter"><svg viewBox="0 0 48 48" fill="none" stroke="#ca7d2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20h24v10a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 30Z" fill="#fdf4e6"/><path d="M33 23h3a5 5 0 0 1 0 10h-3"/><path d="M16 15c0-3 3-3 3-6M23 15c0-3 3-3 3-6" stroke="#9fb3c1"/></svg><div><b>בחוץ חורף</b><small>בפנים חם ונעים</small></div></div></div>
+<div class="photo-wrap"><div class="photo"><img src="img/playroom-room.jpg" alt="המשחקייה בסקויה: מטבח משחק, דוכן מכולת, מתקני טיפוס מעץ ושולחן ילדים" width="1600" height="901"></div><div class="winter"><svg viewBox="0 0 48 48" fill="none" stroke="#ca7d2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20h24v10a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 30Z" fill="#fdf4e6"/><path d="M33 23h3a5 5 0 0 1 0 10h-3"/><path d="M16 15c0-3 3-3 3-6M23 15c0-3 3-3 3-6" stroke="#9fb3c1"/></svg><div><b>בחוץ חורף</b><small>בפנים חם ונעים</small></div></div></div>
 </div>
 </div>
 </header>
@@ -220,15 +220,15 @@ body{padding-bottom:76px}
 <div class="card"><i aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="#ca7d2b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="4"/><circle cx="29" cy="16" r="4"/><path d="M8 34c0-5 3-9 7-9s7 4 7 9M22 34c0-5 3-9 7-9s7 4 7 9"/></svg></i><b>קבוצה קטנה</b><p>עד 8 ילדים בלבד, כדי שיהיה מקום לכולם לשחק בנחת.</p></div>
 <div class="card"><i aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="#ca7d2b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 35s-12-7-12-16a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 9-12 16-12 16Z"/></svg></i><b>יחד עם ההורים</b><p>ההורה נשאר עם הילד או הילדה לאורך כל הזמן, ונהנים מהמשחק ביחד.</p></div>
 </div>
-<div class="pic"><img src="img/pw-girl.jpg" alt="פעוטה נעמדת ליד סולם טיפוס מעץ במשחקייה" width="720" height="1280" loading="lazy" style="object-position:50% 22%"></div>
+<div class="pic"><img src="img/playroom-cart.jpg" alt="פעוט דוחף עגלת קניות של צעצוע במשחקייה" width="800" height="1421" loading="lazy"></div>
 </div>
 </div>
 </section>
 
 <section class="gal" aria-labelledby="h-gal">
 <div class="wrap">
-<h2 id="h-gal">רגעים מהמשחקייה של השבוע</h2>
-<div class="gal-grid"><figure><img src="img/pw-board.jpg" alt="פעוטה משחקת בלוח פעילות עם שעון ובריחים" width="720" height="1280" loading="lazy"></figure><figure><img src="img/pw-climb.jpg" alt="פעוט מטפס על סולם עץ" width="720" height="1280" loading="lazy"></figure><figure><img src="img/pw-ramp.jpg" alt="פעוט זוחל על מגלשה רכה" width="720" height="1280" loading="lazy"></figure><figure><img src="img/pw-busy.jpg" alt="יד קטנה פותחת בריח בלוח הפעילות" width="720" height="1280" loading="lazy"></figure><figure><img src="img/pw-kitchen.jpg" alt="פעוט זוחל ליד מטבח המשחק" width="720" height="1280" loading="lazy"></figure><figure><img src="img/pw-sit.jpg" alt="פעוט יושב ומשחק על השטיח" width="720" height="1280" loading="lazy"></figure></div>
+<h2 id="h-gal">מהמשחקייה של השבוע</h2>
+<div class="gal-grid"><figure><img src="img/pw-space1.jpg" alt="המשחקייה מוכנה: מדרגות רכות, מנהרה, מגלשה ופינת מטבח" width="720" height="1280" loading="lazy" style="object-position:50% 60%"></figure><figure><img src="img/pw-board.jpg" alt="פעוטה משחקת בלוח פעילות על הקיר" width="720" height="1280" loading="lazy" style="object-position:50% 55%"></figure><figure><img src="img/pw-climb.jpg" alt="פעוט מטפס על סולם עץ" width="720" height="1280" loading="lazy" style="object-position:50% 45%"></figure><figure><img src="img/pw-space2.jpg" alt="פינת הבובות ומבנה רך במשחקייה" width="720" height="1280" loading="lazy" style="object-position:50% 65%"></figure></div>
 </div>
 </section>
 
@@ -276,7 +276,7 @@ body{padding-bottom:76px}
 </form>
 <div class="done" id="done" hidden tabindex="-1"></div>
 </div>
-<div class="reg-pics"><div class="pic"><img src="img/pw-two.jpg" alt="שני פעוטות משחקים בלוח פעילות על הקיר" width="720" height="1280" loading="lazy" style="object-position:50% 60%"></div><div class="pic"><img src="img/pw-ladder.jpg" alt="פעוט מטפס על סולם עץ" width="720" height="1385" loading="lazy" style="object-position:50% 55%"></div></div>
+<div class="reg-pics"><div class="pic"><img src="img/playroom-doll.jpg" alt="ילדה משחקת בבובה ומאכילה אותה בבקבוק" width="700" height="1244" loading="lazy" style="object-position:50% 45%"></div><div class="pic"><img src="img/playroom-jump.jpg" alt="ילדים קופצים על טרמפולינה וזוחלים במנהרה במשחקייה" width="700" height="1244" loading="lazy" style="object-position:50% 62%"></div></div>
 </div>
 </section>
 </main>
