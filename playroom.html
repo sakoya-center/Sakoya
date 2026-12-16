@@ -43,7 +43,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* פתיח */
 .hero{background:var(--blush-100);position:relative;overflow:hidden}
-.hero{background:linear-gradient(180deg,#f9e7e2 0%,#f6e3d6 100%)}
+.hero{background:linear-gradient(180deg,#dfe8ee 0%,#eef1f1 48%,#f6ece4 100%)}
+.clouds{position:absolute;pointer-events:none;z-index:0;color:#9fb3c1}
+.clouds.c1{top:28px;left:34%;width:230px;opacity:.55}
+.clouds.c2{top:150px;left:6%;width:150px;opacity:.4}
+.winter{position:absolute;left:-26px;bottom:-38px;display:flex;align-items:center;gap:12px;background:rgba(255,253,249,.97);border-radius:22px;padding:14px 20px;box-shadow:var(--shadow);z-index:2}
+.winter svg{width:46px;height:46px;flex-shrink:0}
+.winter b{display:block;font-family:var(--display);font-size:1.6rem;line-height:1;color:var(--pine)}
+.winter small{display:block;font-size:.9rem;color:var(--fg2)}
 .wm{position:absolute;background:url(img/rings-pine.png) center/contain no-repeat;pointer-events:none;z-index:0}
 .hero .wm1{left:-160px;top:-150px;width:560px;height:534px;opacity:.13}
 .hero .wm2{right:-120px;bottom:-190px;width:380px;height:362px;opacity:.11;transform:rotate(18deg)}
@@ -62,19 +69,13 @@ h1 span{display:block;color:var(--amber-600)}
 .photo-wrap{position:relative}
 .photo{border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:16/10;background:#e8dccb;position:relative}
 .photo::after{content:'';position:absolute;inset:0;background:linear-gradient(200deg,rgba(255,200,120,.18),rgba(255,200,120,0) 45%,rgba(52,27,15,.12));pointer-events:none}
-.chanuka{position:absolute;left:-26px;bottom:-40px;background:rgba(255,253,249,.96);border-radius:22px;padding:14px 20px 12px;box-shadow:var(--shadow);text-align:center;z-index:2}
-.chanuka svg{width:124px;height:auto;display:block;margin:0 auto}
-.chanuka span{display:block;font-family:var(--display);font-size:1.5rem;line-height:1;color:var(--amber-600);margin-top:4px;letter-spacing:.02em}
-.fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick 2.4s ease-in-out infinite}
-.fl:nth-of-type(2n){animation-duration:2.9s;animation-delay:-.7s}.fl:nth-of-type(3n){animation-duration:2.1s;animation-delay:-1.3s}
-@keyframes flick{0%,100%{transform:scale(1,1) rotate(0)}30%{transform:scale(.94,1.08) rotate(-3deg)}60%{transform:scale(1.04,.95) rotate(2deg)}}
-.cozy{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--pine);font-size:1.02rem;margin-top:-6px;margin-bottom:6px}
+.cozy{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#3f5a6b;font-size:1.02rem;margin-top:-6px;margin-bottom:6px}
 .cozy svg{width:22px;height:22px;flex-shrink:0}
 .photo img{width:100%;height:100%;object-fit:cover}
 .seats{margin-top:14px;font-weight:700;color:var(--amber-600);min-height:1.6em}
 
 /* מה יש שם */
-.about{padding:76px 0;background:#fff;position:relative;overflow:hidden}
+.about{padding:76px 0;background:#f5f8fa;position:relative;overflow:hidden}
 .about .wm3{left:-110px;top:40px;width:340px;height:324px;opacity:.1}
 .about .wrap{position:relative;z-index:1}
 .card{position:relative}
@@ -96,7 +97,7 @@ h1 span{display:block;color:var(--amber-600)}
 h2{font-family:var(--display);font-weight:700;color:var(--pine);font-size:clamp(2.6rem,5vw,3.6rem);line-height:1;margin-bottom:28px}
 
 /* הרשמה */
-.reg{padding:80px 0 96px;background:linear-gradient(180deg,var(--blush-200),#f6dccf);position:relative;overflow:hidden}
+.reg{padding:80px 0 96px;background:linear-gradient(180deg,#e3ebf0 0%,#eef0ef 45%,#f4e6dc 100%);position:relative;overflow:hidden}
 .reg .wm4{right:-150px;bottom:-160px;width:520px;height:496px;opacity:.12}
 .reg .wrap{position:relative;z-index:1}
 .reg-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px 52px;align-items:start}
@@ -152,14 +153,15 @@ footer a{color:var(--amber-200)}
 .reg-grid{grid-template-rows:none}
 .about .pic{aspect-ratio:4/3;max-height:none}
 .hero-grid{padding-bottom:64px}
-.chanuka{left:12px;bottom:-30px}
+.winter{left:12px;bottom:-34px}
 .top img{height:104px}
 }
 @media(max-width:560px){
 body{font-size:17px}
 .wrap{padding:0 18px}
 .top img{height:88px}
-.chanuka{padding:10px 14px 8px}.chanuka svg{width:118px}.chanuka span{font-size:1.4rem}
+.clouds.c1{top:96px;left:4%;width:110px;opacity:.45}.clouds.c2{display:none}
+.winter{padding:10px 14px}.winter svg{width:40px;height:40px}.winter b{font-size:1.35rem}
 .row{grid-template-columns:1fr}
 .form-card{padding:26px 18px}
 .about,.reg{padding:56px 0}
@@ -167,7 +169,7 @@ body{padding-bottom:76px}
 .qbar{display:block;position:fixed;bottom:0;right:0;left:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(30,58,29,.96)}
 .qbar a{display:block;text-align:center;background:var(--amber);color:var(--bark);font-weight:700;padding:13px;border-radius:var(--pill);text-decoration:none}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.fl{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -175,7 +177,7 @@ body{padding-bottom:76px}
 <div class="demo" id="demo" hidden>מצב הדגמה: ההרשמה בקובץ הזה אינה נשלחת באמת</div>
 
 <header class="hero">
-<div class="wm wm1" aria-hidden="true"></div><div class="wm wm2" aria-hidden="true"></div>
+<div class="wm wm1" aria-hidden="true"></div><div class="wm wm2" aria-hidden="true"></div><svg class="clouds c1" viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 92a30 30 0 0 1 4-59 44 44 0 0 1 84 6 28 28 0 0 1 32 53Z" fill="#fff" fill-opacity=".55"/><path d="M84 108l-7 16M118 108l-7 16M152 108l-7 16M101 128l-5 11M135 128l-5 11"/></svg><svg class="clouds c2" viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M62 92a30 30 0 0 1 4-59 44 44 0 0 1 84 6 28 28 0 0 1 32 53Z" fill="#fff" fill-opacity=".55"/><path d="M84 108l-7 16M118 108l-7 16M152 108l-7 16M101 128l-5 11M135 128l-5 11"/></svg>
 <div class="wrap">
 <div class="top">
 <a href="https://sakoya-center.com/" aria-label="סקויה, מרחב להתפתחות, לאתר הראשי"><img src="img/logo-mark-green.png" alt="סקויה - מרחב להתפתחות" width="80" height="128"></a>
@@ -183,7 +185,7 @@ body{padding-bottom:76px}
 </div>
 <div class="hero-grid">
 <div>
-<span class="tag">משחקייה לגיל הרך · שני מועדים</span>
+<span class="tag">משחקייה חורפית · לגיל הרך</span>
 <h1>משחקייה <span>בסקויה</span></h1>
 <p class="cozy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5a3.3 3.3 0 0 1-.5 6.5Z"/><path d="M9 18.5l-1 2M13 18.5l-1 2M17 18.5l-1 2"/></svg>בחוץ גשום, ואצלנו חם ונעים</p>
 <p class="lead">בואו לשחק אצלנו: משחקייה קטנה ונעימה, עם משחקים סימבוליים ומרחב לתנועה.</p>
@@ -194,7 +196,7 @@ body{padding-bottom:76px}
 </ul>
 <a class="btn" href="#register">להרשמה</a>
 </div>
-<div class="photo-wrap"><div class="photo"><img src="img/playroom-room.jpg" alt="המשחקייה בסקויה: מטבח משחק, דוכן מכולת, מתקני טיפוס מעץ ושולחן ילדים" width="1600" height="901"></div></div>
+<div class="photo-wrap"><div class="photo"><img src="img/playroom-room.jpg" alt="המשחקייה בסקויה: מטבח משחק, דוכן מכולת, מתקני טיפוס מעץ ושולחן ילדים" width="1600" height="901"></div><div class="winter"><svg viewBox="0 0 48 48" fill="none" stroke="#ca7d2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20h24v10a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 30Z" fill="#fdf4e6"/><path d="M33 23h3a5 5 0 0 1 0 10h-3"/><path d="M16 15c0-3 3-3 3-6M23 15c0-3 3-3 3-6" stroke="#9fb3c1"/></svg><div><b>בחוץ חורף</b><small>בפנים חם ונעים</small></div></div></div>
 </div>
 </div>
 </header>
