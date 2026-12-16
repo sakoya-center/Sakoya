@@ -74,6 +74,17 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{color:var(--muted);font-size:13px;max-width:260px}
 .small{font-size:12px;color:var(--muted)}
 .count{color:var(--muted);font-size:13px;margin:6px 2px}
+.wl{display:flex;flex-direction:column;gap:8px}
+.wli{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--wait);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.wli.done{border-inline-start-color:var(--green);opacity:.75}
+.wli .who{font-weight:700}
+.wli .meta{font-size:13px;color:var(--muted)}
+.wli .meta a{color:var(--dkgreen);text-decoration:none}
+.wli .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.wli input.nt{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;min-width:180px;background:#fdfbf8;color:var(--brown)}
+.btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
+.st.talked{background:var(--green)}
+@media (max-width:760px){.wli{grid-template-columns:1fr}.wli .acts{justify-content:flex-start}.wli input.nt{flex:1}}
 
 @media (max-width:760px){
   h1{font-size:34px}
@@ -106,9 +117,15 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
   <h2>דורש תשומת לב</h2>
   <div class="alerts" id="alerts"></div>
 
+  <h2 id="wlh" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+    <span>רשימת המתנה</span>
+    <label class="tog" style="font-family:'Carmelit','Heebo',Arial,sans-serif;font-size:14px;font-weight:400"><input type="checkbox" id="showDone"> להציג גם מי שכבר דיברנו איתו</label>
+  </h2>
+  <div class="wl" id="waitlist"></div>
+
   <h2 style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
     <span>פעילויות</span>
-    <label class="tog" style="font-family:inherit;font-size:14px;font-weight:400"><input type="checkbox" id="showPast"> להציג גם פעילויות שעברו</label>
+    <label class="tog" style="font-family:'Carmelit','Heebo',Arial,sans-serif;font-size:14px;font-weight:400"><input type="checkbox" id="showPast"> להציג גם פעילויות שעברו</label>
   </h2>
   <div class="events" id="events"></div>
 
@@ -161,6 +178,9 @@ function statusKind(s){
   return 'other';
 }
 
+function fu(r){ return (DATA && DATA.followups && r && r.id && DATA.followups[r.id]) || {}; }
+function shortWho(email){ email=String(email||'').toLowerCase(); if(email.indexOf('yael')===0) return 'יעל'; if(email.indexOf('liran')===0) return 'לירן'; if(email.indexOf('main@')===0) return 'סקויה'; return email.split('@')[0]; }
+
 /* ---------- עיבוד ---------- */
 function build(raw){
   var now = new Date();
@@ -210,13 +230,13 @@ function render(){
 
   /* מדדים */
   var up = M.events.filter(function(e){return !e.past;});
-  var act=0, pendT=0, waitT=0, free=0, paidAll=0, expectedUp=0, emails={}, week=0;
-  up.forEach(function(e){ act+=e.paid+e.pend; waitT+=e.wait; if(!e.onsite) pendT+=e.pend; if(e.open) free+=Math.max(0,e.cap-e.paid-e.pend); expectedUp+=e.expected; });
+  var act=0, pendT=0, waitT=M.regs.filter(function(r){return r.kind==='wait' && !fu(r).done;}).length, free=0, paidAll=0, expectedUp=0, emails={}, week=0;
+  up.forEach(function(e){ act+=e.paid+e.pend; if(!e.onsite) pendT+=e.pend; if(e.open) free+=Math.max(0,e.cap-e.paid-e.pend); expectedUp+=e.expected; });
   M.regs.forEach(function(r){ if(r.kind==='paid') paidAll+=r.price; if(r.email) emails[r.email.toLowerCase()]=1; if(r.at && (now-r.at)<7*864e5) week++; });
   var k = [
     [act,'רשומים לפעילויות הקרובות'],
     [pendT,'ממתינים להעברת תשלום'],
-    [waitT,'ברשימת המתנה'],
+    [waitT,'בהמתנה, עוד לא דיברנו איתם'],
     [free,'מקומות פנויים בפתוחות'],
     [week,'הרשמות חדשות ב־7 ימים'],
     [Object.keys(emails).length,'אנשים שונים שנרשמו אי פעם'],
@@ -239,9 +259,13 @@ function render(){
     if(r.kind==='late' && recent) al.push(['hi','<b>'+esc(r.name)+'</b> ביטלה מאוחר ('+esc(r.evName)+'): להחזיר את הסכום פחות דמי הביטול, להפיק זיכוי וקבלה.', sheetHref(DATA.regsGid,r.row),'לשורה']);
     if(r.kind==='cancel' && recent && !(r.ev&&r.ev.onsite)) al.push(['','<b>'+esc(r.name)+'</b> ביטלה ('+esc(r.evName)+'). אם כבר שילמה, צריך החזר מלא וזיכוי.', sheetHref(DATA.regsGid,r.row),'לשורה']);
   });
+  var wlOpen = M.regs.filter(function(r){return r.kind==='wait' && !fu(r).done;}).length;
+  if(wlOpen) al.unshift(['', '<b>'+wlOpen+'</b> ברשימת המתנה ועוד לא סומן שדיברנו איתם.', '#wlh', 'לרשימה']);
   document.getElementById('alerts').innerHTML = al.length ? al.map(function(a){
-    return '<div class="alert '+a[0]+'"><div>'+a[1]+'</div>'+(a[2]?'<a href="'+a[2]+'" target="_blank" rel="noopener">'+a[3]+' ←</a>':'')+'</div>';
+    return '<div class="alert '+a[0]+'"><div>'+a[1]+'</div>'+(a[2]?'<a href="'+a[2]+'"'+(a[2].charAt(0)==='#'?'':' target="_blank" rel="noopener"')+'>'+a[3]+' ←</a>':'')+'</div>';
   }).join('') : '<div class="none">אין כרגע משהו שדורש טיפול.</div>';
+
+  renderWaitlist();
 
   /* כרטיסי פעילויות */
   var evs = M.events.filter(function(e){return VIEW.showPast || !e.past;});
@@ -280,6 +304,46 @@ function render(){
   renderTable();
 }
 
+function renderWaitlist(){
+  var M=DATA.model, now=M.now, showDone=document.getElementById('showDone').checked;
+  var list=M.regs.filter(function(r){return r.kind==='wait';});
+  var open=list.filter(function(r){return !fu(r).done;}), done=list.filter(function(r){return fu(r).done;});
+  open.sort(function(a,b){return (a.at||0)-(b.at||0);});
+  var show = showDone ? open.concat(done) : open;
+  var box=document.getElementById('waitlist');
+  if(!show.length){ box.innerHTML='<div class="none">'+(list.length?('כל '+list.length+' האנשים ברשימת ההמתנה כבר סומנו "דיברנו".'):'אין אף אחד ברשימת המתנה.')+'</div>'; return; }
+  box.innerHTML = show.map(function(r){
+    var f=fu(r), ev=r.ev, when = ev&&ev.start ? (fmtDay(ev.start)+(ev.past?' · עברה':'')) : '';
+    var doneTxt = f.done ? ('דיברנו · '+shortWho(f.by)+' · '+fmtShort(new Date(f.at))) : ('נרשמו '+(r.at?fmtShort(r.at):''));
+    return '<div class="wli'+(f.done?' done':'')+'" data-id="'+esc(r.id)+'">'
+      +'<div><div class="who">'+esc(r.name)+(r.child?' <span class="small">· '+esc(r.child)+(r.age?(', '+esc(r.age)):'')+'</span>':'')+'</div>'
+      +'<div class="meta">'+esc(r.evName)+(when?' · '+when:'')+'</div>'
+      +'<div class="meta"><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a> · <a href="https://wa.me/'+phoneIntl(r.phone)+'" target="_blank" rel="noopener">וואטסאפ</a> · <a href="mailto:'+esc(r.email)+'">מייל</a> · '+esc(doneTxt)+'</div>'
+      +(r.notes?'<div class="meta">'+esc(r.notes)+'</div>':'')
+      +'</div>'
+      +'<div class="acts">'
+      +(r.id ? '<input class="nt" placeholder="הערה (למשל: רוצה את המועד הבא)" value="'+esc(f.note||'')+'">'
+        +(f.done?'<button class="btn" data-act="undo">לבטל סימון</button>':'<button class="btn ok" data-act="done">דיברנו ✓</button>')
+        : '<span class="small">שורה בלי מזהה, אי אפשר לסמן</span>')
+      +'</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.wli button'), function(btn){
+    btn.onclick=function(){
+      var item=btn.closest('.wli'), id=item.getAttribute('data-id'), note=item.querySelector('.nt').value;
+      saveFollowup(id, btn.getAttribute('data-act')==='done', note, btn);
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('.wli input.nt'), function(inp){
+    inp.onchange=function(){ var item=inp.closest('.wli'), id=item.getAttribute('data-id'); saveFollowup(id, !!(DATA.followups[id]&&DATA.followups[id].done), inp.value, null); };
+  });
+}
+function saveFollowup(id, done, note, btn){
+  if(btn){ btn.disabled=true; btn.textContent='שומר…'; }
+  var apply=function(json){ DATA.followups = typeof json==='string'?JSON.parse(json):json; render(); };
+  if(IS_GAS) google.script.run.withSuccessHandler(apply).withFailureHandler(function(e){ onErr(e); if(btn){btn.disabled=false; btn.textContent='לנסות שוב';} }).setFollowup(id, done, note);
+  else { var all=DATA.followups||{}; if(done||note) all[id]={done:done,note:note,by:'liranahar@gmail.com',at:new Date().toISOString()}; else delete all[id]; apply(all); }
+}
+
 var CHIPS=[['all','הכול'],['active','פעילים'],['paid','שולם'],['pend','ממתינים לתשלום'],['wait','רשימת המתנה'],['cancel','בוטלו'],['exp','פג תוקף']];
 function renderTable(){
   var M = DATA.model, now=M.now;
@@ -292,7 +356,7 @@ function renderTable(){
   var q = VIEW.q.trim().toLowerCase(), qd = q.replace(/\D/g,'');
   var list = M.regs.filter(function(r){
     if(VIEW.ev && r.evId!==VIEW.ev) return false;
-    if(VIEW.onlyUpcoming && r.ev && r.ev.past) return false;
+    if(VIEW.onlyUpcoming && r.ev && r.ev.past && r.kind!=='wait') return false;
     var k=r.kind;
     if(VIEW.status==='active' && !(k==='paid'||k==='pend'||k==='wait')) return false;
     if(VIEW.status==='cancel' && !(k==='cancel'||k==='late')) return false;
@@ -308,6 +372,7 @@ function renderTable(){
     var onsite = r.ev && r.ev.onsite, cls = r.kind, label = r.status;
     if(r.kind==='pend' && onsite){cls='onsite'; label='תשלום במקום';}
     var hold = (r.kind==='pend' && r.holdUntil && !onsite) ? '<div class="small">שמור עד '+fmtShort(r.holdUntil)+'</div>' : '';
+    var f=fu(r); if(f.done) hold += '<div><span class="st talked">דיברנו</span></div>';
     return '<tr>'
       +'<td class="n" data-l="נרשמו">'+(r.at?fmtShort(r.at):'')+'</td>'
       +'<td data-l="שם"><a href="'+sheetHref(DATA.regsGid,r.row)+'" target="_blank" rel="noopener" title="לשורה בגיליון">'+esc(r.name)+'</a></td>'
@@ -326,7 +391,7 @@ function renderTable(){
 function onData(json){
   try{
     var raw = typeof json==='string' ? JSON.parse(json) : json;
-    DATA = raw; DATA.model = build(raw);
+    DATA = raw; DATA.followups = raw.followups || {}; DATA.model = build(raw);
     document.getElementById('msg').innerHTML = IS_GAS ? '' : '<div class="demo">תצוגה לדוגמה עם נתונים מומצאים. הנתונים האמיתיים מוצגים רק בכתובת הפרטית בחשבון הגוגל של סקויה.</div>';
     render();
   }catch(e){ onErr(e); }
@@ -341,6 +406,7 @@ document.getElementById('refresh').onclick=load;
 document.getElementById('evSel').onchange=function(){VIEW.ev=this.value; renderTable();};
 document.getElementById('q').oninput=function(){VIEW.q=this.value; renderTable();};
 document.getElementById('onlyUpcoming').onchange=function(){VIEW.onlyUpcoming=this.checked; renderTable();};
+document.getElementById('showDone').onchange=function(){renderWaitlist();};
 document.getElementById('showPast').onchange=function(){VIEW.showPast=this.checked; render();};
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && DATA && (new Date()-DATA.model.now)>60000) load(); });
 setInterval(function(){ if(!document.hidden) load(); }, 180000);
