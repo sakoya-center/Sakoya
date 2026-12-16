@@ -90,7 +90,7 @@ h1 span{display:block;color:var(--amber-600)}
 .about .pic{aspect-ratio:4/5;max-height:560px}
 .about .pic img{object-position:50% 62%}
 .reg-pics{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.reg-pics .pic{aspect-ratio:3/4}
+.reg-pics .pic{aspect-ratio:auto;min-height:260px;height:100%}
 .card{background:var(--cream);border-radius:22px;padding:28px 24px}
 .card b{display:block;font-family:var(--display);font-size:2.1rem;line-height:1;color:var(--pine);margin-bottom:8px}
 .card p{color:var(--fg2);font-size:1.02rem}
@@ -98,8 +98,9 @@ h2{font-family:var(--display);font-weight:700;color:var(--pine);font-size:clamp(
 
 /* גלריה */
 .gal{padding:64px 0 72px;background:#fff}
-.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:860px}
-.gal figure{margin:0;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:#e8dccb;box-shadow:0 6px 16px rgba(52,27,15,.08)}
+.gal-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:250px 250px;gap:16px}
+.gal .g1{grid-row:1/span 2}
+.gal figure{margin:0;border-radius:22px;overflow:hidden;background:#e8dccb;box-shadow:0 6px 16px rgba(52,27,15,.08)}
 .gal img{width:100%;height:100%;object-fit:cover}
 
 /* הרשמה */
@@ -109,7 +110,7 @@ h2{font-family:var(--display);font-weight:700;color:var(--pine);font-size:clamp(
 .reg-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px 52px;align-items:start}
 .reg-grid .form-card{grid-column:2;grid-row:1/span 2}
 .reg-grid{grid-template-rows:auto 1fr}
-.reg-pics{align-self:start}
+.reg-pics{align-self:stretch}
 .reg-side p{color:var(--fg2);margin-bottom:14px}
 .pay{background:#fff;border-radius:18px;padding:18px 20px;margin-top:20px}
 .pay b{color:var(--pine)}
@@ -153,7 +154,7 @@ footer a{color:var(--amber-200)}
 .qbar{display:none}
 
 @media(max-width:860px){
-.gal-grid{grid-template-columns:repeat(2,1fr)}
+.gal-grid{grid-template-columns:1fr 1fr;grid-template-rows:300px 200px 200px}.gal .g1{grid-column:1/span 2;grid-row:auto}
 .hero-grid,.reg-grid{grid-template-columns:1fr;gap:32px}
 .about-grid{grid-template-columns:1fr}
 .reg-grid .form-card,.reg-pics{grid-column:auto;grid-row:auto}
@@ -164,7 +165,7 @@ footer a{color:var(--amber-200)}
 .top img{height:104px}
 }
 @media(max-width:560px){
-.gal{padding:48px 0 52px}.gal-grid{gap:10px}
+.gal{padding:48px 0 52px}.gal-grid{gap:10px;grid-template-rows:240px 170px 170px}
 body{font-size:17px}
 .wrap{padding:0 18px}
 .top img{height:88px}
@@ -228,7 +229,7 @@ body{padding-bottom:76px}
 <section class="gal" aria-labelledby="h-gal">
 <div class="wrap">
 <h2 id="h-gal">מהמשחקייה של השבוע</h2>
-<div class="gal-grid"><figure><img src="img/pw-space1.jpg" alt="המשחקייה מוכנה: מדרגות רכות, מנהרה, מגלשה ופינת מטבח" width="720" height="1280" loading="lazy" style="object-position:50% 60%"></figure><figure><img src="img/pw-hands1.jpg" alt="יד קטנה פותחת בריח בלוח הפעילות" width="720" height="1280" loading="lazy" style="object-position:50% 45%"></figure><figure><img src="img/pw-space3.jpg" alt="שולחן ילדים, פינת בובות, כדור גדול ומטבח משחק במשחקייה" width="720" height="1280" loading="lazy" style="object-position:50% 62%"></figure><figure><img src="img/pw-hands2.jpg" alt="ידיים קטנות מחזיקות צעצוע" width="720" height="1280" loading="lazy" style="object-position:50% 50%"></figure></div>
+<div class="gal-grid"><figure class="g1"><img src="img/pw-space1.jpg" alt="המשחקייה מוכנה: מדרגות רכות, מנהרה, מגלשה ופינת מטבח" width="720" height="1280" loading="lazy" style="object-position:50% 62%"></figure><figure class="g2"><img src="img/pw-hands1.jpg" alt="יד קטנה פותחת בריח בלוח הפעילות" width="720" height="1280" loading="lazy" style="object-position:50% 40%"></figure><figure class="g3"><img src="img/pw-space3.jpg" alt="שולחן ילדים, פינת בובות, כדור גדול ומטבח משחק במשחקייה" width="720" height="1280" loading="lazy" style="object-position:50% 66%"></figure><figure class="g4"><img src="img/pw-space5.jpg" alt="מדרגות רכות ומנהרה במשחקייה" width="720" height="1280" loading="lazy" style="object-position:50% 55%"></figure><figure class="g5"><img src="img/pw-hands2.jpg" alt="ידיים קטנות מחזיקות צעצוע" width="720" height="1280" loading="lazy" style="object-position:50% 45%"></figure></div>
 </div>
 </section>
 
