@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>משחקייה בסקויה | שלישי 15.12 ורביעי 16.12</title>
-<meta name="description" content="משחקייה קטנה עם משחק סימבולי, עד 8 ילדים. יום שלישי 15.12, 9:30–11:30, לגילאי חצי שנה עד שנה וחצי. יום רביעי 16.12, 16:30–18:30, לגילאי שנתיים עד 4. סקויה, קלר 7, חיפה. 30 ש״ח, תשלום במקום.">
+<title>משחקייה בסקויה | שלישי 22.12 ורביעי 23.12</title>
+<meta name="description" content="משחקייה קטנה עם משחק סימבולי, עד 8 ילדים. יום שלישי 22.12, 9:30–11:30, לגילאי חצי שנה עד שנה וחצי. יום רביעי 23.12, 16:30–18:30, לגילאי שנתיים עד 4. סקויה, קלר 7, חיפה. 30 ש״ח, תשלום במקום.">
 <meta name="theme-color" content="#1e3a1d">
 <link rel="canonical" href="https://sakoya-center.com/playroom">
 <link rel="icon" href="img/favicon.png">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="סקויה - מרחב להתפתחות">
 <meta property="og:locale" content="he_IL">
 <meta property="og:url" content="https://sakoya-center.com/playroom">
-<meta property="og:title" content="משחקייה בסקויה · שלישי 15.12 ורביעי 16.12">
+<meta property="og:title" content="משחקייה בסקויה · שלישי 22.12 ורביעי 23.12">
 <meta property="og:description" content="שלישי בבוקר לגילאי חצי שנה עד שנה וחצי, רביעי אחר הצהריים לגילאי שנתיים עד 4. עד 8 ילדים, 30 ש״ח, תשלום במקום. ההרשמה באתר.">
 <meta property="og:image" content="https://sakoya-center.com/img/og-playroom.jpg">
 <meta property="og:image:width" content="1200">
@@ -188,8 +188,8 @@ body{padding-bottom:76px}
 <p class="cozy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5a3.3 3.3 0 0 1-.5 6.5Z"/><path d="M9 18.5l-1 2M13 18.5l-1 2M17 18.5l-1 2"/></svg>בחוץ גשום, ואצלנו חם ונעים</p>
 <p class="lead">בואו לשחק אצלנו: משחקייה קטנה ונעימה, עם משחקים סימבוליים ומרחב לתנועה.</p>
 <ul class="when">
-<li>יום שלישי, <span class="iso">15.12</span>, <span class="iso">9:30–11:30</span> · לגילאי חצי שנה עד שנה וחצי</li>
-<li>יום רביעי, <span class="iso">16.12</span>, <span class="iso">16:30–18:30</span> · לגילאי שנתיים עד 4</li>
+<li>יום שלישי, <span class="iso">22.12</span>, <span class="iso">9:30–11:30</span> · לגילאי חצי שנה עד שנה וחצי</li>
+<li>יום רביעי, <span class="iso">23.12</span>, <span class="iso">16:30–18:30</span> · לגילאי שנתיים עד 4</li>
 <li>30 ש״ח לילד, תשלום במקום</li>
 </ul>
 <a class="btn" href="#register">להרשמה</a>
@@ -279,8 +279,8 @@ var API='https://script.google.com/macros/s/AKfycbwPoh2R1fBtzzj0r4vnxw7nfdUvAPf7
 var PRICE=30,ONSITE='תשלום במקום';
 var DEMO=location.protocol==='file:'||/[?&]demo=1/.test(location.search);
 var EVENTS=[
-{id:'playroom-1512',day:'יום שלישי',date:'15.12',time:'9:30–11:30',start:'9:30',ages:'לגילאי חצי שנה עד שנה וחצי',AGES:[['6','חצי שנה'],['9','9 חודשים'],['12','שנה'],['15','שנה ורבע'],['18','שנה וחצי']]},
-{id:'playroom-1612',day:'יום רביעי',date:'16.12',time:'16:30–18:30',start:'16:30',ages:'לגילאי שנתיים עד 4',AGES:[['24','שנתיים'],['30','שנתיים וחצי'],['36','3'],['42','3 וחצי'],['48','4'],['54','4 וחצי']]}
+{id:'playroom-2212',day:'יום שלישי',date:'22.12',time:'9:30–11:30',start:'9:30',ages:'לגילאי חצי שנה עד שנה וחצי',AGES:[['6','חצי שנה'],['9','9 חודשים'],['12','שנה'],['15','שנה ורבע'],['18','שנה וחצי']]},
+{id:'playroom-2312',day:'יום רביעי',date:'23.12',time:'16:30–18:30',start:'16:30',ages:'לגילאי שנתיים עד 4',AGES:[['24','שנתיים'],['30','שנתיים וחצי'],['36','3'],['42','3 וחצי'],['48','4'],['54','4 וחצי']]}
 ];
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -312,7 +312,7 @@ cur=-1;EVENTS.forEach(function(E,i){if(cur<0&&info[E.id]&&info[E.id].open!==fals
 if(cur<0)return closed('ההרשמה באתר למשחקייה סגורה כרגע. אפשר');
 f.hidden=false;drawSlots();drawKids();seatsText()}
 
-if(DEMO){$('demo').hidden=false;ready([{id:'playroom-1512',remaining:8,open:true},{id:'playroom-1612',remaining:8,open:true}])}
+if(DEMO){$('demo').hidden=false;ready([{id:'playroom-2212',remaining:8,open:true},{id:'playroom-2312',remaining:8,open:true}])}
 else fetch(API+'?action=events').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)throw 0;ready(d.events||[])})
 .catch(function(){closed('לא הצלחנו לטעון את ההרשמה. אפשר לרענן את הדף, או')});
 
