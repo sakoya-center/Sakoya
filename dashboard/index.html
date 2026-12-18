@@ -70,6 +70,24 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{color:var(--muted);font-size:13px;max-width:260px}
 .small{font-size:12px;color:var(--muted)}
 .count{color:var(--muted);font-size:13px;margin:6px 2px}
+.roster{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rsel{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fdfbf8;color:var(--brown);width:100%;max-width:560px}
+.rhead{margin:14px 0 6px}
+.rhead .t{font-weight:700;font-size:20px}
+.rnums{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+.rnum{border-radius:12px;padding:8px 14px;background:#f6efe7;min-width:110px}
+.rnum b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rnum span{font-size:13px;color:var(--muted)}
+.rnum.main{background:var(--dkgreen);color:#fff}.rnum.main span{color:#e6efe3}
+.rsec{font-weight:700;margin:14px 0 6px}
+.rlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rlist li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:center}
+.rlist .no{color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+.rlist .nm{font-weight:700}
+.rlist .sm{font-size:13px;color:var(--muted)}
+.rlist .sm a{color:var(--dkgreen);text-decoration:none}
+.rlist.dim li{opacity:.6}
+@media (max-width:760px){.rnum{min-width:0;flex:1 1 40%;padding:8px 10px}.rnum b{font-size:24px}}
 .wl{display:flex;flex-direction:column;gap:8px}
 .wli{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--wait);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
 .wli.done{border-inline-start-color:var(--green);opacity:.75}
@@ -119,6 +137,8 @@ td[data-l]:before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
 </div>
 <div id="msg"></div>
 <div class="kpis" id="kpis"></div>
+<h2 id="rosterH">מי נרשם?</h2>
+<div class="roster"><select class="rsel" id="rosterSel" aria-label="בחירת פעילות"></select><div id="roster"></div></div>
 <h2>דורש תשומת לב</h2>
 <div class="alerts" id="alerts"></div>
 <h2 id="wlh" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
@@ -283,6 +303,7 @@ document.getElementById('alerts').innerHTML = al.length ? al.map(function(a){
 return '<div class="alert '+a[0]+'"><div>'+a[1]+'</div>'+(a[2]?'<a href="'+a[2]+'"'+(a[2].charAt(0)==='#'?'':' target="_blank" rel="noopener"')+'>'+a[3]+' ←</a>':'')+'</div>';
 }).join('') : '<div class="none">אין כרגע משהו שדורש טיפול.</div>';
 renderWaitlist();
+renderRoster();
 /* כרטיסי פעילויות */
 var evs = M.events.filter(function(e){return VIEW.showPast || !e.past;});
 if(VIEW.showPast) evs = evs.slice().sort(function(a,b){ if(a.past!==b.past) return a.past?1:-1; return a.past?(b.start-a.start):(a.start-b.start); });
@@ -309,7 +330,7 @@ return '<div class="ev'+(e.past?' past':'')+'" data-ev="'+esc(e.id)+'">'
 +'</div>';
 }).join('') : '<div class="none">אין פעילויות קרובות בגיליון.</div>';
 Array.prototype.forEach.call(document.querySelectorAll('.ev'), function(el){
-el.onclick=function(){ VIEW.ev=el.getAttribute('data-ev'); VIEW.onlyUpcoming=false; document.getElementById('onlyUpcoming').checked=false; renderTable(); document.getElementById('chips').scrollIntoView({behavior:'smooth'}); };
+el.onclick=function(){ VIEW.roster=el.getAttribute('data-ev'); renderRoster(); document.getElementById('rosterH').scrollIntoView({behavior:'smooth'}); };
 });
 /* בחירת פעילות */
 var sel = document.getElementById('evSel');
@@ -366,6 +387,56 @@ api({action:'followup', code:getCode(), id:id, done:!!done, note:note})
   .catch(function(e){ onErr(e); if(btn){ btn.disabled=false; btn.textContent='לנסות שוב'; } });
 }
 var CHIPS=[['all','הכול'],['active','פעילים'],['paid','שולם'],['pend','ממתינים לתשלום'],['wait','היו ברשימת המתנה'],['cancel','בוטלו'],['exp','פג תוקף']];
+function rosterEvents(){
+  var M=DATA.model;
+  var list=M.events.filter(function(e){ return e.regs.length>0 || (e.open && !e.past); });
+  var up=list.filter(function(e){return !e.past;}).sort(function(a,b){return (a.start||0)-(b.start||0);});
+  var past=list.filter(function(e){return e.past;}).sort(function(a,b){return (b.start||0)-(a.start||0);});
+  return {up:up, past:past};
+}
+function renderRoster(){
+  var M=DATA.model, L=rosterEvents(), sel=document.getElementById('rosterSel');
+  var all=L.up.concat(L.past);
+  if(!all.length){ sel.style.display='none'; document.getElementById('roster').innerHTML='<div class="none">אין עדיין פעילויות עם נרשמים.</div>'; return; }
+  sel.style.display='';
+  if(!VIEW.roster || !all.some(function(e){return e.id===VIEW.roster;})){
+    var first=L.up.filter(function(e){return e.regs.length;})[0] || L.up[0] || L.past[0];
+    VIEW.roster=first.id;
+  }
+  var opt=function(e){ var n=e.paid+e.pend; return '<option value="'+esc(e.id)+'"'+(e.id===VIEW.roster?' selected':'')+'>'+(e.start?(e.start.getDate()+'.'+(e.start.getMonth()+1)+' · '):'')+esc(e.name)+' · '+n+' רשומים'+(e.wait?(', '+e.wait+' בהמתנה'):'')+'</option>'; };
+  sel.innerHTML=(L.up.length?'<optgroup label="קרובות">'+L.up.map(opt).join('')+'</optgroup>':'')+(L.past.length?'<optgroup label="עברו">'+L.past.map(opt).join('')+'</optgroup>':'');
+  sel.onchange=function(){ VIEW.roster=sel.value; renderRoster(); };
+  var e=M.evMap[VIEW.roster];
+  var byAt=function(a,b){return (a.at||0)-(b.at||0);};
+  var active=e.regs.filter(function(r){return r.kind==='paid'||r.kind==='pend';}).sort(byAt);
+  var waiting=e.regs.filter(function(r){return r.kind==='wait';}).sort(byAt);
+  var gone=e.regs.filter(function(r){return r.kind==='cancel'||r.kind==='late'||r.kind==='exp';}).sort(byAt);
+  var free=Math.max(0,e.cap-active.length);
+  var stTxt=function(r){
+    if(r.kind==='paid') return '<span class="st paid">שילמו</span>';
+    if(r.kind==='pend') return e.onsite?'<span class="st onsite">משלמים במקום</span>':'<span class="st pend">ממתינים לתשלום</span>';
+    if(r.kind==='wait') return '<span class="st wait">בהמתנה</span>';
+    if(r.kind==='exp') return '<span class="st exp">פג תוקף</span>';
+    return '<span class="st cancel">ביטלו</span>';
+  };
+  var row=function(r,i){
+    var kid=r.child?(esc(r.child)+(r.age?(', '+esc(r.age)):'')):(r.age?esc(r.age):'');
+    return '<li><span class="no">'+(i+1)+'</span><div><div class="nm">'+esc(r.name)+(kid?' <span class="sm">· '+kid+'</span>':'')+'</div>'
+      +'<div class="sm"><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a> · <a href="https://wa.me/'+phoneIntl(r.phone)+'" target="_blank" rel="noopener">וואטסאפ</a>'+(r.notes?' · '+esc(r.notes):'')+'</div></div>'
+      +'<div>'+stTxt(r)+'</div></li>';
+  };
+  var when=e.start?(fmtDay(e.start)+' · '+e.timeTxt+(e.past?' · התקיימה':' · '+relDay(e.start,M.now))):'';
+  var h='<div class="rhead"><div class="t">'+esc(e.name)+'</div><div class="sub">'+when+'</div></div>'
+    +'<div class="rnums"><div class="rnum main"><b>'+active.length+'</b><span>רשומים מתוך '+e.cap+'</span></div>'
+    +(e.past?'':'<div class="rnum"><b>'+free+'</b><span>מקומות פנויים</span></div>')
+    +(!e.onsite&&active.length?'<div class="rnum"><b>'+e.paid+'</b><span>שילמו</span></div>':'')
+    +'<div class="rnum"><b>'+waiting.length+'</b><span>בהמתנה</span></div>'
+    +(gone.length?'<div class="rnum"><b>'+gone.length+'</b><span>ביטלו או פג תוקף</span></div>':'')+'</div>';
+  h+='<div class="rsec">רשומים ('+active.length+')</div>'+(active.length?'<ol class="rlist">'+active.map(row).join('')+'</ol>':'<div class="none">אין עדיין רשומים.</div>');
+  if(waiting.length) h+='<div class="rsec">רשימת המתנה ('+waiting.length+')</div><ol class="rlist">'+waiting.map(row).join('')+'</ol>';
+  if(gone.length) h+='<div class="rsec">ביטלו או פג תוקף ('+gone.length+')</div><ol class="rlist dim">'+gone.map(row).join('')+'</ol>';
+  document.getElementById('roster').innerHTML=h;
+}
 function renderTable(){
 var M = DATA.model, now=M.now;
 document.getElementById('chips').innerHTML = CHIPS.map(function(c){
