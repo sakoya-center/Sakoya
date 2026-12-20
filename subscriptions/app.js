@@ -4,14 +4,14 @@
   const L = {
     owner: { liran: 'לירן', yael: 'יעל', shared: 'משותף' },
     scope: { home: 'הבית', business: 'העסק · סקויה' },
-    cat: { subscription: 'מנוי', insurance: 'ביטוח', pension: 'פנסיה', study_fund: 'קרן השתלמות', other: 'אחר' },
+    cat: { subscription: 'מנוי', insurance: 'ביטוח', pension: 'פנסיה', study_fund: 'קרן השתלמות', savings: 'חיסכון', bank: 'חשבון בנק', loan: 'הלוואה', other: 'אחר' },
     status: { active: 'פעיל', trial: 'ניסיון', uncertain: 'לא ודאי', cancelled: 'בוטל' },
     cycle: { weekly: 'שבועי', monthly: 'חודשי', quarterly: 'רבעוני', semiannual: 'חצי-שנתי', yearly: 'שנתי' },
     by: { lia: 'ליה (העוזרת של לירן)', muse: 'מיוז (העוזרת של יעל)', 'liran-web': 'לירן (דשבורד)', 'yael-web': 'יעל (דשבורד)' },
   };
   const MONTHLY = { weekly: 52 / 12, monthly: 1, quarterly: 1 / 3, semiannual: 1 / 6, yearly: 1 / 12 };
-  const SAVINGS = ['pension', 'study_fund'];
-  const EX_NUM = ['balance','employer_deposit','employee_deposit','fee_deposit_pct','fee_balance_pct','coverage'], EX_TXT = ['provider', 'track'], EX_DATE = ['balance_date', 'liquidity_date'];
+  const SAVINGS = ['pension', 'study_fund', 'savings'];
+  const EX_NUM = ['balance','employer_deposit','employee_deposit','fee_deposit_pct','fee_balance_pct','coverage'], EX_TXT = ['provider', 'track', 'account_ref'], EX_DATE = ['balance_date', 'liquidity_date'];
   const initScope = () => { if (location.hash === '#business') return 'business'; if (location.hash === '#home') return 'home'; try { return localStorage.getItem('subsScope') === 'business' ? 'business' : 'home'; } catch { return 'home'; } };
   const state = { scope: initScope(), cat: '', all: [], subs: [], me: null, q: '', owner: '', status: '', cycle: '', sort: 'service', editing: null };
 
@@ -99,6 +99,10 @@
     const bal = {}; let balN = 0;
     for (const s of subs) if (SAVINGS.includes(s.category) && s.status !== 'cancelled' && s.balance != null && s.currency) { bal[s.currency] = (bal[s.currency] || 0) + s.balance; balN++; }
     $('#balanceLine').textContent = balN ? 'יתרה צבורה: ' + Object.entries(bal).map(([c, v]) => plain(v, c)).join(' + ') : '';
+    const sumBy = (cat) => { const o = {}; let n = 0; for (const s of subs) if (s.category === cat && s.status !== 'cancelled' && s.balance != null) { const c = s.currency || 'ILS'; o[c] = (o[c] || 0) + s.balance; n++; } return n ? Object.entries(o).map(([c, v]) => plain(v, c)).join(' + ') : ''; };
+    const bk = sumBy('bank'), db = sumBy('loan');
+    $('#bankLine').textContent = bk ? 'בחשבונות הבנק: ' + bk : '';
+    $('#debtLine').textContent = db ? 'יתרת חובות: ' + db : '';
     const box = $('#monthlyTotals'); box.replaceChildren();
     const cur = Object.keys(totals).sort();
     if (!cur.length) box.append(h('span', { class: 'unknown' }, 'אין עדיין נתונים'));
@@ -150,7 +154,7 @@
     let a = state.subs.filter((s) =>
       (!state.cat || s.category === state.cat) && (!state.owner || s.owner === state.owner) && (!state.status || s.status === state.status) &&
       (!state.cycle || (state.cycle === '_none' ? !s.cycle : s.cycle === state.cycle)) &&
-      (!q || [s.service, s.plan, s.notes, s.provider, s.track, L.owner[s.owner], L.status[s.status], L.cat[s.category]].some((x) => x && x.toLowerCase().includes(q))));
+      (!q || [s.service, s.plan, s.notes, s.provider, s.track, s.account_ref, L.owner[s.owner], L.status[s.status], L.cat[s.category]].some((x) => x && x.toLowerCase().includes(q))));
     const cmp = {
       service: (x, y) => x.service.localeCompare(y.service, 'he'),
       renewal: (x, y) => (x.next_renewal || '9999').localeCompare(y.next_renewal || '9999'),
@@ -170,12 +174,12 @@
     for (const s of list) {
       const ren = s.next_renewal ? h('span', null, fmtDate(s.next_renewal), dayNum(s.next_renewal) < tn && s.status === 'active' ? h('small', { class: 'unknown' }, ' (עבר)') : null) : unknown();
       rows.append(h('tr', { class: 'row', tabindex: '0', onclick: () => openEdit(s), onkeydown: (e) => e.key === 'Enter' && openEdit(s) },
-        h('td', { class: 'svc', 'data-label': 'שירות' }, s.service, s.provider ? h('span', { class: 'sub-line' }, s.provider + (s.track ? ' · ' + s.track : '')) : null),
+        h('td', { class: 'svc', 'data-label': 'שירות' }, s.service, s.provider ? h('span', { class: 'sub-line' }, s.provider + (s.track ? ' · ' + s.track : '')) : null, s.account_ref ? h('span', { class: 'sub-line', dir: 'ltr' }, '№ ' + s.account_ref) : null),
         h('td', { 'data-label': 'סוג' }, h('span', { class: 'cat ' + s.category }, L.cat[s.category] || 'מנוי')),
         h('td', { 'data-label': 'בעלים' }, h('span', { class: 'own' }, h('i', { class: 'dot ' + s.owner }), L.owner[s.owner])),
         h('td', { 'data-label': 'תוכנית' }, orUnknown(s.plan)),
         h('td', { 'data-label': 'סכום' }, s.price != null ? money(s.price, s.currency) : unknown(),
-          s.balance != null ? h('span', { class: 'sub-line' }, 'יתרה ' + money(s.balance, s.currency || 'ILS') + (s.balance_date ? ' (' + fmtDate(s.balance_date) + ')' : '')) : null,
+          s.balance != null ? h('span', { class: 'sub-line' }, (s.category === 'loan' ? 'יתרת חוב ' : 'יתרה ') + money(s.balance, s.currency || 'ILS') + (s.balance_date ? ' (' + fmtDate(s.balance_date) + ')' : '')) : null,
           s.coverage != null ? h('span', { class: 'sub-line' }, 'כיסוי ' + money(s.coverage, s.currency || 'ILS')) : null),
         h('td', { 'data-label': 'מחזור' }, s.cycle ? L.cycle[s.cycle] : unknown()),
         h('td', { 'data-label': 'חידוש הבא' }, ren),
@@ -217,6 +221,8 @@
   }
   function syncDialog() {
     const cat = form.category.value; let any = false;
+    $('#balanceText').textContent = cat === 'loan' ? 'יתרת חוב' : cat === 'bank' ? 'יתרה בחשבון' : 'יתרה צבורה';
+    form.balance.min = cat === 'bank' ? '' : '0';
     for (const lb of document.querySelectorAll('#extraBox [data-for]')) { const on = lb.dataset.for.split(' ').includes(cat); lb.classList.toggle('hidden', !on); any = any || on; }
     $('#extraBox').classList.toggle('hidden', !any);
     const biz = form.scope.value === 'business';

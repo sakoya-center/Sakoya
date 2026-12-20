@@ -66,6 +66,8 @@
       <div id="savingsTotals" class="totals small-totals"></div>
       <p class="muted small" id="savingsNote">פנסיה וקרן השתלמות</p>
       <p class="muted small" id="balanceLine"></p>
+      <p class="muted small" id="bankLine"></p>
+      <p class="muted small" id="debtLine"></p>
     </article>
     <article class="card">
       <h2>פעילים</h2>
@@ -130,7 +132,7 @@
       <label>סוג
         <select name="category" required>
           <option value="subscription">מנוי</option><option value="insurance">ביטוח</option>
-          <option value="pension">פנסיה</option><option value="study_fund">קרן השתלמות</option><option value="other">אחר</option>
+          <option value="pension">פנסיה</option><option value="study_fund">קרן השתלמות</option><option value="savings">חיסכון / קופת גמל</option><option value="bank">חשבון בנק</option><option value="loan">הלוואה / משכנתא</option><option value="other">אחר</option>
         </select>
       </label>
       <label id="ownerLabel">בעלים
@@ -157,20 +159,21 @@
       <fieldset class="span2 extra" id="extraBox">
         <legend>פרטים נוספים</legend>
         <div class="grid">
-          <label data-for="pension study_fund insurance">חברה מנהלת / מבטחת<input name="provider" maxlength="120" placeholder="לא ידוע"></label>
-          <label data-for="pension study_fund">מסלול השקעה<input name="track" maxlength="120" placeholder="לא ידוע"></label>
-          <label data-for="pension study_fund">יתרה צבורה<input name="balance" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
-          <label data-for="pension study_fund">נכון לתאריך<input name="balance_date" type="date"></label>
-          <label data-for="pension study_fund">הפקדת מעסיק<input name="employer_deposit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
-          <label data-for="pension study_fund">הפקדת עובד<input name="employee_deposit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund insurance savings bank loan">חברה / בנק<input name="provider" maxlength="120" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund savings">מסלול השקעה<input name="track" maxlength="120" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund savings bank loan" id="balanceLabel"><span id="balanceText">יתרה צבורה</span><input name="balance" type="number" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund savings bank loan">נכון לתאריך<input name="balance_date" type="date"></label>
+          <label data-for="pension study_fund savings">הפקדת מעסיק<input name="employer_deposit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund savings">הפקדת עובד<input name="employee_deposit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
           <label data-for="pension study_fund">דמי ניהול מהפקדה (%)<input name="fee_deposit_pct" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
-          <label data-for="pension study_fund">דמי ניהול מצבירה (%)<input name="fee_balance_pct" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
-          <label data-for="study_fund">תאריך נזילות<input name="liquidity_date" type="date"></label>
+          <label data-for="pension study_fund savings">דמי ניהול מצבירה (%)<input name="fee_balance_pct" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="study_fund savings">תאריך נזילות<input name="liquidity_date" type="date"></label>
           <label data-for="insurance">סכום כיסוי<input name="coverage" type="number" min="0" step="1" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="subscription insurance pension study_fund savings bank loan other" class="span2">מספר חשבון / פוליסה<input name="account_ref" maxlength="120" placeholder="לא ידוע" autocomplete="off"></label>
         </div>
       </fieldset>
       <label class="span2">הערות<textarea name="notes" rows="3" maxlength="2000" placeholder="אין"></textarea></label>
-      <p class="span2 muted small">לא רושמים כאן מספרי פוליסה, חשבון או תעודת זהות.</p>
+      <p class="span2 muted small">לא רושמים כאן מספרי תעודת זהות, סיסמאות או מספרי כרטיס אשראי מלאים.</p>
     </div>
     <p id="dlgErr" class="error" role="alert"></p>
     <div class="dlg-actions">
