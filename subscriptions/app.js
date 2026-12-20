@@ -105,13 +105,12 @@
     const dep = fmtSum(sumCur(sv.filter((s) => s.status === 'active'), monthlyOf));
     $('#tSaveSub').textContent = sv.length ? 'צבור · מפקידים ' + dep + ' לחודש' : 'אין חסכונות';
     const bk = subs.filter((s) => s.category === 'bank');
-    $('#tBank').textContent = fmtSum(sumCur(bk, (s) => s.balance));
-    $('#tBankSub').textContent = bk.length ? `${bk.length} חשבונות` : 'אין חשבונות';
+    $('#tBank').textContent = bk.length ? `${bk.length} חשבונות` : '—';
+    $('#tBankSub').textContent = bk.length ? [...new Set(bk.map((s) => s.provider).filter(Boolean))].join(' · ') : 'אין חשבונות';
     const db = subs.filter((s) => s.category === 'loan');
     $('#tDebt').textContent = fmtSum(sumCur(db, (s) => s.balance));
     const dbMissing = db.filter((s) => s.balance == null).length;
     $('#tDebtSub').textContent = db.length ? `${db.length} הלוואות` + (dbMissing ? ` · ${dbMissing} בלי יתרה` : '') : 'אין חובות';
-    document.querySelector('.t-bank .t-num').classList.toggle('neg', Object.values(sumCur(bk, (s) => s.balance)).some((v) => v < 0));
 
     // דורש תשומת לב
     const items = [];
@@ -158,7 +157,10 @@
     const m = monthlyOf(s);
     const g = groupOf(s.category);
     let main, mainSub = null;
-    if (g === 'bank' || g === 'debt' || g === 'save') {
+    if (g === 'bank') {
+      main = s.account_ref ? h('span', { dir: 'ltr' }, s.account_ref) : null;
+      mainSub = s.plan || null;
+    } else if (g === 'debt' || g === 'save') {
       main = s.balance != null ? money(s.balance, s.currency || 'ILS') : null;
       mainSub = g === 'debt' ? (s.price != null ? 'החזר ' + money(s.price, s.currency || 'ILS') + (s.cycle ? ' ' + L.cycle[s.cycle] : '') : null)
         : g === 'save' ? (s.price ? 'הפקדה ' + money(s.price, s.currency || 'ILS') + (s.cycle ? ' ' + L.cycle[s.cycle] : '') : 'בלי הפקדות') : null;
@@ -174,7 +176,7 @@
       else chips.push(h('b', { class: 'chip date' }, fmtDate(s.next_renewal)));
     }
     if (s.status === 'trial') chips.push(h('b', { class: 'chip trial' }, 'ניסיון'));
-    if (main == null) chips.push(h('b', { class: 'chip miss' }, g === 'out' ? 'חסר סכום' : 'חסרה יתרה'));
+    if (main == null) chips.push(h('b', { class: 'chip miss' }, g === 'out' ? 'חסר סכום' : g === 'bank' ? 'חסר מספר חשבון' : 'חסרה יתרה'));
     const meta = [s.provider, L.cat[s.category], state.scope === 'home' ? L.owner[s.owner] : null].filter(Boolean).join(' · ');
     return h('button', { type: 'button', class: 'item ' + s.status, onclick: () => openEdit(s), title: s.notes || '' },
       h('i', { class: 'st ' + s.status, title: L.status[s.status] }),
@@ -195,6 +197,7 @@
       if (!rows.length) continue;
       let total;
       if (g.key === 'out') total = fmtSum(sumCur(rows.filter((s) => s.status === 'active'), monthlyOf)) + ' לחודש';
+      else if (g.key === 'bank') total = `${rows.filter(live).length} חשבונות`;
       else total = fmtSum(sumCur(rows.filter(live), (s) => s.balance));
       box.append(h('section', { class: 'grp g-' + g.key },
         h('div', { class: 'grp-head' }, h('h2', null, g.title), h('span', { class: 'grp-count' }, rows.length), h('span', { class: 'grow' }), h('span', { class: 'grp-total' }, total)),
@@ -234,7 +237,7 @@
   }
   function syncDialog() {
     const cat = form.category.value; let any = false;
-    $('#balanceText').textContent = cat === 'loan' ? 'יתרת חוב' : cat === 'bank' ? 'יתרה בחשבון' : 'יתרה צבורה';
+    $('#balanceText').textContent = cat === 'loan' ? 'יתרת חוב' : 'יתרה צבורה';
     form.balance.min = cat === 'bank' ? '' : '0';
     for (const lb of document.querySelectorAll('#extraBox [data-for]')) { const on = lb.dataset.for.split(' ').includes(cat); lb.classList.toggle('hidden', !on); any = any || on; }
     $('#extraBox').classList.toggle('hidden', !any);
