@@ -80,118 +80,131 @@
   });
   $('#logoutBtn').addEventListener('click', () => { setToken(null); state.me = null; state.subs = []; showLogin(); });
 
-  // ---------- סיכומים ----------
+  // ---------- קבוצות משמעות ----------
+  const GROUPS = [
+    { key: 'out', title: 'יוצא כל חודש', cats: ['subscription', 'insurance', 'other'] },
+    { key: 'save', title: 'חיסכון ופנסיה', cats: ['pension', 'study_fund', 'savings'] },
+    { key: 'bank', title: 'חשבונות בנק', cats: ['bank'] },
+    { key: 'debt', title: 'הלוואות וחובות', cats: ['loan'] },
+  ];
+  const groupOf = (c) => (GROUPS.find((g) => g.cats.includes(c)) || GROUPS[0]).key;
+  const live = (s) => s.status !== 'cancelled';
+  const sumCur = (list, val) => { const o = {}; for (const s of list) { const v = val(s); if (v == null) continue; const c = s.currency || 'ILS'; o[c] = (o[c] || 0) + v; } return o; };
+  const fmtSum = (o) => { const e = Object.entries(o); return e.length ? e.map(([c, v]) => plain(v, c)).join(' + ') : '—'; };
+  const daysTo = (d) => dayNum(d) - dayNum(todayStr());
+
+  // ---------- אריחי מצב ----------
   function renderSummary() {
-    const subs = state.subs, today = todayStr(), tn = dayNum(today);
-    const active = subs.filter((s) => s.status === 'active');
-    const totals = {}, saves = {}; let noPrice = 0, noCur = 0;
-    for (const s of active) {
-      const m = monthlyOf(s);
-      if (m == null) { noPrice++; continue; }
-      if (!s.currency) { noCur++; continue; }
-      const bucket = SAVINGS.includes(s.category) ? saves : totals;
-      bucket[s.currency] = (bucket[s.currency] || 0) + m;
-    }
-    const sb = $('#savingsTotals'); sb.replaceChildren();
-    const sc = Object.keys(saves).sort();
-    if (!sc.length) sb.append(h('span', { class: 'unknown' }, 'אין'));
-    for (const c of sc) sb.append(h('div', { class: 'total' }, plain(saves[c], c), h('small', null, c)));
-    const bal = {}; let balN = 0;
-    for (const s of subs) if (SAVINGS.includes(s.category) && s.status !== 'cancelled' && s.balance != null && s.currency) { bal[s.currency] = (bal[s.currency] || 0) + s.balance; balN++; }
-    $('#balanceLine').textContent = balN ? 'יתרה צבורה: ' + Object.entries(bal).map(([c, v]) => plain(v, c)).join(' + ') : '';
-    const sumBy = (cat) => { const o = {}; let n = 0; for (const s of subs) if (s.category === cat && s.status !== 'cancelled' && s.balance != null) { const c = s.currency || 'ILS'; o[c] = (o[c] || 0) + s.balance; n++; } return n ? Object.entries(o).map(([c, v]) => plain(v, c)).join(' + ') : ''; };
-    const bk = sumBy('bank'), db = sumBy('loan');
-    $('#bankLine').textContent = bk ? 'בחשבונות הבנק: ' + bk : '';
-    $('#debtLine').textContent = db ? 'יתרת חובות: ' + db : '';
-    const box = $('#monthlyTotals'); box.replaceChildren();
-    const cur = Object.keys(totals).sort();
-    if (!cur.length) box.append(h('span', { class: 'unknown' }, 'אין עדיין נתונים'));
-    for (const c of cur) box.append(h('div', { class: 'total' }, plain(totals[c], c), h('small', null, c)));
-    const notes = [];
-    if (noPrice) notes.push(`${noPrice} פעילים ללא מחיר או מחזור לא נכללו`);
-    if (noCur) notes.push(`${noCur} ללא מטבע לא נכללו`);
-    $('#monthlyNote').textContent = notes.join(' · ') || (active.length ? 'מנויים, ביטוחים ואחר; פעילים בלבד, ממוצע לחודש' : '');
-    $('#activeCount').textContent = active.length;
-    const cnt = (st) => subs.filter((s) => s.status === st).length;
-    $('#otherCounts').textContent = `${cnt('trial')} בניסיון · ${cnt('uncertain')} לא ודאיים · ${cnt('cancelled')} בוטלו`;
+    const subs = state.subs.filter(live);
+    const out = subs.filter((s) => groupOf(s.category) === 'out' || s.category === 'loan');
+    $('#tOut').textContent = fmtSum(sumCur(out.filter((s) => s.status === 'active'), monthlyOf));
+    const outMissing = out.filter((s) => s.status === 'active' && monthlyOf(s) == null).length;
+    $('#tOutSub').textContent = 'לחודש, כולל החזרי הלוואות' + (outMissing ? ` · ${outMissing} בלי סכום` : '');
+    const sv = subs.filter((s) => groupOf(s.category) === 'save');
+    $('#tSave').textContent = fmtSum(sumCur(sv, (s) => s.balance));
+    const dep = fmtSum(sumCur(sv.filter((s) => s.status === 'active'), monthlyOf));
+    $('#tSaveSub').textContent = sv.length ? 'צבור · מפקידים ' + dep + ' לחודש' : 'אין חסכונות';
+    const bk = subs.filter((s) => s.category === 'bank');
+    $('#tBank').textContent = fmtSum(sumCur(bk, (s) => s.balance));
+    $('#tBankSub').textContent = bk.length ? `${bk.length} חשבונות` : 'אין חשבונות';
+    const db = subs.filter((s) => s.category === 'loan');
+    $('#tDebt').textContent = fmtSum(sumCur(db, (s) => s.balance));
+    const dbMissing = db.filter((s) => s.balance == null).length;
+    $('#tDebtSub').textContent = db.length ? `${db.length} הלוואות` + (dbMissing ? ` · ${dbMissing} בלי יתרה` : '') : 'אין חובות';
+    document.querySelector('.t-bank .t-num').classList.toggle('neg', Object.values(sumCur(bk, (s) => s.balance)).some((v) => v < 0));
 
-    const upcoming = subs.filter((s) => (s.status === 'active' || s.status === 'trial') && s.next_renewal && dayNum(s.next_renewal) >= tn && dayNum(s.next_renewal) <= tn + 30)
-      .sort((a, b) => a.next_renewal.localeCompare(b.next_renewal) || a.service.localeCompare(b.service, 'he'));
-    $('#renewCount').textContent = upcoming.length;
-    const rs = {}; for (const s of upcoming) if (s.price != null && s.currency) rs[s.currency] = (rs[s.currency] || 0) + s.price;
-    $('#renewSum').textContent = Object.keys(rs).length ? 'בסך הכול ' + Object.entries(rs).map(([c, v]) => plain(v, c)).join(' + ') : '';
-
-    const list = $('#renewList'); list.replaceChildren();
-    if (!upcoming.length) list.append(h('li', { class: 'empty-note' }, 'אין חידושים ב-30 הימים הקרובים.'));
-    for (const s of upcoming) {
-      const d = dayNum(s.next_renewal) - tn;
-      const txt = d === 0 ? 'היום' : d === 1 ? 'מחר' : `בעוד ${d} ימים`;
-      list.append(h('li', { tabindex: '0', onclick: () => openEdit(s), onkeydown: (e) => e.key === 'Enter' && openEdit(s) },
-        h('span', { class: 'when' + (d <= 3 ? ' soon' : '') }, fmtDate(s.next_renewal), h('small', null, txt)),
-        h('span', null, h('strong', null, s.service), s.plan ? ' · ' + s.plan : ''),
-        h('span', { class: 'own-col own' }, h('i', { class: 'dot ' + s.owner }), L.owner[s.owner]),
-        h('span', null, s.price != null ? money(s.price, s.currency) : unknown())));
+    // דורש תשומת לב
+    const items = [];
+    for (const s of state.subs) {
+      if (s.status === 'cancelled') continue;
+      if (s.next_renewal) {
+        const d = daysTo(s.next_renewal);
+        if (d < 0 && s.status === 'active') items.push({ s, kind: 'late', text: 'תאריך החידוש עבר', sort: d });
+        else if (d >= 0 && d <= 30) items.push({ s, kind: 'soon', text: d === 0 ? 'מתחדש היום' : d === 1 ? 'מתחדש מחר' : `מתחדש בעוד ${d} ימים`, sort: d });
+      }
+      if (s.status === 'trial') items.push({ s, kind: 'trial', text: 'בתקופת ניסיון', sort: 50 });
     }
-    const over = subs.filter((s) => s.status === 'active' && s.next_renewal && dayNum(s.next_renewal) < tn).sort((a, b) => a.next_renewal.localeCompare(b.next_renewal));
-    $('#overdueBox').classList.toggle('hidden', !over.length);
-    const ul = $('#overdueList'); ul.replaceChildren();
-    for (const s of over) ul.append(h('li', { onclick: () => openEdit(s) }, `${s.service} — ${fmtDate(s.next_renewal)}`));
+    items.sort((x, y) => x.sort - y.sort);
+    const al = $('#attnList'); al.replaceChildren();
+    for (const it of items.slice(0, 12)) {
+      al.append(h('button', { type: 'button', class: 'attn-item ' + it.kind, onclick: () => openEdit(it.s) },
+        h('span', { class: 'attn-name' }, it.s.service), h('span', { class: 'attn-why' }, it.text)));
+    }
+    if (items.length > 12) al.append(h('span', { class: 'muted small' }, `ועוד ${items.length - 12}`));
+    const unc = state.subs.filter((s) => s.status === 'uncertain').length;
+    if (unc) al.append(h('button', { type: 'button', class: 'attn-item check', onclick: () => { state.status = 'uncertain'; buildFilters(); renderTable(); document.getElementById('sections').scrollIntoView({ behavior: 'smooth' }); } },
+      h('span', { class: 'attn-name' }, `${unc} פריטים לא ודאיים`), h('span', { class: 'attn-why' }, 'להציג אותם')));
+    $('#attn').classList.toggle('hidden', !items.length && !unc);
   }
 
-  // ---------- מסננים וטבלה ----------
+  // ---------- מסננים ----------
   function buildFilters() {
     const seg = (el, key, opts) => {
       el.replaceChildren(...opts.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(state[key] === v), onclick: () => { state[key] = v; buildFilters(); renderTable(); } }, t)));
     };
-    seg($('#catSeg'), 'cat', [['', 'כל הסוגים'], ...Object.entries(L.cat)]);
     seg($('#ownerSeg'), 'owner', [['', 'כולם'], ['liran', 'לירן'], ['yael', 'יעל'], ['shared', 'משותף']]);
-    seg($('#statusSeg'), 'status', [['', 'כל הסטטוסים'], ['active', 'פעיל'], ['trial', 'ניסיון'], ['uncertain', 'לא ודאי'], ['cancelled', 'בוטל']]);
-    const cs = $('#cycleSel'); cs.replaceChildren(h('option', { value: '' }, 'כל המחזורים'), ...Object.entries(L.cycle).map(([v, t]) => h('option', { value: v }, t)), h('option', { value: '_none' }, 'מחזור לא ידוע'));
-    cs.value = state.cycle;
+    seg($('#statusSeg'), 'status', [['', 'הכול'], ['active', 'פעיל'], ['uncertain', 'לא ודאי'], ['cancelled', 'בוטל']]);
   }
   function filtered() {
     const q = state.q.trim().toLowerCase();
-    let a = state.subs.filter((s) =>
-      (!state.cat || s.category === state.cat) && (!state.owner || s.owner === state.owner) && (!state.status || s.status === state.status) &&
-      (!state.cycle || (state.cycle === '_none' ? !s.cycle : s.cycle === state.cycle)) &&
-      (!q || [s.service, s.plan, s.notes, s.provider, s.track, s.account_ref, L.owner[s.owner], L.status[s.status], L.cat[s.category]].some((x) => x && x.toLowerCase().includes(q))));
-    const cmp = {
-      service: (x, y) => x.service.localeCompare(y.service, 'he'),
-      renewal: (x, y) => (x.next_renewal || '9999').localeCompare(y.next_renewal || '9999'),
-      monthly: (x, y) => (monthlyOf(y) ?? -1) - (monthlyOf(x) ?? -1),
-      updated: (x, y) => y.updated_at.localeCompare(x.updated_at),
-    }[state.sort];
-    return a.sort(cmp);
+    return state.subs.filter((s) =>
+      (!state.owner || s.owner === state.owner) && (!state.status || s.status === state.status) &&
+      (state.status === 'cancelled' || state.status || s.status !== 'cancelled' || state.showCancelled) &&
+      (!q || [s.service, s.plan, s.notes, s.provider, s.track, s.account_ref, L.owner[s.owner], L.status[s.status], L.cat[s.category]].some((x) => x && String(x).toLowerCase().includes(q))));
+  }
+
+  // ---------- שורות לפי קבוצות ----------
+  function rowFor(s) {
+    const m = monthlyOf(s);
+    const g = groupOf(s.category);
+    let main, mainSub = null;
+    if (g === 'bank' || g === 'debt' || g === 'save') {
+      main = s.balance != null ? money(s.balance, s.currency || 'ILS') : null;
+      mainSub = g === 'debt' ? (s.price != null ? 'החזר ' + money(s.price, s.currency || 'ILS') + (s.cycle ? ' ' + L.cycle[s.cycle] : '') : null)
+        : g === 'save' ? (s.price ? 'הפקדה ' + money(s.price, s.currency || 'ILS') + (s.cycle ? ' ' + L.cycle[s.cycle] : '') : 'בלי הפקדות') : null;
+    } else {
+      main = s.price != null ? money(s.price, s.currency) : null;
+      mainSub = s.cycle ? L.cycle[s.cycle] + (m != null && s.cycle !== 'monthly' ? ' · ' + money(m, s.currency) + ' לחודש' : '') : null;
+    }
+    const chips = [];
+    if (s.next_renewal && s.status !== 'cancelled') {
+      const d = daysTo(s.next_renewal);
+      if (d < 0 && s.status === 'active') chips.push(h('b', { class: 'chip late' }, 'עבר ' + fmtDate(s.next_renewal)));
+      else if (d <= 30 && d >= 0) chips.push(h('b', { class: 'chip warn' }, d === 0 ? 'היום' : `בעוד ${d} ימים`));
+      else chips.push(h('b', { class: 'chip date' }, fmtDate(s.next_renewal)));
+    }
+    if (s.status === 'trial') chips.push(h('b', { class: 'chip trial' }, 'ניסיון'));
+    if (main == null) chips.push(h('b', { class: 'chip miss' }, g === 'out' ? 'חסר סכום' : 'חסרה יתרה'));
+    const meta = [s.provider, L.cat[s.category], state.scope === 'home' ? L.owner[s.owner] : null].filter(Boolean).join(' · ');
+    return h('button', { type: 'button', class: 'item ' + s.status, onclick: () => openEdit(s), title: s.notes || '' },
+      h('i', { class: 'st ' + s.status, title: L.status[s.status] }),
+      h('span', { class: 'i-main' }, h('span', { class: 'i-name' }, s.service), h('span', { class: 'i-meta' }, meta)),
+      h('span', { class: 'i-chips' }, chips),
+      h('span', { class: 'i-amt' + (g === 'debt' ? ' debt' : '') + (s.balance != null && s.balance < 0 ? ' neg' : '') }, main != null ? main : h('span', { class: 'unknown' }, 'לא ידוע'), mainSub ? h('small', null, mainSub) : null));
   }
   function renderTable() {
-    const rows = $('#rows'); rows.replaceChildren();
+    const box = $('#sections'); box.replaceChildren();
     const list = filtered();
     const empty = $('#empty');
     empty.classList.toggle('hidden', list.length > 0);
-    $('#tbl').classList.toggle('hidden', list.length === 0);
-    if (!list.length) empty.textContent = state.subs.length ? 'לא נמצאו פריטים שמתאימים לסינון.' : (state.scope === 'business' ? 'עדיין אין פריטים של העסק.' : 'עדיין אין פריטים של הבית.') + ' העוזרות ימלאו דרך הסנכרון, ואפשר גם להוסיף ידנית.';
-    const tn = dayNum(todayStr());
-    for (const s of list) {
-      const ren = s.next_renewal ? h('span', null, fmtDate(s.next_renewal), dayNum(s.next_renewal) < tn && s.status === 'active' ? h('small', { class: 'unknown' }, ' (עבר)') : null) : unknown();
-      rows.append(h('tr', { class: 'row', tabindex: '0', onclick: () => openEdit(s), onkeydown: (e) => e.key === 'Enter' && openEdit(s) },
-        h('td', { class: 'svc', 'data-label': 'שירות' }, s.service, s.provider ? h('span', { class: 'sub-line' }, s.provider + (s.track ? ' · ' + s.track : '')) : null, s.account_ref ? h('span', { class: 'sub-line', dir: 'ltr' }, '№ ' + s.account_ref) : null),
-        h('td', { 'data-label': 'סוג' }, h('span', { class: 'cat ' + s.category }, L.cat[s.category] || 'מנוי')),
-        h('td', { 'data-label': 'בעלים' }, h('span', { class: 'own' }, h('i', { class: 'dot ' + s.owner }), L.owner[s.owner])),
-        h('td', { 'data-label': 'תוכנית' }, orUnknown(s.plan)),
-        h('td', { 'data-label': 'סכום' }, s.price != null ? money(s.price, s.currency) : unknown(),
-          s.balance != null ? h('span', { class: 'sub-line' }, (s.category === 'loan' ? 'יתרת חוב ' : 'יתרה ') + money(s.balance, s.currency || 'ILS') + (s.balance_date ? ' (' + fmtDate(s.balance_date) + ')' : '')) : null,
-          s.coverage != null ? h('span', { class: 'sub-line' }, 'כיסוי ' + money(s.coverage, s.currency || 'ILS')) : null),
-        h('td', { 'data-label': 'מחזור' }, s.cycle ? L.cycle[s.cycle] : unknown()),
-        h('td', { 'data-label': 'חידוש הבא' }, ren),
-        h('td', { 'data-label': 'סטטוס' }, h('span', { class: 'pill ' + s.status }, L.status[s.status])),
-        h('td', { class: 'notes', 'data-label': 'הערות' }, s.notes || h('span', { class: 'unknown' }, '—')),
-        h('td', { 'data-label': 'עודכן', title: fullTime(s.updated_at) }, rel(s.updated_at), h('br'), h('small', { class: 'muted' }, L.by[s.updated_by] || s.updated_by))));
+    if (!list.length) empty.textContent = state.subs.length ? 'אין פריטים שמתאימים לסינון.' : (state.scope === 'business' ? 'עדיין אין פריטים של העסק.' : 'עדיין אין פריטים של הבית.');
+    const cancelledHidden = !state.status && !state.showCancelled ? state.subs.filter((s) => s.status === 'cancelled').length : 0;
+    for (const g of GROUPS) {
+      const rows = list.filter((s) => groupOf(s.category) === g.key)
+        .sort((a, b) => (a.status === 'cancelled') - (b.status === 'cancelled') || g.cats.indexOf(a.category) - g.cats.indexOf(b.category) || a.service.localeCompare(b.service, 'he'));
+      if (!rows.length) continue;
+      let total;
+      if (g.key === 'out') total = fmtSum(sumCur(rows.filter((s) => s.status === 'active'), monthlyOf)) + ' לחודש';
+      else total = fmtSum(sumCur(rows.filter(live), (s) => s.balance));
+      box.append(h('section', { class: 'grp g-' + g.key },
+        h('div', { class: 'grp-head' }, h('h2', null, g.title), h('span', { class: 'grp-count' }, rows.length), h('span', { class: 'grow' }), h('span', { class: 'grp-total' }, total)),
+        h('div', { class: 'grp-body' }, rows.map(rowFor))));
     }
-    $('#foot').textContent = `${L.scope[state.scope]}: מוצגים ${list.length} מתוך ${state.subs.length} · הסיכומים למעלה מחושבים על כל הפריטים של ${L.scope[state.scope]}`;
+    const foot = h('p', { class: 'muted small foot' }, `${list.length} פריטים`);
+    if (cancelledHidden) foot.append(' · ', h('button', { type: 'button', class: 'linkbtn', onclick: () => { state.showCancelled = true; renderTable(); } }, `להציג גם ${cancelledHidden} שבוטלו`));
+    box.append(foot);
   }
   $('#q').addEventListener('input', (e) => { state.q = e.target.value; renderTable(); });
-  $('#cycleSel').addEventListener('change', (e) => { state.cycle = e.target.value; renderTable(); });
-  $('#sortSel').addEventListener('change', (e) => { state.sort = e.target.value; renderTable(); });
 
   // ---------- עריכה ----------
   const dlg = $('#dlg'), form = $('#editForm');
@@ -261,12 +274,12 @@
     document.body.classList.toggle('biz', state.scope === 'business');
     $('#ownerSeg').classList.toggle('hidden', state.scope === 'business');
     for (const b of document.querySelectorAll('.scope-switch button')) b.setAttribute('aria-selected', String(b.dataset.scope === state.scope));
-    $('#subtitle').textContent = state.me ? `שלום ${L.owner[state.me.person]} · ${state.scope === 'business' ? 'כל מה שהעסק משלם: מנויים, ביטוחים וחיסכון' : 'כל מה שהבית משלם: מנויים, ביטוחים, פנסיה וקרנות'}` : '';
+    $('#subtitle').textContent = state.me ? `שלום ${L.owner[state.me.person]} · אתם ב${state.scope === 'business' ? 'עסק, סקויה' : 'בית'}` : '';
     document.title = `המנויים שלנו · ${L.scope[state.scope]}`;
     renderSummary(); renderTable();
   }
   function setScope(sc) {
-    state.scope = sc; state.cat = ''; state.owner = '';
+    state.scope = sc; state.cat = ''; state.owner = ''; state.showCancelled = false;
     try { localStorage.setItem('subsScope', sc); } catch { /* ללא אחסון */ }
     history.replaceState(null, '', '#' + sc);
     buildFilters(); applyScope(); window.scrollTo({ top: 0, behavior: 'smooth' });

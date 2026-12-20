@@ -38,85 +38,54 @@
 </main>
 
 <div id="app" class="hidden">
-  <header class="top">
-    <div>
-      <h1>המנויים שלנו</h1>
-      <p class="muted" id="subtitle"></p>
-    </div>
-    <div class="top-actions">
-      <button class="btn primary" id="addBtn" type="button">＋ הוספה</button>
-      <button class="btn ghost hidden" id="installBtn" type="button">התקנה כאפליקציה</button>
-      <button class="btn ghost" id="logoutBtn" type="button">יציאה</button>
+  <header class="band" id="band">
+    <div class="band-in">
+      <div class="band-top">
+        <div>
+          <h1>המנויים שלנו</h1>
+          <p class="sub" id="subtitle"></p>
+        </div>
+        <div class="top-actions">
+          <button class="btn primary" id="addBtn" type="button">＋ הוספה</button>
+          <button class="btn ghost hidden" id="installBtn" type="button">התקנה כאפליקציה</button>
+          <button class="btn ghost" id="logoutBtn" type="button">יציאה</button>
+        </div>
+      </div>
+      <nav class="scope-switch" role="tablist" aria-label="הבית או העסק">
+        <button type="button" role="tab" data-scope="home" id="tabHome"><span class="sw-ico" aria-hidden="true">⌂</span>הבית</button>
+        <button type="button" role="tab" data-scope="business" id="tabBiz"><span class="sw-ico" aria-hidden="true">▣</span>העסק · סקויה</button>
+      </nav>
     </div>
   </header>
 
-  <nav class="scope-switch" role="tablist" aria-label="הבית או העסק">
-    <button type="button" role="tab" data-scope="home" id="tabHome">הבית</button>
-    <button type="button" role="tab" data-scope="business" id="tabBiz">העסק · סקויה</button>
-  </nav>
+  <main class="wrap">
+    <section class="tiles" aria-label="תמונת מצב">
+      <article class="tile t-out"><div class="t-head"><span class="t-dot"></span>יוצא כל חודש</div><div class="t-num" id="tOut"></div><div class="t-sub" id="tOutSub"></div></article>
+      <article class="tile t-save"><div class="t-head"><span class="t-dot"></span>חיסכון</div><div class="t-num" id="tSave"></div><div class="t-sub" id="tSaveSub"></div></article>
+      <article class="tile t-bank"><div class="t-head"><span class="t-dot"></span>בבנק</div><div class="t-num" id="tBank"></div><div class="t-sub" id="tBankSub"></div></article>
+      <article class="tile t-debt"><div class="t-head"><span class="t-dot"></span>חובות</div><div class="t-num" id="tDebt"></div><div class="t-sub" id="tDebtSub"></div></article>
+    </section>
 
-  <section class="summary" aria-label="סיכום">
-    <article class="card big" id="cardMonthly">
-      <h2>הוצאה חודשית</h2>
-      <div id="monthlyTotals" class="totals"></div>
-      <p class="muted small" id="monthlyNote"></p>
-    </article>
-    <article class="card" id="cardSavings">
-      <h2>הפקדות חודשיות לחיסכון</h2>
-      <div id="savingsTotals" class="totals small-totals"></div>
-      <p class="muted small" id="savingsNote">פנסיה וקרן השתלמות</p>
-      <p class="muted small" id="balanceLine"></p>
-      <p class="muted small" id="bankLine"></p>
-      <p class="muted small" id="debtLine"></p>
-    </article>
-    <article class="card">
-      <h2>פעילים</h2>
-      <div class="num" id="activeCount">0</div>
-      <p class="muted small" id="otherCounts"></p>
-    </article>
-    <article class="card">
-      <h2>חידושים ב-30 הימים הקרובים</h2>
-      <div class="num" id="renewCount">0</div>
-      <p class="muted small" id="renewSum"></p>
-    </article>
-  </section>
+    <section class="attn hidden" id="attn" aria-label="דורש תשומת לב">
+      <h2>דורש תשומת לב</h2>
+      <div class="attn-list" id="attnList"></div>
+    </section>
 
-  <section class="card renewals" aria-labelledby="renewTitle">
-    <h2 id="renewTitle">חידושים קרובים</h2>
-    <ol id="renewList" class="renew-list"></ol>
-    <div id="overdueBox" class="overdue hidden">
-      <h3>תאריך החידוש עבר — כדאי לעדכן</h3>
-      <ul id="overdueList"></ul>
-    </div>
-  </section>
+    <section class="tools" aria-label="סינון">
+      <input id="q" type="search" placeholder="חיפוש…" aria-label="חיפוש">
+      <div class="seg" id="ownerSeg" role="group" aria-label="של מי"></div>
+      <div class="seg" id="statusSeg" role="group" aria-label="סטטוס"></div>
+    </section>
 
-  <section class="filters" aria-label="סינון">
-    <input id="q" type="search" placeholder="חיפוש לפי שם, תוכנית או הערה" aria-label="חיפוש">
-    <div class="seg" id="catSeg" role="group" aria-label="סוג"></div>
-    <div class="seg" id="ownerSeg" role="group" aria-label="בעלים"></div>
-    <div class="seg" id="statusSeg" role="group" aria-label="סטטוס"></div>
-    <select id="cycleSel" aria-label="מחזור חיוב"></select>
-    <select id="sortSel" aria-label="מיון">
-      <option value="service">מיון: שם</option>
-      <option value="renewal">מיון: חידוש קרוב</option>
-      <option value="monthly">מיון: עלות חודשית</option>
-      <option value="updated">מיון: עודכן לאחרונה</option>
-    </select>
-  </section>
-
-  <section class="table-wrap">
-    <table id="tbl">
-      <thead>
-        <tr>
-          <th>שירות</th><th>סוג</th><th>בעלים</th><th>תוכנית</th><th>סכום</th><th>מחזור</th>
-          <th>חידוש הבא</th><th>סטטוס</th><th>הערות</th><th>עודכן</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <div id="sections"></div>
     <p id="empty" class="empty hidden"></p>
-  </section>
-  <p class="muted small foot" id="foot"></p>
+
+    <footer class="legend" aria-label="מקרא">
+      <span><i class="st active"></i>פעיל</span><span><i class="st trial"></i>ניסיון</span><span><i class="st uncertain"></i>לא ודאי</span><span><i class="st cancelled"></i>בוטל</span>
+      <span class="sep"></span>
+      <span><b class="chip warn">בעוד 5 ימים</b> חידוש קרוב</span><span><b class="chip miss">חסר</b> חסר מידע</span>
+    </footer>
+  </main>
 </div>
 
 <dialog id="dlg">
