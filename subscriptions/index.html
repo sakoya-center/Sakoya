@@ -58,6 +58,7 @@
       <h2>הפקדות חודשיות לחיסכון</h2>
       <div id="savingsTotals" class="totals small-totals"></div>
       <p class="muted small" id="savingsNote">פנסיה וקרן השתלמות</p>
+      <p class="muted small" id="balanceLine"></p>
     </article>
     <article class="card">
       <h2>פעילים</h2>
@@ -125,7 +126,7 @@
           <option value="pension">פנסיה</option><option value="study_fund">קרן השתלמות</option><option value="other">אחר</option>
         </select>
       </label>
-      <label>בעלים
+      <label id="ownerLabel">בעלים
         <select name="owner" required>
           <option value="liran">לירן</option><option value="yael">יעל</option><option value="shared">משותף</option>
         </select>
@@ -146,6 +147,21 @@
         </select>
       </label>
       <label>חידוש הבא<input name="next_renewal" type="date"></label>
+      <fieldset class="span2 extra" id="extraBox">
+        <legend>פרטים נוספים</legend>
+        <div class="grid">
+          <label data-for="pension study_fund insurance">חברה מנהלת / מבטחת<input name="provider" maxlength="120" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund">מסלול השקעה<input name="track" maxlength="120" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund">יתרה צבורה<input name="balance" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund">נכון לתאריך<input name="balance_date" type="date"></label>
+          <label data-for="pension study_fund">הפקדת מעסיק<input name="employer_deposit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund">הפקדת עובד<input name="employee_deposit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund">דמי ניהול מהפקדה (%)<input name="fee_deposit_pct" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="pension study_fund">דמי ניהול מצבירה (%)<input name="fee_balance_pct" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+          <label data-for="study_fund">תאריך נזילות<input name="liquidity_date" type="date"></label>
+          <label data-for="insurance">סכום כיסוי<input name="coverage" type="number" min="0" step="1" inputmode="decimal" placeholder="לא ידוע"></label>
+        </div>
+      </fieldset>
       <label class="span2">הערות<textarea name="notes" rows="3" maxlength="2000" placeholder="אין"></textarea></label>
       <p class="span2 muted small">לא רושמים כאן מספרי פוליסה, חשבון או תעודת זהות.</p>
     </div>

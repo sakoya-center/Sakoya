@@ -104,3 +104,9 @@ body.biz .btn.primary{background:#1d3a1c;border-color:#1d3a1c}
 .cat{display:inline-block;font-size:.8rem;font-weight:600;border-radius:8px;padding:.1rem .5rem;background:#f1e8dc;color:var(--ink);white-space:nowrap}
 .cat.insurance{background:#e6eef7;color:#2d4f74}.cat.pension{background:#efe6f5;color:#5b3f78}.cat.study_fund{background:#e4f1ea;color:#2c6649}.cat.other{background:#eee;color:#555}
 @media (max-width:900px){.summary{grid-template-columns:1fr 1fr}}
+
+fieldset.extra{border:1px dashed var(--line);border-radius:14px;padding:10px 12px 12px;margin:0}
+fieldset.extra legend{font-size:.85rem;color:var(--muted);padding:0 6px}
+.sub-line{display:block;font-size:.8rem;font-weight:400;color:var(--muted);margin-top:2px}
+.seg{flex-wrap:wrap;max-width:100%}
+@media (max-width:760px){.seg{border-radius:16px}}
