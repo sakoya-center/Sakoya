@@ -276,6 +276,13 @@
     $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
     buildFilters(); await load();
   }
+  // ---------- התקנה כאפליקציה ----------
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('#installBtn').classList.remove('hidden'); });
+  window.addEventListener('appinstalled', () => { $('#installBtn').classList.add('hidden'); toast('הותקן כאפליקציה'); });
+  $('#installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $('#installBtn').classList.add('hidden'); });
+
   setInterval(() => { if (state.me && !document.hidden && !dlg.open) load().catch(() => {}); }, 60000);
   start().catch(showLogin);
 })();

@@ -1,0 +1,22 @@
+{
+  "name": "המנויים שלנו",
+  "short_name": "המנויים שלנו",
+  "description": "לוח המנויים, הביטוחים והחיסכון של הבית ושל סקויה",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "/subscriptions/",
+  "start_url": "/subscriptions/",
+  "scope": "/subscriptions/",
+  "display": "standalone",
+  "background_color": "#faf6f0",
+  "theme_color": "#331b0f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "הבית", "url": "/subscriptions/#home" },
+    { "name": "העסק · סקויה", "url": "/subscriptions/#business" }
+  ]
+}
