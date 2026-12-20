@@ -38,19 +38,29 @@
       <p class="muted" id="subtitle"></p>
     </div>
     <div class="top-actions">
-      <button class="btn primary" id="addBtn" type="button">＋ מנוי חדש</button>
+      <button class="btn primary" id="addBtn" type="button">＋ הוספה</button>
       <button class="btn ghost" id="logoutBtn" type="button">יציאה</button>
     </div>
   </header>
 
+  <nav class="scope-switch" role="tablist" aria-label="הבית או העסק">
+    <button type="button" role="tab" data-scope="home" id="tabHome">הבית</button>
+    <button type="button" role="tab" data-scope="business" id="tabBiz">העסק · סקויה</button>
+  </nav>
+
   <section class="summary" aria-label="סיכום">
     <article class="card big" id="cardMonthly">
-      <h2>עלות חודשית מקוזזת</h2>
+      <h2>הוצאה חודשית</h2>
       <div id="monthlyTotals" class="totals"></div>
       <p class="muted small" id="monthlyNote"></p>
     </article>
+    <article class="card" id="cardSavings">
+      <h2>הפקדות חודשיות לחיסכון</h2>
+      <div id="savingsTotals" class="totals small-totals"></div>
+      <p class="muted small" id="savingsNote">פנסיה וקרן השתלמות</p>
+    </article>
     <article class="card">
-      <h2>מנויים פעילים</h2>
+      <h2>פעילים</h2>
       <div class="num" id="activeCount">0</div>
       <p class="muted small" id="otherCounts"></p>
     </article>
@@ -71,7 +81,8 @@
   </section>
 
   <section class="filters" aria-label="סינון">
-    <input id="q" type="search" placeholder="חיפוש לפי שירות, תוכנית או הערה" aria-label="חיפוש">
+    <input id="q" type="search" placeholder="חיפוש לפי שם, תוכנית או הערה" aria-label="חיפוש">
+    <div class="seg" id="catSeg" role="group" aria-label="סוג"></div>
     <div class="seg" id="ownerSeg" role="group" aria-label="בעלים"></div>
     <div class="seg" id="statusSeg" role="group" aria-label="סטטוס"></div>
     <select id="cycleSel" aria-label="מחזור חיוב"></select>
@@ -87,7 +98,7 @@
     <table id="tbl">
       <thead>
         <tr>
-          <th>שירות</th><th>בעלים</th><th>תוכנית</th><th>מחיר</th><th>מחזור</th>
+          <th>שירות</th><th>סוג</th><th>בעלים</th><th>תוכנית</th><th>סכום</th><th>מחזור</th>
           <th>חידוש הבא</th><th>סטטוס</th><th>הערות</th><th>עודכן</th>
         </tr>
       </thead>
@@ -102,7 +113,18 @@
   <form id="editForm" method="dialog">
     <h2 id="dlgTitle">מנוי</h2>
     <div class="grid">
-      <label class="span2">שירות<input name="service" required maxlength="120"></label>
+      <label class="span2">שם (שירות, חברה או קופה)<input name="service" required maxlength="120"></label>
+      <label>שייך ל
+        <select name="scope" required>
+          <option value="home">הבית</option><option value="business">העסק · סקויה</option>
+        </select>
+      </label>
+      <label>סוג
+        <select name="category" required>
+          <option value="subscription">מנוי</option><option value="insurance">ביטוח</option>
+          <option value="pension">פנסיה</option><option value="study_fund">קרן השתלמות</option><option value="other">אחר</option>
+        </select>
+      </label>
       <label>בעלים
         <select name="owner" required>
           <option value="liran">לירן</option><option value="yael">יעל</option><option value="shared">משותף</option>
@@ -115,7 +137,7 @@
         </select>
       </label>
       <label class="span2">תוכנית<input name="plan" maxlength="120" placeholder="לא ידוע"></label>
-      <label>מחיר<input name="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+      <label>סכום<input name="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
       <label>מטבע<select name="currency"></select></label>
       <label>מחזור חיוב
         <select name="cycle">
@@ -125,6 +147,7 @@
       </label>
       <label>חידוש הבא<input name="next_renewal" type="date"></label>
       <label class="span2">הערות<textarea name="notes" rows="3" maxlength="2000" placeholder="אין"></textarea></label>
+      <p class="span2 muted small">לא רושמים כאן מספרי פוליסה, חשבון או תעודת זהות.</p>
     </div>
     <p id="dlgErr" class="error" role="alert"></p>
     <div class="dlg-actions">

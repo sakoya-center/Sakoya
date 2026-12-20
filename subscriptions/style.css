@@ -25,7 +25,7 @@ h2{font-size:1rem;font-family:Heebo,sans-serif;font-weight:600;color:var(--muted
 .btn.danger{color:var(--red);border-color:#e6c3bc}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr.row:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
-.summary{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.summary{display:grid;grid-template-columns:1.5fr 1.2fr 1fr 1fr;gap:14px;margin-bottom:14px}
 .num{font:700 2.6rem/1.1 "Frank Ruhl Libre",serif}
 .totals{display:flex;flex-wrap:wrap;gap:6px 22px}
 .total{font:700 2.1rem/1.15 "Frank Ruhl Libre",serif;white-space:nowrap}
@@ -91,3 +91,16 @@ dialog::backdrop{background:rgba(51,27,15,.45)}
   .grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.scope-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#efe5d8;border-radius:18px;padding:6px;margin-bottom:16px}
+.scope-switch button{font:700 1.15rem "Frank Ruhl Libre",serif;border:0;border-radius:14px;padding:.8rem 1rem;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+.scope-switch button[aria-selected=true]{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(51,27,15,.2)}
+body.biz{--bg:#f2f5ef;--line:#d9e2d2}
+body.biz .scope-switch{background:#dfe8d8}
+body.biz .scope-switch button[aria-selected=true]{background:#1d3a1c}
+body.biz th{background:#e8efe2}
+body.biz .btn.primary{background:#1d3a1c;border-color:#1d3a1c}
+.small-totals .total{font-size:1.6rem}
+.cat{display:inline-block;font-size:.8rem;font-weight:600;border-radius:8px;padding:.1rem .5rem;background:#f1e8dc;color:var(--ink);white-space:nowrap}
+.cat.insurance{background:#e6eef7;color:#2d4f74}.cat.pension{background:#efe6f5;color:#5b3f78}.cat.study_fund{background:#e4f1ea;color:#2c6649}.cat.other{background:#eee;color:#555}
+@media (max-width:900px){.summary{grid-template-columns:1fr 1fr}}

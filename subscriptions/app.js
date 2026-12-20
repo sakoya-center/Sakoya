@@ -3,12 +3,16 @@
   const $ = (s) => document.querySelector(s);
   const L = {
     owner: { liran: 'לירן', yael: 'יעל', shared: 'משותף' },
+    scope: { home: 'הבית', business: 'העסק · סקויה' },
+    cat: { subscription: 'מנוי', insurance: 'ביטוח', pension: 'פנסיה', study_fund: 'קרן השתלמות', other: 'אחר' },
     status: { active: 'פעיל', trial: 'ניסיון', uncertain: 'לא ודאי', cancelled: 'בוטל' },
     cycle: { weekly: 'שבועי', monthly: 'חודשי', quarterly: 'רבעוני', semiannual: 'חצי-שנתי', yearly: 'שנתי' },
     by: { lia: 'ליה (העוזרת של לירן)', muse: 'מיוז (העוזרת של יעל)', 'liran-web': 'לירן (דשבורד)', 'yael-web': 'יעל (דשבורד)' },
   };
   const MONTHLY = { weekly: 52 / 12, monthly: 1, quarterly: 1 / 3, semiannual: 1 / 6, yearly: 1 / 12 };
-  const state = { subs: [], me: null, q: '', owner: '', status: '', cycle: '', sort: 'service', editing: null };
+  const SAVINGS = ['pension', 'study_fund'];
+  const initScope = () => { if (location.hash === '#business') return 'business'; if (location.hash === '#home') return 'home'; try { return localStorage.getItem('subsScope') === 'business' ? 'business' : 'home'; } catch { return 'home'; } };
+  const state = { scope: initScope(), cat: '', all: [], subs: [], me: null, q: '', owner: '', status: '', cycle: '', sort: 'service', editing: null };
 
   // ---------- עזרים ----------
   function h(tag, attrs, ...kids) {
@@ -79,13 +83,18 @@
   function renderSummary() {
     const subs = state.subs, today = todayStr(), tn = dayNum(today);
     const active = subs.filter((s) => s.status === 'active');
-    const totals = {}; let noPrice = 0, noCur = 0;
+    const totals = {}, saves = {}; let noPrice = 0, noCur = 0;
     for (const s of active) {
       const m = monthlyOf(s);
       if (m == null) { noPrice++; continue; }
       if (!s.currency) { noCur++; continue; }
-      totals[s.currency] = (totals[s.currency] || 0) + m;
+      const bucket = SAVINGS.includes(s.category) ? saves : totals;
+      bucket[s.currency] = (bucket[s.currency] || 0) + m;
     }
+    const sb = $('#savingsTotals'); sb.replaceChildren();
+    const sc = Object.keys(saves).sort();
+    if (!sc.length) sb.append(h('span', { class: 'unknown' }, 'אין'));
+    for (const c of sc) sb.append(h('div', { class: 'total' }, plain(saves[c], c), h('small', null, c)));
     const box = $('#monthlyTotals'); box.replaceChildren();
     const cur = Object.keys(totals).sort();
     if (!cur.length) box.append(h('span', { class: 'unknown' }, 'אין עדיין נתונים'));
@@ -93,7 +102,7 @@
     const notes = [];
     if (noPrice) notes.push(`${noPrice} פעילים ללא מחיר או מחזור לא נכללו`);
     if (noCur) notes.push(`${noCur} ללא מטבע לא נכללו`);
-    $('#monthlyNote').textContent = notes.join(' · ') || (active.length ? 'פעילים בלבד, ממוצע לחודש' : '');
+    $('#monthlyNote').textContent = notes.join(' · ') || (active.length ? 'מנויים, ביטוחים ואחר; פעילים בלבד, ממוצע לחודש' : '');
     $('#activeCount').textContent = active.length;
     const cnt = (st) => subs.filter((s) => s.status === st).length;
     $('#otherCounts').textContent = `${cnt('trial')} בניסיון · ${cnt('uncertain')} לא ודאיים · ${cnt('cancelled')} בוטלו`;
@@ -126,6 +135,7 @@
     const seg = (el, key, opts) => {
       el.replaceChildren(...opts.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(state[key] === v), onclick: () => { state[key] = v; buildFilters(); renderTable(); } }, t)));
     };
+    seg($('#catSeg'), 'cat', [['', 'כל הסוגים'], ...Object.entries(L.cat)]);
     seg($('#ownerSeg'), 'owner', [['', 'כולם'], ['liran', 'לירן'], ['yael', 'יעל'], ['shared', 'משותף']]);
     seg($('#statusSeg'), 'status', [['', 'כל הסטטוסים'], ['active', 'פעיל'], ['trial', 'ניסיון'], ['uncertain', 'לא ודאי'], ['cancelled', 'בוטל']]);
     const cs = $('#cycleSel'); cs.replaceChildren(h('option', { value: '' }, 'כל המחזורים'), ...Object.entries(L.cycle).map(([v, t]) => h('option', { value: v }, t)), h('option', { value: '_none' }, 'מחזור לא ידוע'));
@@ -134,9 +144,9 @@
   function filtered() {
     const q = state.q.trim().toLowerCase();
     let a = state.subs.filter((s) =>
-      (!state.owner || s.owner === state.owner) && (!state.status || s.status === state.status) &&
+      (!state.cat || s.category === state.cat) && (!state.owner || s.owner === state.owner) && (!state.status || s.status === state.status) &&
       (!state.cycle || (state.cycle === '_none' ? !s.cycle : s.cycle === state.cycle)) &&
-      (!q || [s.service, s.plan, s.notes, L.owner[s.owner], L.status[s.status]].some((x) => x && x.toLowerCase().includes(q))));
+      (!q || [s.service, s.plan, s.notes, L.owner[s.owner], L.status[s.status], L.cat[s.category]].some((x) => x && x.toLowerCase().includes(q))));
     const cmp = {
       service: (x, y) => x.service.localeCompare(y.service, 'he'),
       renewal: (x, y) => (x.next_renewal || '9999').localeCompare(y.next_renewal || '9999'),
@@ -151,22 +161,23 @@
     const empty = $('#empty');
     empty.classList.toggle('hidden', list.length > 0);
     $('#tbl').classList.toggle('hidden', list.length === 0);
-    if (!list.length) empty.textContent = state.subs.length ? 'לא נמצאו מנויים שמתאימים לסינון.' : 'עדיין אין מנויים. העוזרות שלנו ימלאו את הלוח דרך הסנכרון, ואפשר גם להוסיף ידנית.';
+    if (!list.length) empty.textContent = state.subs.length ? 'לא נמצאו פריטים שמתאימים לסינון.' : (state.scope === 'business' ? 'עדיין אין פריטים של העסק.' : 'עדיין אין פריטים של הבית.') + ' העוזרות ימלאו דרך הסנכרון, ואפשר גם להוסיף ידנית.';
     const tn = dayNum(todayStr());
     for (const s of list) {
       const ren = s.next_renewal ? h('span', null, fmtDate(s.next_renewal), dayNum(s.next_renewal) < tn && s.status === 'active' ? h('small', { class: 'unknown' }, ' (עבר)') : null) : unknown();
       rows.append(h('tr', { class: 'row', tabindex: '0', onclick: () => openEdit(s), onkeydown: (e) => e.key === 'Enter' && openEdit(s) },
         h('td', { class: 'svc', 'data-label': 'שירות' }, s.service),
+        h('td', { 'data-label': 'סוג' }, h('span', { class: 'cat ' + s.category }, L.cat[s.category] || 'מנוי')),
         h('td', { 'data-label': 'בעלים' }, h('span', { class: 'own' }, h('i', { class: 'dot ' + s.owner }), L.owner[s.owner])),
         h('td', { 'data-label': 'תוכנית' }, orUnknown(s.plan)),
-        h('td', { 'data-label': 'מחיר' }, s.price != null ? money(s.price, s.currency) : unknown()),
+        h('td', { 'data-label': 'סכום' }, s.price != null ? money(s.price, s.currency) : unknown()),
         h('td', { 'data-label': 'מחזור' }, s.cycle ? L.cycle[s.cycle] : unknown()),
         h('td', { 'data-label': 'חידוש הבא' }, ren),
         h('td', { 'data-label': 'סטטוס' }, h('span', { class: 'pill ' + s.status }, L.status[s.status])),
         h('td', { class: 'notes', 'data-label': 'הערות' }, s.notes || h('span', { class: 'unknown' }, '—')),
         h('td', { 'data-label': 'עודכן', title: fullTime(s.updated_at) }, rel(s.updated_at), h('br'), h('small', { class: 'muted' }, L.by[s.updated_by] || s.updated_by))));
     }
-    $('#foot').textContent = `מוצגים ${list.length} מתוך ${state.subs.length} · הסיכומים למעלה מחושבים על כל המנויים`;
+    $('#foot').textContent = `${L.scope[state.scope]}: מוצגים ${list.length} מתוך ${state.subs.length} · הסיכומים למעלה מחושבים על כל הפריטים של ${L.scope[state.scope]}`;
   }
   $('#q').addEventListener('input', (e) => { state.q = e.target.value; renderTable(); });
   $('#cycleSel').addEventListener('change', (e) => { state.cycle = e.target.value; renderTable(); });
@@ -181,10 +192,10 @@
   }
   function openEdit(s) {
     state.editing = s || null; $('#dlgErr').textContent = ''; $('#delBtn').dataset.armed = ''; $('#delBtn').textContent = 'מחיקה';
-    $('#dlgTitle').textContent = s ? 'עריכת מנוי' : 'מנוי חדש';
+    $('#dlgTitle').textContent = s ? 'עריכה' : 'פריט חדש';
     $('#delBtn').classList.toggle('hidden', !s);
-    const v = s || { owner: state.me.person, status: 'uncertain' };
-    form.service.value = v.service || ''; form.owner.value = v.owner; form.status.value = v.status;
+    const v = s || { owner: state.me.person, status: 'uncertain', scope: state.scope, category: state.cat || 'subscription' };
+    form.service.value = v.service || ''; form.owner.value = v.owner; form.scope.value = v.scope || 'home'; form.category.value = v.category || 'subscription'; form.status.value = v.status;
     form.plan.value = v.plan || ''; form.price.value = v.price ?? ''; fillCurrency(form.currency, v.currency);
     form.cycle.value = v.cycle || ''; form.next_renewal.value = v.next_renewal || ''; form.notes.value = v.notes || '';
     dlg.showModal();
@@ -194,7 +205,7 @@
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault(); $('#dlgErr').textContent = '';
     const body = {
-      service: form.service.value, owner: form.owner.value, status: form.status.value,
+      service: form.service.value, owner: form.owner.value, status: form.status.value, scope: form.scope.value, category: form.category.value,
       plan: form.plan.value.trim() || null, price: form.price.value === '' ? null : Number(form.price.value),
       currency: form.currency.value || null, cycle: form.cycle.value || null,
       next_renewal: form.next_renewal.value || null, notes: form.notes.value.trim() || null,
@@ -214,14 +225,29 @@
   });
 
   // ---------- טעינה ----------
-  async function load() { state.subs = (await api({ action: 'list' })).subscriptions; renderSummary(); renderTable(); }
+  function applyScope() {
+    state.subs = state.all.filter((s) => (s.scope || 'home') === state.scope);
+    document.body.classList.toggle('biz', state.scope === 'business');
+    for (const b of document.querySelectorAll('.scope-switch button')) b.setAttribute('aria-selected', String(b.dataset.scope === state.scope));
+    $('#subtitle').textContent = state.me ? `שלום ${L.owner[state.me.person]} · ${state.scope === 'business' ? 'כל מה שהעסק משלם: מנויים, ביטוחים וחיסכון' : 'כל מה שהבית משלם: מנויים, ביטוחים, פנסיה וקרנות'}` : '';
+    document.title = `המנויים שלנו · ${L.scope[state.scope]}`;
+    renderSummary(); renderTable();
+  }
+  function setScope(sc) {
+    state.scope = sc; state.cat = ''; state.owner = '';
+    try { localStorage.setItem('subsScope', sc); } catch { /* ללא אחסון */ }
+    history.replaceState(null, '', '#' + sc);
+    buildFilters(); applyScope(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  for (const b of document.querySelectorAll('.scope-switch button')) b.addEventListener('click', () => setScope(b.dataset.scope));
+  window.addEventListener('hashchange', () => { const sc = location.hash === '#business' ? 'business' : 'home'; if (sc !== state.scope) setScope(sc); });
+  async function load() { state.all = (await api({ action: 'list' })).subscriptions; applyScope(); }
   async function start() {
     if (!getToken()) throw new Error('נדרשת כניסה');
     const me = await api({ action: 'me' });
     if (me.kind !== 'web') throw new Error('נדרשת כניסה');
     state.me = me;
     $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-    $('#subtitle').textContent = `שלום ${L.owner[me.person]} · כל המנויים של לירן ויעל במקום אחד`;
     buildFilters(); await load();
   }
   setInterval(() => { if (state.me && !document.hidden && !dlg.open) load().catch(() => {}); }, 60000);
