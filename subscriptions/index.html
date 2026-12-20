@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#331b0f">
+<title>המנויים שלנו</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="login" class="login hidden">
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <h1>המנויים שלנו</h1>
+    <p class="muted">לוח משותף של לירן ויעל</p>
+    <label>מי נכנס?
+      <select id="loginPerson" required>
+        <option value="liran">לירן</option>
+        <option value="yael">יעל</option>
+      </select>
+    </label>
+    <label>סיסמה
+      <input id="loginPass" type="password" required autocomplete="current-password">
+    </label>
+    <p id="loginErr" class="error" role="alert"></p>
+    <button class="btn primary" type="submit">כניסה</button>
+  </form>
+</main>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div>
+      <h1>המנויים שלנו</h1>
+      <p class="muted" id="subtitle"></p>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="addBtn" type="button">＋ מנוי חדש</button>
+      <button class="btn ghost" id="logoutBtn" type="button">יציאה</button>
+    </div>
+  </header>
+
+  <section class="summary" aria-label="סיכום">
+    <article class="card big" id="cardMonthly">
+      <h2>עלות חודשית מקוזזת</h2>
+      <div id="monthlyTotals" class="totals"></div>
+      <p class="muted small" id="monthlyNote"></p>
+    </article>
+    <article class="card">
+      <h2>מנויים פעילים</h2>
+      <div class="num" id="activeCount">0</div>
+      <p class="muted small" id="otherCounts"></p>
+    </article>
+    <article class="card">
+      <h2>חידושים ב-30 הימים הקרובים</h2>
+      <div class="num" id="renewCount">0</div>
+      <p class="muted small" id="renewSum"></p>
+    </article>
+  </section>
+
+  <section class="card renewals" aria-labelledby="renewTitle">
+    <h2 id="renewTitle">חידושים קרובים</h2>
+    <ol id="renewList" class="renew-list"></ol>
+    <div id="overdueBox" class="overdue hidden">
+      <h3>תאריך החידוש עבר — כדאי לעדכן</h3>
+      <ul id="overdueList"></ul>
+    </div>
+  </section>
+
+  <section class="filters" aria-label="סינון">
+    <input id="q" type="search" placeholder="חיפוש לפי שירות, תוכנית או הערה" aria-label="חיפוש">
+    <div class="seg" id="ownerSeg" role="group" aria-label="בעלים"></div>
+    <div class="seg" id="statusSeg" role="group" aria-label="סטטוס"></div>
+    <select id="cycleSel" aria-label="מחזור חיוב"></select>
+    <select id="sortSel" aria-label="מיון">
+      <option value="service">מיון: שם</option>
+      <option value="renewal">מיון: חידוש קרוב</option>
+      <option value="monthly">מיון: עלות חודשית</option>
+      <option value="updated">מיון: עודכן לאחרונה</option>
+    </select>
+  </section>
+
+  <section class="table-wrap">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>שירות</th><th>בעלים</th><th>תוכנית</th><th>מחיר</th><th>מחזור</th>
+          <th>חידוש הבא</th><th>סטטוס</th><th>הערות</th><th>עודכן</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="empty hidden"></p>
+  </section>
+  <p class="muted small foot" id="foot"></p>
+</div>
+
+<dialog id="dlg">
+  <form id="editForm" method="dialog">
+    <h2 id="dlgTitle">מנוי</h2>
+    <div class="grid">
+      <label class="span2">שירות<input name="service" required maxlength="120"></label>
+      <label>בעלים
+        <select name="owner" required>
+          <option value="liran">לירן</option><option value="yael">יעל</option><option value="shared">משותף</option>
+        </select>
+      </label>
+      <label>סטטוס
+        <select name="status">
+          <option value="active">פעיל</option><option value="trial">ניסיון</option>
+          <option value="uncertain">לא ודאי</option><option value="cancelled">בוטל</option>
+        </select>
+      </label>
+      <label class="span2">תוכנית<input name="plan" maxlength="120" placeholder="לא ידוע"></label>
+      <label>מחיר<input name="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לא ידוע"></label>
+      <label>מטבע<select name="currency"></select></label>
+      <label>מחזור חיוב
+        <select name="cycle">
+          <option value="">לא ידוע</option><option value="weekly">שבועי</option><option value="monthly">חודשי</option>
+          <option value="quarterly">רבעוני</option><option value="semiannual">חצי-שנתי</option><option value="yearly">שנתי</option>
+        </select>
+      </label>
+      <label>חידוש הבא<input name="next_renewal" type="date"></label>
+      <label class="span2">הערות<textarea name="notes" rows="3" maxlength="2000" placeholder="אין"></textarea></label>
+    </div>
+    <p id="dlgErr" class="error" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn danger" id="delBtn" type="button">מחיקה</button>
+      <span class="grow"></span>
+      <button class="btn ghost" id="cancelBtn" type="button">ביטול</button>
+      <button class="btn primary" id="saveBtn" type="submit">שמירה</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
