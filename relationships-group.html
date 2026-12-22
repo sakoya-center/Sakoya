@@ -406,7 +406,7 @@ footer img{height:150px}
 </ul>
 </div>
 <div class="form-card reveal d2">
-<form id="gform" action="https://formspree.io/f/mbdpdnwy" method="POST">
+<form id="gform" method="POST">
 <h3>השאירו פרטים ונחזור אליכם</h3>
 <p class="hint">כמה פרטים קצרים, ואנחנו ניצור קשר.</p>
 <input type="hidden" name="topic" value="קבוצת זוגיות, מיניות, יחסים: בוגרים ובוגרות על הרצף האוטיסטי">
@@ -447,6 +447,7 @@ footer img{height:150px}
 <a class="q2" href="register.html?event=relationships">הרשמה</a>
 </div>
 
+<script src="send.js"></script>
 <script>
 (function(){
 var els=[].slice.call(document.querySelectorAll('.reveal'));
@@ -461,7 +462,7 @@ window.addEventListener('scroll',past,{passive:true});window.addEventListener('l
 var f=document.getElementById('gform');
 if(f&&window.fetch){f.addEventListener('submit',function(ev){ev.preventDefault();
 var b=f.querySelector('button[type=submit]'),er=document.getElementById('gerr');b.disabled=true;er.style.display='none';
-fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;f.style.display='none';var ok=document.getElementById('gok');ok.style.display='block';ok.focus()}).catch(function(){b.disabled=false;er.style.display='block'})})}
+sakoyaLead(new FormData(f)).then(function(){f.style.display='none';var ok=document.getElementById('gok');ok.style.display='block';ok.focus()}).catch(function(){b.disabled=false;er.style.display='block'})})}
 })();
 </script>
 <script src="hit.js" defer></script>

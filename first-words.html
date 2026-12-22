@@ -514,7 +514,7 @@ footer{background:var(--pine)}
 </ul>
 </div>
 <div class="form-card reveal d2">
-<form id="gform" action="https://formspree.io/f/mbdpdnwy" method="POST">
+<form id="gform" method="POST">
 <h3>הירשמו לעדכונים</h3>
 <p class="hint">כמה פרטים קצרים, ונעדכן אתכם ברגע שיש חדש.</p>
 <input type="hidden" name="topic" value="סדנאות לאמהות אחרי לידה">
@@ -561,6 +561,7 @@ footer{background:var(--pine)}
 <a class="q2" href="https://wa.me/972539312917?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20%D7%A2%D7%93%D7%9B%D7%95%D7%A0%D7%99%D7%9D%20%D7%95%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%99%D7%95%D7%AA%20%D7%9C%D7%90%D7%9E%D7%94%D7%95%D7%AA%20%D7%90%D7%97%D7%A8%D7%99%20%D7%9C%D7%99%D7%93%D7%94" target="_blank" rel="noopener"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-wa"/></svg>וואטסאפ</a>
 </div>
 
+<script src="send.js"></script>
 <script>
 (function(){
 var els=[].slice.call(document.querySelectorAll('.reveal'));
@@ -575,7 +576,7 @@ window.addEventListener('scroll',past,{passive:true});window.addEventListener('l
 var f=document.getElementById('gform');
 if(f&&window.fetch){f.addEventListener('submit',function(ev){ev.preventDefault();
 var b=f.querySelector('button[type=submit]'),er=document.getElementById('gerr');b.disabled=true;er.style.display='none';
-fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;f.style.display='none';var ok=document.getElementById('gok');ok.style.display='block';ok.focus()}).catch(function(){b.disabled=false;er.style.display='block'})})}
+sakoyaLead(new FormData(f)).then(function(){f.style.display='none';var ok=document.getElementById('gok');ok.style.display='block';ok.focus()}).catch(function(){b.disabled=false;er.style.display='block'})})}
 })();
 </script>
 </body>

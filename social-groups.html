@@ -457,7 +457,7 @@ footer .legal{grid-column:1/-1;border-top:2px solid rgba(51,27,15,.15);padding-t
       <a class="btn btn-primary" href="/register#r-list">לחנות ההרשמה</a>
     </div>
     <div class="cols" id="leave">
-      <form class="sign" id="signForm" action="https://formspree.io/f/mbdpdnwy" method="POST" novalidate>
+      <form class="sign" id="signForm" method="POST" novalidate>
         <input type="hidden" name="מקור" value="דף הקבוצה החברתית"><input type="hidden" name="_subject" value="הרשמה לשיחה: הקבוצה החברתית, מחזור שלישי">
         <h3>מעדיפים שנחזור אליכם? השאירו פרטים</h3>
         <p class="sub">נמלא יחד את הפרטים, ואחת המנחות תחזור אליכם לשיחה ראשונית.</p>
@@ -584,6 +584,7 @@ footer .legal{grid-column:1/-1;border-top:2px solid rgba(51,27,15,.15);padding-t
   <a class="btn btn-wa" href="https://wa.me/972539312917?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%A2%D7%9C%20%D7%94%D7%A7%D7%91%D7%95%D7%A6%D7%94%20%D7%94%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%AA%20%28%D7%94%D7%9E%D7%97%D7%96%D7%95%D7%A8%20%D7%94%D7%A9%D7%9C%D7%99%D7%A9%D7%99%29." target="_blank" rel="noopener">וואטסאפ</a>
 </div>
 
+<script src="send.js"></script>
 <script>
 (function(){
   var f=document.getElementById('signForm'), s=document.getElementById('status'), sel=document.getElementById('grp');
@@ -598,8 +599,8 @@ footer .legal{grid-column:1/-1;border-top:2px solid rgba(51,27,15,.15);padding-t
     ['parent','phone','kid','age'].forEach(function(id){var el=document.getElementById(id); if(!bad && !el.value.trim()) bad=el;});
     if(bad){ s.className='status err'; s.textContent='חסר פרט: אנא מלאו את כל השדות שאינם מסומנים כ"לא חובה".'; bad.focus(); return; }
     var btn=f.querySelector('button[type=submit]'); btn.disabled=true;
-    fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
-      .then(function(r){ if(!r.ok) throw 0; f.reset(); s.className='status ok'; s.textContent='תודה! קיבלנו את הפרטים. אחת המנחות תחזור אליכם בקרוב לשיחה הראשונית.'; })
+    sakoyaLead(new FormData(f))
+      .then(function(){ f.reset(); s.className='status ok'; s.textContent='תודה! קיבלנו את הפרטים. אחת המנחות תחזור אליכם בקרוב לשיחה הראשונית.'; })
       .catch(function(){ s.className='status err'; s.textContent='לא הצלחנו לשלוח כרגע. אפשר להתקשר אלינו ל־053-931-2917 או לשלוח הודעה בוואטסאפ.'; })
       .then(function(){ btn.disabled=false; });
   });

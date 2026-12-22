@@ -677,6 +677,7 @@ footer{background:var(--pine)}
 <p>סקויה - מרחב להתפתחות · קלר 7, חיפה</p>
 </div>
 </footer>
+<script src="send.js"></script>
 <script>
 (function(){
 var API='https://script.google.com/macros/s/AKfycbwPoh2R1fBtzzj0r4vnxw7nfdUvAPf79vD0FzqVu7tirFvMXeSoqv1GPAuTZlG6_UHF/exec',DEMO=!API,SOON='0'==='1';
@@ -834,7 +835,7 @@ lastPayload={action:'register',name:name,phone:phone,email:mail,ageMonths:api.so
 btn.disabled=true;
 var gn=gch.map(function(e){return e.topic||e.name}).join(' | '),kidTxt=hasKid?('שם הילד/ה: '+$('r-kid').value.trim()+' · גיל או כיתה: '+$('r-kidage').value.trim()):'';
 var fd=new FormData();fd.append('topic','הרשמה לקבוצה: '+gn);fd.append('_subject','הרשמה חדשה לקבוצה: '+gn);fd.append('name',name);fd.append('phone',phone);fd.append('email',mail);fd.append('message',[kidTxt,$('r-notes').value.trim()].filter(Boolean).join(' | '));if(hasKid){fd.append('kid_name',$('r-kid').value.trim());fd.append('kid_age',$('r-kidage').value.trim())}fd.append('_gotcha',$('r-hp').value);
-var gp=(hasG&&!grpSent&&!DEMO)?fetch('https://formspree.io/f/mbdpdnwy',{method:'POST',body:fd,headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw new Error('');grpSent=true}):Promise.resolve();
+var gp=(hasG&&!grpSent&&!DEMO)?sakoyaLead(fd).then(function(){grpSent=true}):Promise.resolve();
 gp.then(function(){return !api.length?{ok:true,items:[],grp:hasG,gch:gch}:(DEMO?new Promise(function(r){setTimeout(function(){r(demo(lastPayload,[]))},500)}):post(lastPayload)).then(function(res){res.grp=hasG;res.gch=gch;return res})}).then(function(res){
 if(!res||!res.ok)throw new Error(res&&res.error||'');lastRes=res;renderDone()}).catch(function(e){btn.disabled=false;say(e&&e.message?e.message:'משהו השתבש. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.')})});
 function renderDone(){var r=lastRes;showView('done',true);done.innerHTML='';done.hidden=false;

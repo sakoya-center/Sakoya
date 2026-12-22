@@ -139,6 +139,11 @@ td[data-l]:before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
 <div class="kpis" id="kpis"></div>
 <h2 id="rosterH">מי נרשם?</h2>
 <div class="roster"><select class="rsel" id="rosterSel" aria-label="בחירת פעילות"></select><div id="roster"></div></div>
+<h2 id="leadsH" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+<span>פניות והתעניינות</span>
+<label class="tog" style="font-family:'Carmelit','Heebo',Arial,sans-serif;font-size:14px;font-weight:400"><input type="checkbox" id="showLeadsDone"> להציג גם מי שכבר דיברנו איתו</label>
+</h2>
+<div class="wl" id="leads"></div>
 <h2>דורש תשומת לב</h2>
 <div class="alerts" id="alerts"></div>
 <h2 id="wlh" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
@@ -303,6 +308,7 @@ document.getElementById('alerts').innerHTML = al.length ? al.map(function(a){
 return '<div class="alert '+a[0]+'"><div>'+a[1]+'</div>'+(a[2]?'<a href="'+a[2]+'"'+(a[2].charAt(0)==='#'?'':' target="_blank" rel="noopener"')+'>'+a[3]+' ←</a>':'')+'</div>';
 }).join('') : '<div class="none">אין כרגע משהו שדורש טיפול.</div>';
 renderWaitlist();
+renderLeads();
 renderRoster();
 /* כרטיסי פעילויות */
 var evs = M.events.filter(function(e){return VIEW.showPast || !e.past;});
@@ -379,6 +385,30 @@ saveFollowup(id, btn.getAttribute('data-act')==='done', note, btn);
 Array.prototype.forEach.call(box.querySelectorAll('.wli input.nt'), function(inp){
 inp.onchange=function(){ var item=inp.closest('.wli'), id=item.getAttribute('data-id'); saveFollowup(id, !!(DATA.followups[id]&&DATA.followups[id].done), inp.value, null); };
 });
+}
+function renderLeads(){
+  var all=(DATA.leads||[]).filter(function(l){return pick(l,'סטטוס')!=='בדיקה';}).reverse();
+  var showDone=document.getElementById('showLeadsDone').checked, box=document.getElementById('leads');
+  var done=function(l){ var id='L'+pick(l,'מזהה'), f=DATA.followups[id]; return f?!!f.done:pick(l,'סטטוס')==='דיברנו'; };
+  var shown=all.filter(function(l){return showDone||!done(l);});
+  if(!shown.length){ box.innerHTML='<div class="none">אין פניות שממתינות לנו.</div>'; return; }
+  box.innerHTML='<div class="wlg">'+shown.map(function(l){
+    var id='L'+pick(l,'מזהה'), f=DATA.followups[id]||{}, phone=pick(l,'טלפון'), mail=pick(l,'מייל');
+    var kid=[pick(l,'שם הילד'),pick(l,'גיל או כיתה')].filter(Boolean).join(', ');
+    return '<div class="wli'+(done(l)?' done':'')+'" data-id="'+esc(id)+'"><div>'
+      +'<div class="who">'+esc(pick(l,'שם'))+(kid?' <span class="small">· '+esc(kid)+'</span>':'')+' <span class="st pend">'+esc(pick(l,'סוג'))+'</span></div>'
+      +'<div class="meta">'+esc(pick(l,'נשלחה'))+(pick(l,'נושא')?' · '+esc(pick(l,'נושא')):'')+'</div>'
+      +'<div class="meta">'+(phone?'<a href="tel:'+esc(phone)+'">'+esc(phone)+'</a> · <a href="https://wa.me/'+phoneIntl(phone)+'" target="_blank" rel="noopener">וואטסאפ</a>':'')+(mail?' · <a href="mailto:'+esc(mail)+'">מייל</a>':'')+'</div>'
+      +(pick(l,'הודעה')?'<div class="meta">'+esc(pick(l,'הודעה'))+'</div>':'')
+      +(pick(l,'פרטים נוספים')?'<div class="meta">'+esc(pick(l,'פרטים נוספים'))+'</div>':'')
+      +'</div><div class="acts"><input class="nt" placeholder="הערה" value="'+esc(f.note||'')+'">'
+      +(done(l)?'<button class="btn" data-act="undo">לבטל סימון</button>':'<button class="btn ok" data-act="done">דיברנו ✓</button>')+'</div></div>';
+  }).join('')+'</div>';
+  Array.prototype.forEach.call(box.querySelectorAll('.wli'),function(item){
+    var id=item.getAttribute('data-id'), inp=item.querySelector('.nt'), btn=item.querySelector('button');
+    btn.onclick=function(){ saveFollowup(id, btn.getAttribute('data-act')==='done', inp.value, btn); };
+    inp.onchange=function(){ saveFollowup(id, item.classList.contains('done'), inp.value, null); };
+  });
 }
 function saveFollowup(id, done, note, btn){
 if(btn){ btn.disabled=true; btn.textContent='שומר…'; }
@@ -505,6 +535,7 @@ document.getElementById('evSel').onchange=function(){VIEW.ev=this.value; renderT
 document.getElementById('q').oninput=function(){VIEW.q=this.value; renderTable();};
 document.getElementById('onlyUpcoming').onchange=function(){VIEW.onlyUpcoming=this.checked; renderTable();};
 document.getElementById('showDone').onchange=function(){renderWaitlist();};
+document.getElementById('showLeadsDone').onchange=function(){renderLeads();};
 document.getElementById('showPast').onchange=function(){VIEW.showPast=this.checked; render();};
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && DATA && (new Date()-DATA.model.now)>60000) load(); });
 setInterval(function(){ if(!document.hidden) load(); }, 180000);
