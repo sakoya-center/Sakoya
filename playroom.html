@@ -306,7 +306,7 @@ var GROUPS=[
 ];
 var EVENTS=[];
 GROUPS.forEach(function(G,g){for(var i=0;i<12;i++){var d=new Date(G.first[0],G.first[1],G.first[2]+7*i),dd=d.getDate(),mm=d.getMonth()+1;
-if(new Date(d.getFullYear(),d.getMonth(),dd,9,30)<new Date())continue;
+if(new Date(d.getFullYear(),d.getMonth(),dd,9,30)<new Date())continue; if(mm===3&&(dd===23||dd===24))continue;
 EVENTS.push({g:g,id:'playroom-'+('0'+dd).slice(-2)+('0'+mm).slice(-2),day:G.day,date:dd+'.'+mm,time:'9:30–11:30',start:'9:30',ages:G.ages,AGES:G.AGES})}});
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}

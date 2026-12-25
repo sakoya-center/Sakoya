@@ -459,14 +459,14 @@ var EV=[];
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function parse(s){var p=s.split('-');return new Date(+p[0],p[1]-1,+p[2])}
 function weekly(from,n,o){var d=parse(from);for(var i=0;i<n;i++){EV.push(Object.assign({date:iso(d)},o));d.setDate(d.getDate()+7)}}
-[['2026-11-16','social-ms','חטיבה','חטיבת ביניים'],['2026-11-16','social-hs','תיכון','תיכון'],['2026-11-18','social-a3','א׳–ג׳','כיתות א׳–ג׳'],['2026-11-18','social-d6','ד׳–ו׳','כיתות ד׳–ו׳']].forEach(function(g){
+[['2026-11-16','social-ms','חטיבה','חטיבת ביניים'],['2026-11-16','social-hs','תיכון','תיכון']].forEach(function(g){
 weekly(g[0],33,{t:'group',label:g[2],sub:'קבוצה חברתית',short:'קבוצה',full:'הקבוצה החברתית, '+g[3],url:'register.html?event='+g[1]})});
 weekly('2027-01-01',1,{t:'rel',label:'זוגיות',sub:'קבוצה · מפגש ראשון',short:'קבוצת',full:'זוגיות, מיניות, יחסים',url:'register.html?event=relationships'});
 var LITTLE={c:'#c2402c',tc:'#fff',ages:'חצי שנה–שנה וחצי',short:'½–1½'},BIG={c:'#ffbe2e',tc:'#341b0f',ages:'שנתיים–4',short:'2–4'},
 MIX={c:'#17697a',tc:'#fff',ages:'כל הגילאים',short:'כל הגילאים'},WED={c:'#ffbe2e',tc:'#341b0f',ages:'שנתיים–4 וחצי',short:'2–4½'};
 function play(date,time,G,id){EV.push({date:date,t:'play',G:G,time:time,label:'משחקייה',full:'משחקייה בשעה '+time+', לגילאי '+G.ages,url:'playroom.html'+(id?'?event='+id:'')+'#register'})}
 play('2026-12-07','17:00',BIG);play('2026-12-15','9:30',LITTLE);play('2026-12-16','16:30',BIG);play('2026-12-22','9:30',LITTLE);play('2026-12-23','16:30',BIG);
-[['2027-01-04',LITTLE],['2027-01-05',MIX],['2027-01-06',WED]].forEach(function(p){var d=parse(p[0]);for(var i=0;i<12;i++){play(iso(d),'9:30',p[1],'playroom-'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2));d.setDate(d.getDate()+7)}});
+[['2027-01-04',LITTLE],['2027-01-05',MIX],['2027-01-06',WED]].forEach(function(p){var d=parse(p[0]);for(var i=0;i<12;i++){if(iso(d)!=='2027-03-23'&&iso(d)!=='2027-03-24')play(iso(d),'9:30',p[1],'playroom-'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2));d.setDate(d.getDate()+7)}});
 var FIRST=new Date(2026,11,1),LAST=new Date(2027,5,1);
 var today=new Date();today.setHours(0,0,0,0);
 var cur=new Date(Math.min(Math.max(today,FIRST),LAST));cur.setDate(1);
