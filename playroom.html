@@ -144,6 +144,7 @@ legend{font-weight:700;color:var(--pine);font-size:1.15rem;margin-bottom:12px}
 .done::before{content:'';display:block;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--pine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecebf3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/34px no-repeat}
 .done h3{font-family:var(--display);font-size:2.6rem;color:var(--pine);line-height:1;margin-bottom:12px}
 .done p{color:var(--fg2);margin-bottom:10px}
+.done p.picked{color:var(--dt)}
 .closed{background:#fff;border-radius:18px;padding:22px;text-align:center;color:var(--fg2)}
 .demo{background:var(--amber-200);text-align:center;font-size:.9rem;padding:6px}
 
@@ -180,6 +181,19 @@ body{padding-bottom:76px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
+<style>
+/* day colors, same as the main site calendar */
+.d0{--d:#c2402c;--dt:#fff;--dl:#f8e3df}
+.d1{--d:#17697a;--dt:#fff;--dl:#dcedf0}
+.d2{--d:#ffbe2e;--dt:#341b0f;--dl:#fff1cf}
+.when li[class]{background:var(--d);color:var(--dt)}
+.when li[class] .iso{color:inherit}
+#groups button[class],#slot button[class]{background:var(--dl);border:2px solid var(--d);border-inline-start-width:10px;color:#341b0f;opacity:1}
+#groups button[class]{border-radius:18px}
+#groups button[class][aria-pressed="true"],#slot button[class][aria-pressed="true"]{background:var(--d);border-color:var(--d);color:var(--dt);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--d)}
+#groups button[class]:disabled{opacity:.45}
+.picked{border-radius:18px;padding:12px 16px;margin:0 0 14px;background:var(--d);color:var(--dt);font-weight:700;line-height:1.4;text-align:center}
+</style>
 </head>
 <body>
 <a class="skip" href="#register">דילוג להרשמה</a>
@@ -199,9 +213,9 @@ body{padding-bottom:76px}
 <p class="cozy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8.5a3.3 3.3 0 0 1-.5 6.5Z"/><path d="M9 18.5l-1 2M13 18.5l-1 2M17 18.5l-1 2"/></svg>בחוץ גשום, ואצלנו חם ונעים</p>
 <p class="lead">בואו לשחק אצלנו: משחקייה קטנה ונעימה, עם משחקים סימבוליים ומרחב לתנועה.</p>
 <ul class="when">
-<li>ימי שני, <span class="iso">9:30–11:30</span> · לגילאי חצי שנה עד שנה וחצי</li>
-<li>ימי שלישי, <span class="iso">9:30–11:30</span> · לכל הגילאים</li>
-<li>ימי רביעי, <span class="iso">9:30–11:30</span> · לגילאי שנתיים עד 4 וחצי</li>
+<li class="d0">ימי שני, <span class="iso">9:30–11:30</span> · לגילאי חצי שנה עד שנה וחצי</li>
+<li class="d1">ימי שלישי, <span class="iso">9:30–11:30</span> · לכל הגילאים</li>
+<li class="d2">ימי רביעי, <span class="iso">9:30–11:30</span> · לגילאי שנתיים עד 4 וחצי</li>
 <li>30 ש״ח לילד, תשלום במקום</li>
 </ul>
 <a class="btn" href="#register">להרשמה</a>
@@ -274,6 +288,7 @@ body{padding-bottom:76px}
 <div class="fg"><label for="notes">משהו שחשוב שנדע? <span class="opt">(לא חובה)</span></label><textarea id="notes" maxlength="200"></textarea></div>
 <div class="hp" aria-hidden="true"><label>לא למלא<input id="hp" tabindex="-1" autocomplete="off"></label></div>
 <label class="check"><input type="checkbox" id="consent"><span>קראתי ואני מסכים או מסכימה ל<a href="terms.html" target="_blank" rel="noopener">תנאי ההשתתפות</a> ול<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a> <span class="req">*</span></span></label>
+<p class="picked" id="picked" aria-live="polite" hidden></p>
 <div class="sum"><span>לתשלום במקום</span><span id="total">30 ש״ח</span></div>
 <button class="btn" type="submit" id="go">שריון המקום</button>
 <p class="err" id="err" role="alert"></p>
@@ -307,7 +322,7 @@ var GROUPS=[
 var EVENTS=[];
 GROUPS.forEach(function(G,g){for(var i=0;i<13;i++){var d=new Date(G.first[0],G.first[1],G.first[2]+7*i),dd=d.getDate(),mm=d.getMonth()+1;
 if(new Date(d.getFullYear(),d.getMonth(),dd,9,30)<new Date())continue; if(mm===3&&(dd===23||dd===24))continue;
-EVENTS.push({g:g,id:'playroom-'+('0'+dd).slice(-2)+('0'+mm).slice(-2),day:G.day,date:dd+'.'+mm,time:'9:30–11:30',start:'9:30',ages:G.ages,AGES:G.AGES})}});
+EVENTS.push({g:g,id:'playroom-'+('0'+dd).slice(-2)+('0'+mm).slice(-2),day:G.day,date:dd+'.'+mm,ts:d.getTime(),time:'9:30–11:30',start:'9:30',ages:G.ages,AGES:G.AGES})}});
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var f=$('f'),kids=$('kids'),n=1,cur=-1,info={};
@@ -318,10 +333,10 @@ var grp=0,all=false;
 function open_(E){return !!info[E.id]&&info[E.id].open!==false}
 function pick(i){cur=i;if(i>=0)grp=EVENTS[i].g;drawSlots();if(cur>=0)drawKids();seatsText()}
 function firstOpen(g){for(var i=0;i<EVENTS.length;i++)if(EVENTS[i].g===g&&open_(EVENTS[i]))return i;return -1}
-function drawSlots(){var t=$('groups');t.innerHTML='';GROUPS.forEach(function(G,g){var x=el('button','',G.tab);x.type='button';x.setAttribute('aria-pressed',String(g===grp));
+function drawSlots(){var t=$('groups');t.innerHTML='';GROUPS.forEach(function(G,g){var x=el('button','d'+g,G.tab);x.type='button';x.setAttribute('aria-pressed',String(g===grp));
 x.disabled=firstOpen(g)<0;x.addEventListener('click',function(){all=false;pick(firstOpen(g))});t.appendChild(x)});
 var b=$('slot');b.innerHTML='';var shown=0,total=0;EVENTS.forEach(function(E,i){if(E.g!==grp||!open_(E))return;total++;if(!all&&shown>=4&&i!==cur)return;shown++;
-var x=el('button');x.type='button';x.setAttribute('aria-pressed',String(i===cur));
+var x=el('button','d'+E.g);x.type='button';x.setAttribute('aria-pressed',String(i===cur));
 x.appendChild(document.createTextNode(E.day+', '+E.date));x.appendChild(el('small','',E.time));
 x.addEventListener('click',function(){pick(i)});b.appendChild(x)});$('more').hidden=shown>=total}
 $('more').addEventListener('click',function(){all=true;drawSlots()});
@@ -338,11 +353,11 @@ var L=left();$('total').textContent=(PRICE*n)+' ש״ח';
 $('go').textContent=L<=0?'הצטרפות לרשימת המתנה':(n>L?'שריון המקומות הפנויים':(n>1?'שריון המקומות':'שריון המקום'))}
 $('count').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;n=+b.getAttribute('data-n');drawKids()});
 
-function seatsText(){var s=$('seats'),L=left();if(cur<0){s.textContent='';return}if(L<=0)s.textContent='המועד הזה מלא, אפשר להצטרף לרשימת המתנה';else if(L<=3)s.textContent=L===1?'נותר מקום אחד':'נותרו '+L+' מקומות';else s.textContent=''}
+function seatsText(){var s=$('seats'),L=left(),p=$('picked'),E=EVENTS[cur];p.hidden=!E;if(E){p.className='picked d'+E.g;p.textContent='נרשמים ל'+E.day+', '+E.date+' · '+E.time+' · '+E.ages}if(cur<0){s.textContent='';return}if(L<=0)s.textContent='המועד הזה מלא, אפשר להצטרף לרשימת המתנה';else if(L<=3)s.textContent=L===1?'נותר מקום אחד':'נותרו '+L+' מקומות';else s.textContent=''}
 function closed(msg){$('load').hidden=true;f.hidden=true;var c=$('closed');c.innerHTML='';c.appendChild(document.createTextNode(msg+' '));var a=el('a','','לכתוב לנו בוואטסאפ');a.href=WA;a.target='_blank';a.rel='noopener';c.appendChild(a);c.hidden=false}
 function ready(list){$('load').hidden=true;(list||[]).forEach(function(e){info[e.id]=e});
 var want=(location.search.match(/[?&]event=([\w-]+)/)||[])[1],first=-1;cur=-1;
-EVENTS.forEach(function(E,i){if(!open_(E))return;if(E.id===want)first=i;else if(first<0||(EVENTS[first].id!==want&&new Date(2027,E.date.split('.')[1]-1,E.date.split('.')[0])<new Date(2027,EVENTS[first].date.split('.')[1]-1,EVENTS[first].date.split('.')[0])))first=i});
+EVENTS.forEach(function(E,i){if(!open_(E))return;if(E.id===want)first=i;else if(first<0||(EVENTS[first].id!==want&&E.ts<EVENTS[first].ts))first=i});
 if(first<0)return closed('ההרשמה באתר למשחקייה סגורה כרגע. אפשר');
 f.hidden=false;pick(first)}
 
@@ -372,6 +387,7 @@ next().then(function(){done(res,null,E)}).catch(function(e){if(res.length)return
 function done(res,partialErr,E){f.hidden=true;var d=$('done');d.innerHTML='';d.hidden=false;
 var ok=res.filter(function(r){return r.st!=='WAIT'}),wt=res.filter(function(r){return r.st==='WAIT'});
 d.appendChild(el('h3','',ok.length?'נתראה במשחקייה!':'נרשמתם לרשימת ההמתנה'));
+d.appendChild(el('p','picked d'+E.g,E.day+', '+E.date+' · '+E.time));
 if(ok.length)d.appendChild(el('p','','שמרנו מקום ל'+ok.map(function(r){return r.k.nm}).join(' ול')+'. '+E.day+', '+E.date+', בשעה '+E.start+', סקויה, קלר 7, חיפה.'));
 if(wt.length)d.appendChild(el('p','',wt.map(function(r){return r.k.nm}).join(' ו')+' ברשימת ההמתנה. נעדכן במייל אם יתפנה מקום.'));
 if(ok.length)d.appendChild(el('p','','התשלום במקום: '+(ok.length*PRICE)+' ש״ח, במזומן, בביט, בפייבוקס או בהעברה.'));
