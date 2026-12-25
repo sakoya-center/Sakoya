@@ -466,7 +466,7 @@ var LITTLE={c:'#c2402c',tc:'#fff',ages:'חצי שנה–שנה וחצי',short:'
 MIX={c:'#17697a',tc:'#fff',ages:'כל הגילאים',short:'כל הגילאים'},WED={c:'#ffbe2e',tc:'#341b0f',ages:'שנתיים–4 וחצי',short:'2–4½'};
 function play(date,time,G,id){EV.push({date:date,t:'play',G:G,time:time,label:'משחקייה',full:'משחקייה בשעה '+time+', לגילאי '+G.ages,url:'playroom.html'+(id?'?event='+id:'')+'#register'})}
 play('2026-12-07','17:00',BIG);play('2026-12-15','9:30',LITTLE);play('2026-12-16','16:30',BIG);play('2026-12-22','9:30',LITTLE);play('2026-12-23','16:30',BIG);
-[['2027-01-04',LITTLE],['2027-01-05',MIX],['2027-01-06',WED]].forEach(function(p){var d=parse(p[0]);for(var i=0;i<12;i++){if(iso(d)!=='2027-03-23'&&iso(d)!=='2027-03-24')play(iso(d),'9:30',p[1],'playroom-'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2));d.setDate(d.getDate()+7)}});
+[['2026-12-28',LITTLE],['2026-12-29',MIX],['2026-12-30',WED]].forEach(function(p){var d=parse(p[0]);for(var i=0;i<13;i++){if(iso(d)!=='2027-03-23'&&iso(d)!=='2027-03-24')play(iso(d),'9:30',p[1],'playroom-'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2));d.setDate(d.getDate()+7)}});
 var FIRST=new Date(2026,11,1),LAST=new Date(2027,5,1);
 var today=new Date();today.setHours(0,0,0,0);
 var cur=new Date(Math.min(Math.max(today,FIRST),LAST));cur.setDate(1);
