@@ -464,9 +464,12 @@ weekly(g[0],33,{t:'group',label:g[2],sub:'קבוצה חברתית',short:'קבו
 weekly('2027-01-01',1,{t:'rel',label:'זוגיות',sub:'קבוצה · מפגש ראשון',short:'קבוצת',full:'זוגיות, מיניות, יחסים',url:'register.html?event=relationships'});
 var LITTLE={c:'#c2402c',tc:'#fff',ages:'חצי שנה–שנה וחצי',short:'½–1½'},BIG={c:'#ffbe2e',tc:'#341b0f',ages:'שנתיים–4',short:'2–4'},
 MIX={c:'#17697a',tc:'#fff',ages:'כל הגילאים',short:'כל הגילאים'},WED={c:'#ffbe2e',tc:'#341b0f',ages:'שנתיים–4 וחצי',short:'2–4½'};
-function play(date,time,G,id){EV.push({date:date,t:'play',G:G,time:time,label:'משחקייה',full:'משחקייה בשעה '+time+', לגילאי '+G.ages,url:'playroom.html'+(id?'?event='+id:'')+'#register'})}
+function play(date,time,G,id){EV.push({date:date,t:'play',G:G,time:time,label:'משחקייה',full:'משחקייה בשעה '+time+(G.ages==='כל הגילאים'?', לכל הגילאים':', לגילאי '+G.ages),url:'playroom.html'+(id?'?event='+id:'')+'#register'})}
 play('2026-12-07','17:00',BIG);play('2026-12-15','9:30',LITTLE);play('2026-12-16','16:30',BIG);play('2026-12-22','9:30',LITTLE);play('2026-12-23','16:30',BIG);
-[['2026-12-28',LITTLE],['2026-12-29',MIX],['2026-12-30',WED]].forEach(function(p){var d=parse(p[0]);for(var i=0;i<13;i++){if(iso(d)!=='2027-03-23'&&iso(d)!=='2027-03-24')play(iso(d),'9:30',p[1],'playroom-'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2));d.setDate(d.getDate()+7)}});
+[['2027-01-04',LITTLE],['2026-12-29',MIX],['2026-12-30',WED]].forEach(function(p){var d=parse(p[0]);for(var i=0;i<(p[0]==='2027-01-04'?12:13);i++){if(iso(d)!=='2027-03-23'&&iso(d)!=='2027-03-24')play(iso(d),'9:30',p[1],'playroom-'+('0'+d.getDate()).slice(-2)+('0'+(d.getMonth()+1)).slice(-2));d.setDate(d.getDate()+7)}});
+// ההרשמה למשחקייה נסגרת שעה לפני ההתחלה (לפי שעון ישראל)
+var CANCELLED=['2026-12-28'];
+function shut(date,time){var lim=new Date(Date.now()+36e5).toLocaleString('sv-SE',{timeZone:'Asia/Jerusalem'}).slice(0,16);return lim>=date+' '+('0'+(time||'00:00')).slice(-5)}
 var FIRST=new Date(2026,11,1),LAST=new Date(2027,5,1);
 var today=new Date();today.setHours(0,0,0,0);
 var cur=new Date(Math.min(Math.max(today,FIRST),LAST));cur.setDate(1);
@@ -483,18 +486,25 @@ var body=tb.createTBody(),row=body.insertRow(),i,last=new Date(y,m+1,0).getDate(
 for(i=0;i<new Date(y,m,1).getDay();i++)row.insertCell().className='out';
 for(var n=1;n<=last;n++){var d=new Date(y,m,n),key=iso(d);if(d.getDay()===0&&n>1)row=body.insertRow();var c=row.insertCell();if(d.getDay()>4)c.className='weekend';if(+d===+today)c.setAttribute('aria-current','date');
 c.appendChild(el('span','scal-n',n));
-EV.filter(function(e){return e.date===key}).forEach(function(e){var a=el('a','scal-ev'+(d<today?' past':''));a.href=e.url;a.style.setProperty('--c',e.G?e.G.c:TC[e.t]);if(e.G){a.className+=' play';a.style.setProperty('--t',e.G.tc)}
-var label=e.full+', '+n+' ב'+MONTHS[m]+(d<today?' (התקיים)':', להרשמה');a.title=label;a.setAttribute('aria-label',label);
-if(e.G){a.appendChild(el('b','long','משחקייה'));a.appendChild(el('span','long',e.G.ages));a.appendChild(el('small','',e.time));a.appendChild(el('span','short','משחקייה'));a.appendChild(el('b','short',e.G.short))}
+EV.filter(function(e){return e.date===key}).forEach(function(e){var a=el('a','scal-ev'+(d<today?' past':''));var done=e.t==='play'&&shut(e.date,e.time);if(done)a.classList.add('past');else a.href=e.url;a.style.setProperty('--c',e.G?e.G.c:TC[e.t]);if(e.G){a.className+=' play';a.style.setProperty('--t',e.G.tc)}
+var label=e.full+', '+n+' ב'+MONTHS[m]+(d<today?' (התקיים)':done?' (ההרשמה נסגרה)':', להרשמה');a.title=label;a.setAttribute('aria-label',label);
+if(e.G){a.appendChild(el('b','long','משחקייה'));a.appendChild(el('span','long',e.G.ages));a.appendChild(el('small','',e.time));if(done&&d>=today)a.appendChild(el('small','long','ההרשמה נסגרה'));a.appendChild(el('span','short','משחקייה'));a.appendChild(el('b','short',e.G.short))}
 else{if(e.sub)a.appendChild(el('small',e.short?'long':'',e.sub));if(e.short)a.appendChild(el('span','short',e.short));a.appendChild(document.createTextNode(e.label))}c.appendChild(a)})}
 while(row.cells.length<7)row.insertCell().className='out'}
 $('scal-prev').onclick=function(){cur.setMonth(cur.getMonth()-1);draw()};$('scal-next').onclick=function(){cur.setMonth(cur.getMonth()+1);draw()};
 matchMedia('(max-width:700px)').addEventListener('change',draw);
 draw();
-fetch(API+'?action=events').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)return;(d.events||[]).forEach(function(s){
+fetch(API+'?action=events').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)return;var list=d.events||[];
+// מועדים עתידיים של המשחקייה: הגיליון הוא הקובע
+if(list.some(function(s){return s.onsite}))EV=EV.filter(function(e){return e.t!=='play'||shut(e.date,e.time)});
+list.forEach(function(s){
 if(!s.date||/^social-|^relationships$/.test(s.id))return;var t=s.onsite?'play':'other';
-if(t==='play'&&EV.some(function(e){return e.t==='play'&&e.date===s.date}))return;
-EV.push({date:s.date,t:t,label:s.onsite?'משחקייה':s.name,sub:s.start||'',full:s.name,url:s.onsite?'playroom.html':'register.html?event='+encodeURIComponent(s.id)})});draw()}).catch(function(){});
+if(t!=='play'){EV.push({date:s.date,t:t,label:s.name,sub:s.start||'',full:s.name,url:'register.html?event='+encodeURIComponent(s.id)});return}
+var time=(s.start||'').replace(/^0/,'');
+if(CANCELLED.indexOf(s.date)>=0||EV.some(function(e){return e.t==='play'&&e.date===s.date&&e.time===time}))return;
+var w=parse(s.date).getDay(),who=(s.name.split('·')[1]||'').trim()||'הגיל הרך',G=w===1?LITTLE:w===2?MIX:w===3?WED:{c:TC.play,tc:'#fff'};
+var short={'חצי שנה עד שנה וחצי':'½–1½','שנתיים עד 4 וחצי':'2–4½'}[who]||who;
+play(s.date,time,{c:G.c,tc:G.tc,ages:who.replace(' עד ','–'),short:short},s.id)});draw()}).catch(function(){});
 })();
 </script>
 </section>

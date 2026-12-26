@@ -186,6 +186,7 @@ body{padding-bottom:76px}
 .d0{--d:#c2402c;--dt:#fff;--dl:#f8e3df}
 .d1{--d:#17697a;--dt:#fff;--dl:#dcedf0}
 .d2{--d:#ffbe2e;--dt:#341b0f;--dl:#fff1cf}
+.d3{--d:#a6621d;--dt:#fff;--dl:#f6e8da}
 .when li[class]{background:var(--d);color:var(--dt)}
 .when li[class] .iso{color:inherit}
 #groups button[class],#slot button[class]{background:var(--dl);border:2px solid var(--d);border-inline-start-width:10px;color:#341b0f;opacity:1}
@@ -314,15 +315,23 @@ body{padding-bottom:76px}
 var API='https://script.google.com/macros/s/AKfycbwPoh2R1fBtzzj0r4vnxw7nfdUvAPf79vD0FzqVu7tirFvMXeSoqv1GPAuTZlG6_UHF/exec';
 var PRICE=30,ONSITE='תשלום במקום';
 var DEMO=location.protocol==='file:'||/[?&]demo=1/.test(location.search);
-var GROUPS=[
-{first:[2026,11,28],day:'יום שני',tab:'ימי שני · חצי שנה עד שנה וחצי',ages:'לגילאי חצי שנה עד שנה וחצי',AGES:[['6','חצי שנה'],['9','9 חודשים'],['12','שנה'],['15','שנה ורבע'],['18','שנה וחצי']]},
-{first:[2026,11,29],day:'יום שלישי',tab:'ימי שלישי · כל הגילאים',ages:'לכל הגילאים',AGES:[['6','חצי שנה'],['9','9 חודשים'],['12','שנה'],['15','שנה ורבע'],['18','שנה וחצי'],['24','שנתיים'],['30','שנתיים וחצי'],['36','3'],['42','3 וחצי'],['48','4'],['54','4 וחצי']]},
-{first:[2026,11,30],day:'יום רביעי',tab:'ימי רביעי · שנתיים עד 4 וחצי',ages:'לגילאי שנתיים עד 4 וחצי',AGES:[['24','שנתיים'],['30','שנתיים וחצי'],['36','3'],['42','3 וחצי'],['48','4'],['54','4 וחצי']]}
-];
-var EVENTS=[];
-GROUPS.forEach(function(G,g){for(var i=0;i<13;i++){var d=new Date(G.first[0],G.first[1],G.first[2]+7*i),dd=d.getDate(),mm=d.getMonth()+1;
-if(new Date(d.getFullYear(),d.getMonth(),dd,9,30)<new Date())continue; if(mm===3&&(dd===23||dd===24))continue;
-EVENTS.push({g:g,id:'playroom-'+('0'+dd).slice(-2)+('0'+mm).slice(-2),day:G.day,date:dd+'.'+mm,ts:d.getTime(),time:'9:30–11:30',start:'9:30',ages:G.ages,AGES:G.AGES})}});
+// המועדים נקראים מגיליון ההרשמות. ההרשמה נסגרת שעה לפני ההתחלה (לפי שעון ישראל).
+var CANCELLED=['2026-12-28'];
+var AGE_LIST=[[0,'פחות מ-3 חודשים'],[3,'3 חודשים'],[6,'חצי שנה'],[9,'9 חודשים'],[12,'שנה'],[15,'שנה ורבע'],[18,'שנה וחצי'],[24,'שנתיים'],[30,'שנתיים וחצי'],[36,'3'],[42,'3 וחצי'],[48,'4'],[54,'4 וחצי'],[60,'5'],[66,'5 וחצי'],[72,'6']];
+var DAY_NAMES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+var GROUPS=[],EVENTS=[];
+function closedByTime(date,start){var lim=new Date(Date.now()+36e5).toLocaleString('sv-SE',{timeZone:'Asia/Jerusalem'}).slice(0,16);return lim>=date+' '+('0'+start).slice(-5)}
+function build(list){var keys=[];
+list.filter(function(e){return e.onsite&&e.date&&e.start&&CANCELLED.indexOf(e.date)<0&&!closedByTime(e.date,e.start)})
+.sort(function(a,b){return (a.date+a.start)<(b.date+b.start)?-1:1})
+.forEach(function(e){var p=e.date.split('-'),w=new Date(+p[0],p[1]-1,+p[2]).getDay(),c=w>=1&&w<=3?w-1:3;
+var who=(e.name.split('·')[1]||'').trim(),ages=!who?'':/^כל /.test(who)?'לכל הגילאים':'לגילאי '+who;
+var AG=AGE_LIST.filter(function(a){return (e.minAge==null||a[0]>=e.minAge)&&(e.maxAge==null||a[0]<=e.maxAge)}).map(function(a){return [String(a[0]),a[1]]});
+var g=keys.indexOf(w);if(g<0){g=keys.length;keys.push(w);GROUPS.push({w:w,c:c,tab:'ימי '+DAY_NAMES[w]+(who?' · '+who:'')})}
+var start=e.start.replace(/^0/,'');
+EVENTS.push({g:g,c:c,id:e.id,day:'יום '+DAY_NAMES[w],date:(+p[2])+'.'+(+p[1]),ts:new Date(+p[0],p[1]-1,+p[2]).getTime(),time:start+(e.end?'–'+e.end.replace(/^0/,''):''),start:start,ages:ages,AGES:AG})});
+var order=GROUPS.map(function(G,i){return i}).sort(function(a,b){return GROUPS[a].w-GROUPS[b].w});
+EVENTS.forEach(function(E){E.g=order.indexOf(E.g)});GROUPS=order.map(function(i){return GROUPS[i]})}
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var f=$('f'),kids=$('kids'),n=1,cur=-1,info={};
@@ -333,10 +342,10 @@ var grp=0,all=false;
 function open_(E){return !!info[E.id]&&info[E.id].open!==false}
 function pick(i){cur=i;if(i>=0)grp=EVENTS[i].g;drawSlots();if(cur>=0)drawKids();seatsText()}
 function firstOpen(g){for(var i=0;i<EVENTS.length;i++)if(EVENTS[i].g===g&&open_(EVENTS[i]))return i;return -1}
-function drawSlots(){var t=$('groups');t.innerHTML='';GROUPS.forEach(function(G,g){var x=el('button','d'+g,G.tab);x.type='button';x.setAttribute('aria-pressed',String(g===grp));
+function drawSlots(){var t=$('groups');t.innerHTML='';GROUPS.forEach(function(G,g){var x=el('button','d'+G.c,G.tab);x.type='button';x.setAttribute('aria-pressed',String(g===grp));
 x.disabled=firstOpen(g)<0;x.addEventListener('click',function(){all=false;pick(firstOpen(g))});t.appendChild(x)});
 var b=$('slot');b.innerHTML='';var shown=0,total=0;EVENTS.forEach(function(E,i){if(E.g!==grp||!open_(E))return;total++;if(!all&&shown>=4&&i!==cur)return;shown++;
-var x=el('button','d'+E.g);x.type='button';x.setAttribute('aria-pressed',String(i===cur));
+var x=el('button','d'+E.c);x.type='button';x.setAttribute('aria-pressed',String(i===cur));
 x.appendChild(document.createTextNode(E.day+', '+E.date));x.appendChild(el('small','',E.time));
 x.addEventListener('click',function(){pick(i)});b.appendChild(x)});$('more').hidden=shown>=total}
 $('more').addEventListener('click',function(){all=true;drawSlots()});
@@ -353,15 +362,15 @@ var L=left();$('total').textContent=(PRICE*n)+' ש״ח';
 $('go').textContent=L<=0?'הצטרפות לרשימת המתנה':(n>L?'שריון המקומות הפנויים':(n>1?'שריון המקומות':'שריון המקום'))}
 $('count').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;n=+b.getAttribute('data-n');drawKids()});
 
-function seatsText(){var s=$('seats'),L=left(),p=$('picked'),E=EVENTS[cur];p.hidden=!E;if(E){p.className='picked d'+E.g;p.textContent='נרשמים ל'+E.day+', '+E.date+' · '+E.time+' · '+E.ages}if(cur<0){s.textContent='';return}if(L<=0)s.textContent='המועד הזה מלא, אפשר להצטרף לרשימת המתנה';else if(L<=3)s.textContent=L===1?'נותר מקום אחד':'נותרו '+L+' מקומות';else s.textContent=''}
+function seatsText(){var s=$('seats'),L=left(),p=$('picked'),E=EVENTS[cur];p.hidden=!E;if(E){p.className='picked d'+E.c;p.textContent='נרשמים ל'+E.day+', '+E.date+' · '+E.time+' · '+E.ages}if(cur<0){s.textContent='';return}if(L<=0)s.textContent='המועד הזה מלא, אפשר להצטרף לרשימת המתנה';else if(L<=3)s.textContent=L===1?'נותר מקום אחד':'נותרו '+L+' מקומות';else s.textContent=''}
 function closed(msg){$('load').hidden=true;f.hidden=true;var c=$('closed');c.innerHTML='';c.appendChild(document.createTextNode(msg+' '));var a=el('a','','לכתוב לנו בוואטסאפ');a.href=WA;a.target='_blank';a.rel='noopener';c.appendChild(a);c.hidden=false}
-function ready(list){$('load').hidden=true;(list||[]).forEach(function(e){info[e.id]=e});
+function ready(list){$('load').hidden=true;build(list||[]);(list||[]).forEach(function(e){info[e.id]=e});
 var want=(location.search.match(/[?&]event=([\w-]+)/)||[])[1],first=-1;cur=-1;
 EVENTS.forEach(function(E,i){if(!open_(E))return;if(E.id===want)first=i;else if(first<0||(EVENTS[first].id!==want&&E.ts<EVENTS[first].ts))first=i});
 if(first<0)return closed('ההרשמה באתר למשחקייה סגורה כרגע. אפשר');
 f.hidden=false;pick(first)}
 
-if(DEMO){$('demo').hidden=false;ready(EVENTS.map(function(E){return{id:E.id,remaining:8,open:true}}))}
+if(DEMO){$('demo').hidden=false;ready([{id:'demo',name:'משחקייה · כל הגילאים',date:'2027-12-07',start:'09:30',end:'11:30',minAge:6,maxAge:59,remaining:8,open:true,onsite:true}])}
 else fetch(API+'?action=events').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)throw 0;ready(d.events||[])})
 .catch(function(){closed('לא הצלחנו לטעון את ההרשמה. אפשר לרענן את הדף, או')});
 
@@ -387,7 +396,7 @@ next().then(function(){done(res,null,E)}).catch(function(e){if(res.length)return
 function done(res,partialErr,E){f.hidden=true;var d=$('done');d.innerHTML='';d.hidden=false;
 var ok=res.filter(function(r){return r.st!=='WAIT'}),wt=res.filter(function(r){return r.st==='WAIT'});
 d.appendChild(el('h3','',ok.length?'נתראה במשחקייה!':'נרשמתם לרשימת ההמתנה'));
-d.appendChild(el('p','picked d'+E.g,E.day+', '+E.date+' · '+E.time));
+d.appendChild(el('p','picked d'+E.c,E.day+', '+E.date+' · '+E.time));
 if(ok.length)d.appendChild(el('p','','שמרנו מקום ל'+ok.map(function(r){return r.k.nm}).join(' ול')+'. '+E.day+', '+E.date+', בשעה '+E.start+', סקויה, קלר 7, חיפה.'));
 if(wt.length)d.appendChild(el('p','',wt.map(function(r){return r.k.nm}).join(' ו')+' ברשימת ההמתנה. נעדכן במייל אם יתפנה מקום.'));
 if(ok.length)d.appendChild(el('p','','התשלום במקום: '+(ok.length*PRICE)+' ש״ח, במזומן, בביט, בפייבוקס או בהעברה.'));
