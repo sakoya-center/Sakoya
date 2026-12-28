@@ -200,8 +200,18 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .strip .model[aria-pressed="true"]{background:#ffd84d;border-color:#c99a00;color:#3d2f00}
 .grid.modeling{outline:3px dashed #e0b100;outline-offset:6px;border-radius:12px}
 /* הקשה, דוגמה מרחוק */
-.cell.tapped{animation:tap .45s ease-out}
-@keyframes tap{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+/* הכפתור שנבחר: גדל, מהבהב פעמיים במסגרת כחולה, ושאר התאים מתעמעמים לרגע */
+.cell.chosen{animation:chosen 1.4s ease-in-out}
+.cw:has(>.chosen),.cw:has(>.ping){z-index:6;position:relative}
+#app .cell{transition:transform .08s,opacity .18s}
+#app:has(.cell.chosen) .cell:not(.chosen):not(.ghost){opacity:.35}
+@keyframes chosen{
+0%{transform:scale(.93);box-shadow:0 0 0 0 var(--accent)}
+14%,58%{transform:translate(var(--dx,0),var(--dy,0)) scale(1.14);box-shadow:0 0 0 7px var(--accent),0 0 0 15px color-mix(in srgb,var(--accent) 40%,transparent),0 14px 34px rgba(0,0,0,.35)}
+36%{transform:translate(var(--dx,0),var(--dy,0)) scale(1.03);box-shadow:0 0 0 3px var(--accent)}
+85%{transform:translate(var(--dx,0),var(--dy,0)) scale(1.08);box-shadow:0 0 0 6px var(--accent)}
+100%{transform:scale(1);box-shadow:var(--shadow)}}
+@keyframes chosenstill{0%,85%{box-shadow:0 0 0 7px var(--accent),0 0 0 15px color-mix(in srgb,var(--accent) 40%,transparent)}100%{box-shadow:var(--shadow)}}
 /* דוגמה משותף שיח: הכפתור גדל וקטן שלוש פעמים, עם הילה צהובה */
 .cell.ping,.hot.ping{animation:ping 2.6s ease-in-out;z-index:5}
 @keyframes ping{
@@ -322,13 +332,13 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .scene.editing{touch-action:none;cursor:crosshair}
 .hot{position:absolute;border:3px solid transparent;background:transparent;border-radius:14px;padding:0;display:flex;align-items:flex-end;justify-content:center;touch-action:manipulation}
 .hot .hl{background:var(--bgc);border:2px solid var(--bd);border-radius:10px;padding:2px 10px;margin:4px;font-family:var(--font-cell);font-weight:700;font-size:clamp(.85rem,2vw,1.3rem);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hot.tapped{background:rgba(255,255,255,.35);border-color:var(--bd)}
+.hot.chosen{background:rgba(255,255,255,.35);border-color:var(--bd);animation:chosen 1.4s ease-in-out;z-index:5}
 .scene.editing .hot{border:3px dashed var(--bd);background:color-mix(in srgb,var(--bgc) 35%,transparent);cursor:move}
 .scene.editing .hot::after{content:'';position:absolute;bottom:2px;inset-inline-end:2px;width:16px;height:16px;border-inline-end:4px solid var(--bd);border-bottom:4px solid var(--bd);border-radius:0 0 6px 0}
 .draw{position:absolute;border:3px dashed var(--accent);background:rgba(43,82,214,.18);border-radius:10px;pointer-events:none}
 .scenetools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .scenetools .help{flex:1 1 260px;color:var(--muted);margin:0;font-size:.9rem}
-@media (prefers-reduced-motion:reduce){.cell.now,.cell.tapped,.cell.pingkid,.pingcard.show{animation:none}.cell.ping,.hot.ping{animation:pingstill 2.6s linear}}
+@media (prefers-reduced-motion:reduce){.cell.now,.cell.pingkid,.pingcard.show{animation:none}.cell.ping,.hot.ping{animation:pingstill 2.6s linear}.cell.chosen,.hot.chosen{animation:chosenstill 1.4s linear}}
 @media print{#coreTop,#coreBot,.infobar,.schedbar,.pingcard,.modelbar,.rolebadge{display:none!important}.heatv{display:none}}
 .verifybox{background:#fff4d6;border:2px solid #e0a800;color:#3d2f00;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
 .verifybox p{margin:0;line-height:1.5}
@@ -341,3 +351,16 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .pe-h{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:2px solid var(--accent);touch-action:none}
 .pe-h[data-h=nw]{left:0;top:0}.pe-h[data-h=ne]{left:100%;top:0}.pe-h[data-h=sw]{left:0;top:100%}.pe-h[data-h=se]{left:100%;top:100%}
 .pe-sl{display:flex;align-items:center;gap:10px}.pe-sl label{min-width:72px;font-weight:600}.pe-sl input{flex:1}
+/* ===== גרסה 25: רק סמלים, ולחיצה בכל היד ===== */
+body{overflow-x:clip}
+#grid,.core{touch-action:pan-y}
+#grid .cell,.core .cell,#grid .hot{touch-action:pan-y}
+#grid .scene.editing,#grid .scene.editing .hot{touch-action:none}
+body.clean .chrome,body.clean .schedbar,body.clean #grid>.help{display:none!important}
+body.clean .wrap{padding-block:16px 84px}
+.cleanbtn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--fg);padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cleanback{inset-inline-start:16px;width:68px;height:68px;box-shadow:var(--shadow)}
+.cleanout{inset-inline-end:16px;width:48px;height:48px;opacity:.4;transition:opacity .15s,transform 1s linear,box-shadow 1s linear}
+.cleanout.holding{opacity:1;transform:scale(1.25);box-shadow:0 0 0 8px var(--accent)}
+@media print{.cleanbtn{display:none!important}}
+@media (max-width:560px){#btnFs{display:none}}

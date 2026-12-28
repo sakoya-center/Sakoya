@@ -49,7 +49,7 @@ var LIBRARY=['meal','morning','session','social','questions','daily','play','clo
 var data={children:{},boards:{},images:{}};
 var ui={mode:'use',kid:null,cur:null,stack:[],sentence:[],loading:true,slow:false,auth:'local',offline:false};
 var cloud={on:false,fs:null,auth:null,user:null,unsubs:[],fromCache:{},gen:0,kidSubs:{},seen:{},kidP:{}};
-var dev=(function(){var d={rate:0.9,voice:'',speakOnTap:true,lockEdit:false,labelScale:1,infl:true,remoteSpeak:true,pin:'',role:''};try{var r=JSON.parse(localStorage.getItem(DEV_KEY)||'null');if(r&&typeof r==='object')for(var k in d)if(k in r)d[k]=r[k]}catch(e){}return d})();
+var dev=(function(){var d={rate:0.9,voice:'',speakOnTap:true,lockEdit:false,labelScale:1,infl:true,remoteSpeak:true,pin:'',role:'',hand:true};try{var r=JSON.parse(localStorage.getItem(DEV_KEY)||'null');if(r&&typeof r==='object')for(var k in d)if(k in r)d[k]=r[k]}catch(e){}return d})();
 /* תפקיד המכשיר: 'adult' שותף שיח, 'child' הדובר, ריק כשעוד לא נבחר (מתנהג כמכשיר של ילד) */
 function isAdult(){return dev.role==='adult'}
 function roleName(){return dev.role==='adult'?'שותף שיח':dev.role==='child'?'דובר':''}
@@ -84,7 +84,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=24;
+var APP_VERSION=25;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -453,8 +453,11 @@ function renderLogin(msg){
     });
   };
 }
+function isClean(){return !!ui.clean&&!!kid()&&!edit()}
 function renderChrome(){
-  var inKids=!kid();
+  var inKids=!kid(),cl=isClean();
+  document.body.classList.toggle('clean',cl);
+  $('#btnClean').hidden=inKids||edit();$('#cleanOut').hidden=!cl;
   $('#kids').hidden=!inKids;$('#grid').hidden=inKids;
   $('#appTitle').hidden=!inKids;
   $('#btnBoards').hidden=inKids;$('#seg').hidden=inKids;$('#btnKids').hidden=inKids;
@@ -475,6 +478,7 @@ function renderChrome(){
   $('#kidName').textContent=k?k.name:'';
   $('#boardTitle').textContent=b?b.name:'אין לוחות';
   $('#btnBack').hidden=inKids||!(ui.stack.length||(b&&k&&k.home&&b.id!==k.home));
+  $('#cleanBack').hidden=!cl||$('#btnBack').hidden;
   $('#modeUse').setAttribute('aria-pressed',String(!edit()));
   $('#modeEdit').setAttribute('aria-pressed',String(edit()));
   $('#modeEdit').hidden=readOnly(k);
@@ -490,7 +494,7 @@ function renderChrome(){
 function render(){
   document.documentElement.style.setProperty('--ls',dev.labelScale||1);
   var login=ui.auth==='login';
-  $('#login').hidden=!login;$('#chrome').hidden=login;
+  $('#login').hidden=!login;$('#chrome').hidden=login;if(login){document.body.classList.remove('clean');$('#cleanOut').hidden=true;$('#cleanBack').hidden=true}
   if(login){$('#kids').hidden=true;$('#grid').hidden=true;$('#coreTop').hidden=true;$('#coreBot').hidden=true;return}
   if(!kid()){$('#coreTop').hidden=true;$('#coreBot').hidden=true}
   renderChrome();
@@ -510,12 +514,12 @@ function reconcile(){
 /* ---------- navigation ---------- */
 function openKid(id){
   if(!data.children[id])return;
-  ui.kid=id;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use';ui.heat=null;ui.model=false;ui.hideMode=false;reconcile();render();window.scrollTo(0,0);
+  ui.kid=id;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use';ui.heat=null;ui.model=false;ui.hideMode=false;ui.clean=false;reconcile();render();window.scrollTo(0,0);
   liveSub(id);
   /* פעם ראשונה במכשיר: לבחור אם הוא של הדובר או של שותף שיח */
   if(!dev.role)setTimeout(function(){if(kid()&&!dev.role&&!document.querySelector('.scrim'))openRolePick()},300);
 }
-function leaveKid(){flushLogs();liveSub(null);ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use';ui.heat=null;ui.model=false;ui.hideMode=false;render()}
+function leaveKid(){flushLogs();liveSub(null);ui.kid=null;ui.cur=null;ui.stack=[];ui.sentence=[];ui.mode='use';ui.heat=null;ui.model=false;ui.hideMode=false;setClean(false);render()}
 function go(id){if(!data.boards[id])return;ui.stack.push(ui.cur);ui.cur=id;render();window.scrollTo(0,0)}
 function back(){var k=kid();ui.cur=ui.stack.length?ui.stack.pop():(k&&k.home);reconcile();render()}
 function pick(id){ui.stack=[];ui.cur=id;render()}
@@ -526,14 +530,26 @@ function setMode(m){
 }
 
 /* ---------- grid interaction ---------- */
-var suppress=0,lpFired=false;
+var suppress=0,lpFired=false,lpCancel=function(){};
 function cellFrom(el){
   var k=kid();if(!el)return null;
   if(el.dataset.core!=null){var c=(k&&k.core||[]).filter(function(x){return x.id===el.dataset.core})[0];return c?{c:c,core:true}:null}
   var b=board();if(!b)return null;
   var c2=b.cells.filter(function(x){return x.id===el.dataset.id})[0];return c2?{c:c2,core:false}:null;
 }
-function pulse(el,cls){if(!el)return;cls=cls||'tapped';el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(function(){el.classList.remove(cls)},cls==='ping'||cls==='pingkid'?2600:500)}
+var CHOSEN_MS=1400;
+function pulse(el,cls){
+  if(!el)return;cls=cls||'chosen';
+  if(cls==='chosen')each(document.querySelectorAll('.chosen'),function(x){x.classList.remove('chosen');x.style.animationDelay=''});
+  if(cls==='chosen'){
+    /* תא בקצה המסך זז מעט פנימה כשהוא גדל, כדי שלא ייחתך */
+    var r=el.getBoundingClientRect(),ch=$('#chrome'),top=ch.offsetParent!==null||ch.offsetHeight?ch.getBoundingClientRect().bottom:0,px=r.width*.07+14,py=r.height*.07+14,vw=document.documentElement.clientWidth;
+    el.style.setProperty('--dx',Math.round(Math.max(0,px-r.left)-Math.max(0,r.right+px-vw))+'px');
+    el.style.setProperty('--dy',Math.round(r.top>=top-2?Math.max(0,top+py-r.top):0)+'px');
+  }
+  el.classList.remove(cls);el.style.animationDelay='';void el.offsetWidth;el.classList.add(cls);
+  clearTimeout(el['_t'+cls]);el['_t'+cls]=setTimeout(function(){el.classList.remove(cls)},cls==='chosen'?CHOSEN_MS:2600);
+}
 function tapCell(c,el,core){
   var b=board();
   if(edit()){
@@ -542,14 +558,15 @@ function tapCell(c,el,core){
   }
   if(ui.heat){var n=ui.heat.cells[(core?'core':ui.cur)+'~'+c.id]||0;toast(lblOf(c)+': '+n+' לחיצות ב־'+ui.heat.days+' הימים האחרונים');return}
   if(b&&!core&&(b.kind==='schedule'||b.kind==='firstthen')){schedTap(b,c);return}
-  pulse(el);
+  pulse(el);if(!core)pingOn={b:ui.cur,c:c.id,cls:'chosen',start:Date.now(),end:Date.now()+CHOSEN_MS};
   if(ui.model||isAdult()||kidBroadcast())sendPing(c,core);
-  if(c.link&&data.boards[c.link]){if(c.sf){ui.sentence.push(c);renderSentence();if(dev.speakOnTap)sayCell(c);logTap(c,core)}go(c.link);return}
-  ui.sentence.push(c);ui.uttLogged=false;renderSentence();
-  if(dev.speakOnTap)sayCell(c);
+  if(c.link&&data.boards[c.link]){if(c.sf){if(!isClean()){ui.sentence.push(c);renderSentence()}if(dev.speakOnTap||isClean())sayCell(c);logTap(c,core)}go(c.link);return}
+  /* במצב רק סמלים שורת המשפט מוסתרת, ולכן לא נבנה משפט וכל לחיצה נשמעת */
+  if(!isClean()){ui.sentence.push(c);ui.uttLogged=false;renderSentence()}
+  if(dev.speakOnTap||isClean())sayCell(c);
   logTap(c,core);
   var k=kid();
-  if(b&&b.ret&&!core&&(ui.stack.length||(k&&k.home&&b.id!==k.home))){var at=ui.cur;setTimeout(function(){if(ui.cur===at&&!edit())back()},800)}
+  if(b&&b.ret&&!core&&(ui.stack.length||(k&&k.home&&b.id!==k.home))){var at=ui.cur;setTimeout(function(){if(ui.cur===at&&!edit())back()},1400)}
 }
 function onCellClick(e){
   if(Date.now()-suppress<500)return;
@@ -575,7 +592,9 @@ var rzT=0;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setT
 /* לחיצה ארוכה במצב שימוש: חלון נטיות (זכר, נקבה, רבים, רבות) */
 (function(){
   var tm=0,sx=0,sy=0;
+  lpCancel=function(){clearTimeout(tm);tm=0};
   function down(e){
+    if(e.isPrimary===false){lpCancel();return}
     lpFired=false;clearTimeout(tm);
     if(edit()||ui.heat||!dev.infl)return;
     var el=e.target.closest('[data-id],[data-core]');var hit=cellFrom(el);if(!hit)return;
@@ -592,6 +611,87 @@ var rzT=0;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setT
     n.addEventListener('contextmenu',function(e){if(!edit()&&e.target.closest('[data-id],[data-core]'))e.preventDefault()});
   });
 })();
+/* ---------- לחיצה בכמה אצבעות או בכל היד ----------
+   הדפדפן שולח לחיצה רק כשיש אצבע אחת. כאן נספרות כל האצבעות שנוחתות על תאים:
+   התא שהכי הרבה אצבעות עליו נבחר, ובתיקו התא של האצבע הגבוהה ביותר. בחירה אחת בלבד עד שהיד מתרוממת. */
+(function(){
+  var SEL='#grid [data-id],.core [data-core]',WAIT=90,NEAR=26,SLOP=28;
+  var con={},n=0,fired=false,moved=false,tm=0,coolUntil=0;
+  function on(){return dev.hand!==false&&!!kid()&&!edit()&&!document.querySelector('.scrim')}
+  function keyOf(el){return el?(el.dataset.core!=null?'c~'+el.dataset.core:'g~'+el.dataset.id):''}
+  function elOf(key){var v=CSS.escape(key.slice(2));return document.querySelector(key[0]==='c'?'.core [data-core="'+v+'"]':'#grid [data-id="'+v+'"]')}
+  /* נגיעה ברווח שבין תאים נחשבת לתא הקרוב */
+  function cellAt(t){
+    var tg=t.target;if(!tg||!tg.closest)return null;
+    var d=tg.closest(SEL);if(d)return d;
+    if(tg.closest('button,a,input,select,textarea,.chrome'))return null;
+    var best=null,bd=NEAR;
+    each(document.querySelectorAll(SEL),function(x){var r=x.getBoundingClientRect(),dx=Math.max(r.left-t.clientX,0,t.clientX-r.right),dy=Math.max(r.top-t.clientY,0,t.clientY-r.bottom),q=Math.sqrt(dx*dx+dy*dy);if(q<bd){bd=q;best=x}});
+    return best;
+  }
+  function choose(){
+    var by={},win='';
+    Object.keys(con).forEach(function(i){var c=con[i],o=by[c.key]||(by[c.key]={n:0,y:1e9});o.n++;o.y=Math.min(o.y,c.y)});
+    Object.keys(by).forEach(function(k){if(!win||by[k].n>by[win].n||(by[k].n===by[win].n&&by[k].y<by[win].y))win=k});
+    return win;
+  }
+  function fire(key){
+    clearTimeout(tm);tm=0;if(fired||!key)return;fired=true;lpCancel();suppress=Date.now();
+    var el=elOf(key),hit=cellFrom(el);if(hit)tapCell(hit.c,el,hit.core);
+  }
+  function prune(list){var live={};each(list,function(t){live[t.identifier]=1});Object.keys(con).forEach(function(i){if(!live[i])delete con[i]})}
+  document.addEventListener('touchstart',function(e){
+    if(!on()){con={};fired=false;clearTimeout(tm);return}
+    var ids={};each(e.changedTouches,function(t){ids[t.identifier]=1});
+    prune(e.touches);
+    var had=Object.keys(con).filter(function(i){return !ids[i]}).length;
+    if(!had){con={};n=0;fired=Date.now()<coolUntil;moved=false;clearTimeout(tm);tm=0}
+    var late=had&&!tm&&!fired&&!moved?con[Object.keys(con)[0]].key:'';
+    each(e.changedTouches,function(t){var el=cellAt(t);if(el){con[t.identifier]={key:keyOf(el),x:t.clientX,y:t.clientY};n++}});
+    if(!Object.keys(con).length)return;
+    if(e.touches.length>1&&e.cancelable)e.preventDefault(); /* בלי זום ובלי גלילה כשכל היד על הלוח */
+    if(fired)return;
+    if(late&&n>1){fire(late);return} /* אצבע אחת כבר נחה על תא, והשאר הצטרפו אחריה */
+    if(!had)tm=setTimeout(function(){tm=0;if(!moved&&Object.keys(con).length>1)fire(choose())},WAIT);
+  },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    each(e.changedTouches,function(t){var c=con[t.identifier];if(c&&(Math.abs(t.clientX-c.x)>SLOP||Math.abs(t.clientY-c.y)>SLOP)&&n<2)moved=true});
+  },{passive:true});
+  function end(e){
+    var mine=false;each(e.changedTouches,function(t){if(con[t.identifier])mine=true});
+    if(!mine)return;
+    /* הרמה לפני שנגמרה ההמתנה, או לחיצה איטית של אצבע אחת. ביטול בלי תזוזה: אנדרואיד מבטל לפעמים מגע של כף יד */
+    var ok=on()&&!fired&&!moved&&!lpFired;
+    if(ok)fire(choose());
+    if(fired||lpFired){suppress=Date.now();if(e.cancelable)e.preventDefault()}
+    each(e.changedTouches,function(t){delete con[t.identifier]});
+    if(!Object.keys(con).length&&n>1)coolUntil=Date.now()+200;
+  }
+  document.addEventListener('touchend',end,{passive:false});
+  document.addEventListener('touchcancel',end,{passive:false});
+})();
+
+/* ---------- רק סמלים: מסתיר את כל מה שמעל הלוח ---------- */
+var cleanFs=false;
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
+function setClean(v){
+  v=!!v;if(v===!!ui.clean)return;ui.clean=v;
+  try{
+    var r=document.documentElement,f=r.requestFullscreen||r.webkitRequestFullscreen;
+    if(v&&f&&!fsEl()){cleanFs=true;var p=f.call(r);if(p&&p.catch)p.catch(function(){cleanFs=false})}
+    else if(!v&&cleanFs){cleanFs=false;if(fsEl()){var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(q&&q.catch)q.catch(function(){})}}
+  }catch(e){}
+}
+$('#btnClean').onclick=function(){setClean(true);render();window.scrollTo(0,0);toast('כדי להחזיר את השורה: להחזיק שנייה את הכפתור למטה בצד')};
+$('#cleanBack').onclick=back;
+(function(){
+  var b=$('#cleanOut'),tm=0,held=false;
+  function stop(){clearTimeout(tm);tm=0;b.classList.remove('holding')}
+  b.addEventListener('pointerdown',function(){held=false;stop();b.classList.add('holding');tm=setTimeout(function(){held=true;stop();guard(function(){setClean(false);render()})},1000)});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,stop)});
+  b.addEventListener('contextmenu',function(e){e.preventDefault()});
+  b.addEventListener('click',function(e){if(held){held=false;return}if(e.detail===0){guard(function(){setClean(false);render()});return}toast('להחזיק שנייה כדי להחזיר את השורה')});
+})();
 function openForms(c,core){
   var fs=formsOf(c);
   modal('<h2>איזו צורה?</h2><div class="forms" id="frm">'+fs.map(function(f,i){
@@ -603,7 +703,7 @@ function openForms(c,core){
       var t=e.target.closest('[data-f]');if(!t)return;var f=fs[+t.dataset.f];
       var cc=Object.assign({},c,{label:f.l,say:f.s,f:'',fs:'',aud:f.t==='זכר'?c.aud:'',fx:1});
       if(ui.model||isAdult()||kidBroadcast())sendPing(c,core);
-      ui.sentence.push(cc);ui.uttLogged=false;renderSentence();speak(sayOf(cc));logTap(cc,core,c.id);close();
+      if(!isClean()){ui.sentence.push(cc);ui.uttLogged=false;renderSentence()}speak(sayOf(cc));logTap(cc,core,c.id);close();
     };
   });
 }
@@ -1959,6 +2059,7 @@ function openSettings(){
     '<label class="switch"><span>נעילת עריכה <span class="help">(מונעת שינוי לוחות בטעות. כדי לערוך מחזיקים את כפתור העריכה)</span></span><input type="checkbox" id="sLock"></label>'+
     '<div class="col"><label for="sPin">קוד נעילה <span class="help">(4 ספרות. כשיש קוד, צריך אותו כדי לערוך, לפתוח הגדרות, להחליף לוח מהרשימה או לצאת לרשימת הילדים. הילד נשאר בתוך הלוחות שלו)</span></label><div class="row"><input type="password" id="sPin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="'+(dev.pin?'יש קוד. כתוב קוד חדש כדי להחליף':'אין קוד')+'" style="flex:1 1 150px;width:auto;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)"><button class="btn" id="sPinSet" type="button">שמור קוד</button>'+(dev.pin?'<button class="btn danger" id="sPinOff" type="button">בטל קוד</button>':'')+'</div></div>'+
     '<label class="switch"><span>לחיצה ארוכה על מילה פותחת את הצורות שלה <span class="help">(זכר, נקבה, רבים, רבות)</span></span><input type="checkbox" id="sInfl"></label>'+
+    '<label class="switch"><span>לחיצה בכמה אצבעות או בכל היד <span class="help">(נבחר תא אחד: זה שרוב האצבעות עליו)</span></span><input type="checkbox" id="sHand"></label>'+
     '<label class="switch"><span>להקריא מילים שמדגימים ממכשיר אחר <span class="help">(רק בכפתור מצב דוגמה. ממכשיר של שותף שיח הקול נשמע תמיד אצל שותף השיח)</span></span><input type="checkbox" id="sRemote"></label>'+
     '<div class="col"><label for="sScale">גודל כיתוב</label><input type="range" id="sScale" min="0.8" max="1.5" step="0.1"></div>'+
     '<p class="help">ההגדרות האלה נשמרות במכשיר הזה בלבד.</p>'+
@@ -1981,6 +2082,7 @@ function openSettings(){
     q('#sLock').checked=!!dev.lockEdit;
     q('#sLock').onchange=function(e){dev.lockEdit=e.target.checked;saveDev()};
     q('#sInfl').checked=dev.infl!==false;q('#sInfl').onchange=function(e){dev.infl=e.target.checked;saveDev()};
+    q('#sHand').checked=dev.hand!==false;q('#sHand').onchange=function(e){dev.hand=e.target.checked;saveDev()};
     q('#sRemote').checked=dev.remoteSpeak!==false;q('#sRemote').onchange=function(e){dev.remoteSpeak=e.target.checked;saveDev()};
     q('#sPinSet').onclick=function(){var v=q('#sPin').value.trim();if(!/^[0-9]{4}$/.test(v)){toast('הקוד צריך להיות 4 ספרות');return}dev.pin=v;saveDev();ui.unlock=Date.now()+3*60*1000;q('#sPin').value='';toast('הקוד נשמר במכשיר הזה. כדאי לזכור אותו')};
     if(q('#sPinOff'))q('#sPinOff').onclick=function(){dev.pin='';saveDev();toast('הקוד בוטל');close()};
