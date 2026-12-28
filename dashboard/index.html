@@ -237,18 +237,27 @@ if(s.indexOf('שולם')>-1) return 'paid';
 return 'other';
 }
 function everWait(r){ return r && (r.kind==='wait' || !!(DATA && DATA.waitHistory && r.id && DATA.waitHistory[r.id])); }
+/* צבעים קבועים. משחקייה: צבע לכל יום בשבוע (0 = ראשון). שאר הפעילויות: צבע לפי הקטגוריה בגיליון. */
+var PLAY='משחקייה';
+var PLAY_DAYS={1:['#a94d0c','#fdeadb'],2:['#0b7480','#d9f1f3'],3:['#6a4bb0','#ebe5f9']};
+var PLAY_OTHER=['#7a5c48','#f1e8e1'];
 var CAT_COLORS={
-  'משחקייה':['#c4661f','#fbeadb'],
-  'סדנאות לאמהות ותינוקות':['#b5476b','#f9e3ea'],
+  'סדנאות לאמהות ותינוקות':['#b03a63','#f9e3ea'],
   'קבוצות':['#2f7a3a','#e2f1e2'],
   'קבוצה חברתית':['#2f7a3a','#e2f1e2'],
-  'הרצאות':['#3b6ea8','#e1ecf7'],
-  'מעגלי שיח':['#6d55a8','#ece6f7']
+  'הרצאות':['#2f5fa8','#e1ecf7'],
+  'מעגלי שיח':['#7d6210','#f5edd0']
 };
-var CAT_SPARE=[['#3b6ea8','#e1ecf7'],['#6d55a8','#ece6f7'],['#1f8a85','#ddf2f0'],['#8a6d1f','#f5edd5'],['#a8433b','#f7e2df']];
-function catKey(c){ c=String(c||'').trim(); if(!c) return 'אחר'; for(var k in CAT_COLORS){ if(c.indexOf(k)>-1||k.indexOf(c)>-1) return k; } return c; }
-function catStyle(c){ var k=catKey(c); if(CAT_COLORS[k]) return CAT_COLORS[k]; var h=0; for(var i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0; return CAT_SPARE[h%CAT_SPARE.length]; }
-function catVars(c){ var x=catStyle(c); return '--c:'+x[0]+';--t:'+x[1]; }
+var CAT_SPARE=[['#a8433b','#f7e2df'],['#4f6070','#e8edf1'],['#66701f','#eff2d8']];
+function catKey(c){ c=String(c||'').trim(); if(!c) return 'אחר'; if(c.indexOf(PLAY)>-1) return PLAY; for(var k in CAT_COLORS){ if(c.indexOf(k)>-1||k.indexOf(c)>-1) return k; } return c; }
+function typeOf(e){
+  var k=catKey(e&&e.cat);
+  if(k===PLAY){ var d=e.start?e.start.getDay():-1; return {label:d<0?PLAY:(PLAY+' · יום '+DAYS[d]), order:d, col:PLAY_DAYS[d]||PLAY_OTHER}; }
+  if(CAT_COLORS[k]) return {label:k, order:20, col:CAT_COLORS[k]};
+  var h=0; for(var i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;
+  return {label:k, order:30, col:CAT_SPARE[h%CAT_SPARE.length]};
+}
+function typeVars(e){ var x=typeOf(e).col; return '--c:'+x[0]+';--t:'+x[1]; }
 function fu(r){ return (DATA && DATA.followups && r && r.id && DATA.followups[r.id]) || {}; }
 function shortWho(w){ w=String(w||''); if(w.indexOf('@')<0) return w; w=w.toLowerCase(); if(w.indexOf('yael')===0) return 'יעל'; if(w.indexOf('liran')===0) return 'לירן'; if(w.indexOf('main@')===0) return 'סקויה'; return w.split('@')[0]; }
 function getCode(){ try{ return localStorage.getItem('sakoyaCode')||''; }catch(e){ return window._code||''; } }
@@ -346,8 +355,8 @@ renderRoster();
 /* כרטיסי פעילויות */
 var evs = M.events.filter(function(e){return VIEW.showPast || !e.past;});
 if(VIEW.showPast) evs = evs.slice().sort(function(a,b){ if(a.past!==b.past) return a.past?1:-1; return a.past?(b.start-a.start):(a.start-b.start); });
-var cats={}; evs.forEach(function(e){ cats[catKey(e.cat)]=1; });
-document.getElementById('legend').innerHTML=Object.keys(cats).map(function(k){ var x=catStyle(k); return '<span><i style="background:'+x[0]+'"></i>'+esc(k)+'</span>'; }).join('');
+var types={}; evs.forEach(function(e){ var t=typeOf(e); types[t.label]=t; });
+document.getElementById('legend').innerHTML=Object.keys(types).map(function(k){return types[k];}).sort(function(a,b){return a.order-b.order;}).map(function(t){ return '<span><i style="background:'+t.col[0]+'"></i>'+esc(t.label)+'</span>'; }).join('');
 document.getElementById('events').innerHTML = evs.length ? evs.map(function(e){
 var taken=e.paid+e.pend, cap=e.cap||0, pct=cap?Math.min(100,Math.round(taken/cap*100)):0, freeN=Math.max(0,cap-taken);
 var tags=[];
@@ -360,8 +369,8 @@ if(!e.onsite && taken) extra.push(e.paid+' שילמו, '+e.pend+' ממתינים
 if(e.onsite && taken) extra.push('תשלום במקום');
 if(e.cancel) extra.push(e.cancel+' ביטלו');
 var moneyTxt = e.onsite ? ('צפי לגבייה: '+money(e.expected)) : ('שולם '+money(e.income)+' · צפי '+money(e.expected));
-return '<div class="ev'+(e.past?' past':'')+'" data-ev="'+esc(e.id)+'" style="'+catVars(e.cat)+'">'
-+'<div class="when"><span class="cat">'+esc(catKey(e.cat))+'</span><span>'+tags.join(' ')+'</span></div>'
+return '<div class="ev'+(e.past?' past':'')+'" data-ev="'+esc(e.id)+'" style="'+typeVars(e)+'">'
++'<div class="when"><span class="cat">'+esc(typeOf(e).label)+'</span><span>'+tags.join(' ')+'</span></div>'
 +'<div class="name">'+esc(e.name)+'</div>'
 +'<div class="sub">'+(e.start?fmtDay(e.start):'')+' · '+esc(e.timeTxt)+'</div>'
 +'<div class="cap"><span class="big">'+taken+'</span><span class="lbl"><b>רשומים מתוך '+cap+'</b></span></div>'
@@ -394,7 +403,7 @@ var STATE={wait:['עדיין בהמתנה','wait'],pend:['קיבלו מקום','
 box.innerHTML = order.map(function(k){
 var items=groups[k].slice().sort(function(a,b){ var d=(fu(a).done?1:0)-(fu(b).done?1:0); return d || ((a.at||0)-(b.at||0)); });
 var open=items.filter(function(r){return !fu(r).done;}).length;
-var g0=groups[k][0], gs=catStyle(g0&&g0.ev?g0.ev.cat:k);
+var gev=groups[k].map(function(r){return r.ev;}).filter(Boolean).sort(function(a,b){return (b.start||0)-(a.start||0);})[0], gs=typeOf(gev).col;
 return '<div class="wlg"><div class="wlgh" style="color:'+gs[0]+'">'+esc(k)+' <span class="small">· '+items.length+(open!==items.length?(' · '+open+' עוד לא דיברנו'):'')+'</span></div>'
 + items.map(function(r){
 var f=fu(r), ev=r.ev, when = ev&&ev.start ? (fmtDay(ev.start)+(ev.past?' · עברה':'')) : '';
@@ -493,8 +502,8 @@ function renderRoster(){
       +'<div>'+stTxt(r)+'</div></li>';
   };
   var when=e.start?(fmtDay(e.start)+' · '+e.timeTxt+(e.past?' · התקיימה':' · '+relDay(e.start,M.now))):'';
-  document.querySelector('.roster').setAttribute('style',catVars(e.cat));
-  var h='<div class="rhead"><span class="cat" style="display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#fff;color:var(--c)">'+esc(catKey(e.cat))+'</span><div class="t">'+esc(e.name)+'</div><div class="sub">'+when+'</div></div>'
+  document.querySelector('.roster').setAttribute('style',typeVars(e));
+  var h='<div class="rhead"><span class="cat" style="display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#fff;color:var(--c)">'+esc(typeOf(e).label)+'</span><div class="t">'+esc(e.name)+'</div><div class="sub">'+when+'</div></div>'
     +'<div class="rnums"><div class="rnum main"><b>'+active.length+' <span style="font-size:16px;color:#fff;opacity:.9">מתוך '+e.cap+'</span></b><span>רשומים</span></div>'
     +(e.past?'':'<div class="rnum"><b>'+free+'</b><span>מקומות פנויים</span></div>')
     +(!e.onsite&&active.length?'<div class="rnum"><b>'+e.paid+'</b><span>שילמו</span></div>':'')
