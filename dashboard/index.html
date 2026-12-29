@@ -114,12 +114,13 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .wli .meta{font-size:13px;color:var(--muted)}
 .wli .meta a{color:var(--dkgreen);text-decoration:none}
 .wli .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.wli input.nt{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;min-width:180px;background:#fdfbf8;color:var(--brown)}
+.wli.long{grid-template-columns:1fr}.wli.long .acts{align-items:flex-start}.wli.long .nt{flex:1 1 100%;max-width:720px;margin-inline-end:auto}
+.wli .nt{resize:none;overflow:hidden;line-height:1.55;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:14px;padding:5px 10px;min-width:180px;background:#fdfbf8;color:var(--brown)}
 .wlg{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .wlgh{font-weight:700;font-size:16px;margin:4px 2px 0}
 .btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
 .st.talked{background:var(--green)}
-@media (max-width:760px){.wli{grid-template-columns:1fr}.wli .acts{justify-content:flex-start}.wli input.nt{flex:1}}
+@media (max-width:760px){.wli{grid-template-columns:1fr}.wli .acts{justify-content:flex-start}.wli .nt{flex:1}}
 @media (max-width:760px){
 h1{font-size:34px}
 table,thead,tbody,tr,td{display:block}
@@ -416,7 +417,7 @@ return '<div class="wli'+(f.done?' done':'')+'" data-id="'+esc(r.id)+'">'
 +(r.notes?'<div class="meta">'+esc(r.notes)+'</div>':'')
 +'</div>'
 +'<div class="acts">'
-+(r.id ? '<input class="nt" placeholder="הערה (למשל: רוצה את המועד הבא)" value="'+esc(f.note||'')+'">'
++(r.id ? '<textarea class="nt" rows="1" placeholder="הערה (למשל: רוצה את המועד הבא)">'+esc(f.note||'')+'</textarea>'
 +(f.done?'<button class="btn" data-act="undo">לבטל סימון</button>':'<button class="btn ok" data-act="done">דיברנו ✓</button>')
 : '<span class="small">שורה בלי מזהה, אי אפשר לסמן</span>')
 +'</div></div>';
@@ -428,9 +429,18 @@ var item=btn.closest('.wli'), id=item.getAttribute('data-id'), note=item.querySe
 saveFollowup(id, btn.getAttribute('data-act')==='done', note, btn);
 };
 });
-Array.prototype.forEach.call(box.querySelectorAll('.wli input.nt'), function(inp){
+Array.prototype.forEach.call(box.querySelectorAll('.wli .nt'), function(inp){
+growNote(inp);
 inp.onchange=function(){ var item=inp.closest('.wli'), id=item.getAttribute('data-id'); saveFollowup(id, !!(DATA.followups[id]&&DATA.followups[id].done), inp.value, null); };
 });
+}
+/* שדה הערה שגדל לפי הטקסט; הערה ארוכה (כמו נוסח מייל שנשלח) מקבלת שורה מלאה */
+function growNote(t){
+  var fit=function(){
+    t.closest('.wli').classList.toggle('long', t.value.length>45 || t.value.indexOf('\n')>=0);
+    t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px';
+  };
+  t.addEventListener('input',fit); fit();
 }
 function renderLeads(){
   var all=(DATA.leads||[]).filter(function(l){return pick(l,'סטטוס')!=='בדיקה';}).reverse();
@@ -447,12 +457,13 @@ function renderLeads(){
       +'<div class="meta">'+(phone?'<a href="tel:'+esc(phone)+'">'+esc(phone)+'</a> · <a href="https://wa.me/'+phoneIntl(phone)+'" target="_blank" rel="noopener">וואטסאפ</a>':'')+(mail?' · <a href="mailto:'+esc(mail)+'">מייל</a>':'')+'</div>'
       +(pick(l,'הודעה')?'<div class="meta">'+esc(pick(l,'הודעה'))+'</div>':'')
       +(pick(l,'פרטים נוספים')?'<div class="meta">'+esc(pick(l,'פרטים נוספים'))+'</div>':'')
-      +'</div><div class="acts"><input class="nt" placeholder="הערה" value="'+esc(f.note||'')+'">'
+      +'</div><div class="acts"><textarea class="nt" rows="1" placeholder="הערה">'+esc(f.note||'')+'</textarea>'
       +(done(l)?'<button class="btn" data-act="undo">לבטל סימון</button>':'<button class="btn ok" data-act="done">דיברנו ✓</button>')+'</div></div>';
   }).join('')+'</div>';
   Array.prototype.forEach.call(box.querySelectorAll('.wli'),function(item){
     var id=item.getAttribute('data-id'), inp=item.querySelector('.nt'), btn=item.querySelector('button');
     btn.onclick=function(){ saveFollowup(id, btn.getAttribute('data-act')==='done', inp.value, btn); };
+    growNote(inp);
     inp.onchange=function(){ saveFollowup(id, item.classList.contains('done'), inp.value, null); };
   });
 }
