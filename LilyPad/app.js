@@ -84,7 +84,7 @@ function readOnly(k){return !!(cloud.on&&k&&k.ownerUid&&k.ownerUid!==cloud.user.
 var edit=function(){return ui.mode==='edit'&&!!board()&&!readOnly(kid())};
 
 /* מספר הגרסה: מוצג בתחתית ההגדרות. עולה בכל עדכון, יחד עם השם של המטמון בקובץ שירות הרקע */
-var APP_VERSION=25;
+var APP_VERSION=26;
 
 /* ---------- persistence ---------- */
 var timers={},lsT=0,warned=false;
@@ -682,16 +682,9 @@ function setClean(v){
     else if(!v&&cleanFs){cleanFs=false;if(fsEl()){var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(q&&q.catch)q.catch(function(){})}}
   }catch(e){}
 }
-$('#btnClean').onclick=function(){setClean(true);render();window.scrollTo(0,0);toast('כדי להחזיר את השורה: להחזיק שנייה את הכפתור למטה בצד')};
+$('#btnClean').onclick=function(){setClean(true);render();window.scrollTo(0,0)};
 $('#cleanBack').onclick=back;
-(function(){
-  var b=$('#cleanOut'),tm=0,held=false;
-  function stop(){clearTimeout(tm);tm=0;b.classList.remove('holding')}
-  b.addEventListener('pointerdown',function(){held=false;stop();b.classList.add('holding');tm=setTimeout(function(){held=true;stop();guard(function(){setClean(false);render()})},1000)});
-  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,stop)});
-  b.addEventListener('contextmenu',function(e){e.preventDefault()});
-  b.addEventListener('click',function(e){if(held){held=false;return}if(e.detail===0){guard(function(){setClean(false);render()});return}toast('להחזיק שנייה כדי להחזיר את השורה')});
-})();
+$('#cleanOut').onclick=function(){guard(function(){setClean(false);render()})};
 function openForms(c,core){
   var fs=formsOf(c);
   modal('<h2>איזו צורה?</h2><div class="forms" id="frm">'+fs.map(function(f,i){

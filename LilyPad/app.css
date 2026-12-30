@@ -360,7 +360,6 @@ body.clean .chrome,body.clean .schedbar,body.clean #grid>.help{display:none!impo
 body.clean .wrap{padding-block:16px 84px}
 .cleanbtn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--fg);padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cleanback{inset-inline-start:16px;width:68px;height:68px;box-shadow:var(--shadow)}
-.cleanout{inset-inline-end:16px;width:48px;height:48px;opacity:.4;transition:opacity .15s,transform 1s linear,box-shadow 1s linear}
-.cleanout.holding{opacity:1;transform:scale(1.25);box-shadow:0 0 0 8px var(--accent)}
+.cleanout{inset-inline-end:16px;width:60px;height:60px;border-color:var(--muted);box-shadow:var(--shadow)}
 @media print{.cleanbtn{display:none!important}}
 @media (max-width:560px){#btnFs{display:none}}
